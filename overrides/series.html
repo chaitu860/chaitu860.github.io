@@ -1,0 +1,55 @@
+{% extends "main.html" %}
+
+{% block page_body %}
+{% set parts = [
+  "Why the problem exists and what it costs",
+  "How the system is built and how a request flows",
+  "Terms and open items"
+] %}
+{% set idx %}
+<section class="series-start" aria-labelledby="start-here">
+  <h2 id="start-here" class="nonum">Start here</h2>
+  <p class="series-start__lead">Read the parts in order. Each article is written in three levels, so you can stop when you have enough.</p>
+  <ol class="levels" aria-label="Depth levels">
+    <li><b>1 &middot; Overview</b><span>What it is and why it exists. One screen of plain explanation.</span></li>
+    <li><b>2 &middot; How it works</b><span>The mechanism: components, data flow, the order of steps.</span></li>
+    <li><b>3 &middot; Deep dive</b><span>Internals, numbers, trade-offs and failure modes.</span></li>
+  </ol>
+  <p class="series-start__go">
+    <a class="btn btn--primary" href="first-principles/">Start with 1.1 First principles <span aria-hidden="true">&rarr;</span></a>
+    <a class="btn" href="architecture/">Know the KV cache already? Jump to 2.1 Architecture</a>
+  </p>
+</section>
+
+<h2 id="contents" class="nonum">Contents</h2>
+{% for part in page.parent.children if part.is_section %}
+{% set contrib = part.title == "Contributor notes" %}
+<section class="toc-part{% if contrib %} toc-part--secondary{% endif %}">
+  <header>
+    <h3 class="nonum">{{ part.title }}</h3>
+    <p>{% if contrib %}For people who will read or change the source. Not needed for the series above.{% else %}{{ parts[loop.index0] }}{% endif %}</p>
+  </header>
+  <ol class="toc-index">
+    {% for art in part.children %}
+    {% set am = art.meta or {} %}
+    {% set d = am.depth or [1, 3] %}
+    <li>
+      <a class="toc-index__row" href="{{ art.url | url }}">
+        <span class="toc-index__num">{{ am.number }}</span>
+        <span class="toc-index__main">
+          <strong>{{ art.title.split(" ", 1)[1] }}</strong>
+          <span>{{ am.summary }}</span>
+        </span>
+        <span class="toc-index__meta">
+          {{ depth_pips(d) }}<small>{{ depth_names[d[0] - 1] }}{% if d[1] != d[0] %} &rarr; {{ depth_names[d[1] - 1] }}{% endif %}</small>
+          <small>{{ am.minutes }} min</small>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endfor %}
+{% endset %}
+{{ page.content | replace("<!--index-->", idx) }}
+{% endblock %}

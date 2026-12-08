@@ -1,0 +1,62 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 590" role="img" aria-labelledby="t-5 d-5" style="--w:680px"><title id="t-5">System context: engine, LMCache server, tiers and peers</title><desc id="d-5">On one node, the inference engine owns the GPU KV cache and sends requests over gRPC to a separate LMCache server process. The server copies KV data to and from GPU memory and keeps it in L1, pinned CPU memory. L1 is copied in the background to L2: local disk or a remote store. Servers on other nodes exchange KV data peer to peer. An optional coordinator only lists the servers.</desc><defs><marker id="aink-5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-5" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-5" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="box box-sunk" x="20" y="18" width="150" height="44" rx="3"/>
+<text class="t" x="95.0" y="44.76">User or router</text>
+<rect class="frame" x="20" y="92" width="450" height="256" rx="3"/>
+<text class="cap2 as" x="30" y="110">ONE NODE</text>
+<path class="ln" d="M95 62 L95 134" marker-end="url(#aink-5)"/>
+<rect class="box" x="40" y="134" width="170" height="64" rx="3"/>
+<text class="h" x="125.0" y="163.26">Inference engine</text>
+<text class="ms sub" x="125.0" y="179.26">vLLM or SGLang</text>
+<rect class="box box-acc" x="290" y="134" width="170" height="64" rx="3"/>
+<text class="h on" x="375.0" y="163.26">LMCache server</text>
+<text class="ms on" x="375.0" y="179.26">separate process</text>
+<rect class="box" x="40" y="256" width="170" height="64" rx="3"/>
+<text class="h" x="125.0" y="285.26">GPU memory</text>
+<text class="ms sub" x="125.0" y="301.26">engine's KV cache</text>
+<rect class="box" x="290" y="256" width="170" height="64" rx="3"/>
+<text class="h" x="375.0" y="285.26">L1</text>
+<text class="ms sub" x="375.0" y="301.26">pinned CPU memory</text>
+<path class="ln" d="M210 166 L290 166" marker-end="url(#aink-5)" marker-start="url(#sink-5)"/>
+<text class="ms lab" x="250" y="158">gRPC</text>
+<path class="ln" d="M125 198 L125 256"/>
+<text class="ms sub as" x="133" y="232">owns</text>
+<path class="ln" d="M375 198 L375 256" marker-end="url(#aink-5)"/>
+<text class="ms sub as" x="383" y="232">owns</text>
+<path class="ln-acc" d="M320 198 L320 224 L170 224 L170 256" marker-end="url(#aacc-5)" marker-start="url(#sacc-5)"/>
+<text class="ms lab" x="245" y="216">copies KV data</text>
+<a class="zoom" href="#fig-5a" aria-label="ZOOM 5a"><rect class="zoomtab" x="398" y="126" width="61" height="17" rx="2"/><text class="zoomt" x="428.5" y="138.2">ZOOM 5a</text></a>
+<a class="zoom" href="#fig-5b" aria-label="ZOOM 5b"><rect class="zoomtab" x="398" y="248" width="61" height="17" rx="2"/><text class="zoomt" x="428.5" y="260.2">ZOOM 5b</text></a>
+<rect class="box" x="510" y="134" width="150" height="64" rx="3"/>
+<text class="h" x="585.0" y="163.26">LMCache server</text>
+<text class="ms sub" x="585.0" y="179.26">on another node</text>
+<path class="ln" d="M460 166 L510 166" marker-end="url(#aink-5)" marker-start="url(#sink-5)"/>
+<text class="ms lab" x="485" y="158">P2P</text>
+<rect class="box box-dash" x="510" y="256" width="150" height="64" rx="3"/>
+<text class="h" x="585.0" y="285.26">Coordinator</text>
+<text class="ms sub" x="585.0" y="301.26">optional</text>
+<path class="ln-dash" d="M585 198 L585 256" marker-end="url(#aink-5)"/>
+<path class="ln-dash" d="M440 198 L440 222 L540 222 L540 256" marker-end="url(#aink-5)"/>
+<text class="ms sub" x="585" y="338">register + heartbeat</text>
+<rect class="box" x="150" y="408" width="150" height="54" rx="3"/>
+<text class="t" x="225.0" y="439.76">L2: local disk</text>
+<rect class="box" x="330" y="408" width="190" height="54" rx="3"/>
+<text class="h" x="425.0" y="432.26">L2: remote store</text>
+<text class="ms sub" x="425.0" y="448.26">S3, Redis, Mooncake</text>
+<path class="ln" d="M350 320 L350 376 L225 376 L225 408" marker-end="url(#aink-5)"/>
+<path class="ln" d="M400 320 L400 408" marker-end="url(#aink-5)"/>
+<text class="ms lab as" x="412" y="390">background copy</text>
+<circle class="stp" cx="286" cy="134" r="10.5"/>
+<text class="stpn" x="286" y="138.2">1</text>
+<circle class="stp" cx="112" cy="101" r="10.5"/>
+<text class="stpn" x="112" y="105.2">2</text>
+<circle class="stp" cx="510" cy="256" r="10.5"/>
+<text class="stpn" x="510" y="260.2">3</text>
+<text class="cap2 as" x="20" y="480">WHY THIS SHAPE</text>
+<circle class="stp" cx="30" cy="496" r="10.5"/>
+<text class="stpn" x="30" y="500.2">1</text>
+<text class="n as" x="48" y="500">Separate process: a cache fault cannot crash the engine, and cache work does not use its GIL.</text>
+<circle class="stp" cx="30" cy="526" r="10.5"/>
+<text class="stpn" x="30" y="530.2">2</text>
+<text class="n as" x="48" y="530">One server per node serves many engines, so they share one L1.</text>
+<circle class="stp" cx="30" cy="556" r="10.5"/>
+<text class="stpn" x="30" y="560.2">3</text>
+<text class="n as" x="48" y="560">The coordinator only tracks which servers exist. It never sees KV data.</text></svg>

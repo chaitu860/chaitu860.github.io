@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Technical diagrams: inline SVG plates. Colours come only from the theme
+   variables (--paper, --sunk, --ink, --ink-2, --rule, --rule-strong, --accent,
+   --on-accent, --accent-ink, --warn), so the light/dark toggle themes them.
+   ========================================================================== */
+.md-typeset figure.diagram {
+  --d-ink: var(--ink); --d-ink2: var(--ink-2); --d-paper: var(--paper); --d-sunk: var(--sunk);
+  --d-rule: var(--rule); --d-strong: var(--rule-strong); --d-acc: var(--accent);
+  --d-onacc: var(--on-accent); --d-accink: var(--accent-ink); --d-warn: var(--warn);
+  margin: 1.8rem 0; padding: 0; border: 1px solid var(--d-strong); background-color: var(--d-paper);
+  background-image: radial-gradient(circle at 0 0, var(--d-rule) 0.5px, transparent 0.7px);
+  background-size: 16px 16px; max-width: 100%;
+}
+.md-typeset figure.diagram:target { outline: 2px solid var(--d-acc); outline-offset: 3px; }
+.diagram .scroll { overflow-x: auto; padding: 1.1rem 0.8rem 0.9rem; -webkit-overflow-scrolling: touch; }
+.diagram svg.d { display: block; width: 100%; height: auto; max-width: 820px; min-width: 620px; margin: 0 auto; overflow: visible; }
+@media (min-width: 52em) { .diagram svg.d { min-width: 0; } }
+.md-typeset .diagram figcaption {
+  font-style: normal; padding: 0.7rem 1rem; border-top: 1px solid var(--d-strong); background: var(--d-paper);
+  font-size: 0.74rem; line-height: 1.5; max-width: none; color: var(--d-ink); text-align: left;
+}
+.diagram .fig { font-family: var(--f-mono); font-weight: 700; font-size: 0.64rem; letter-spacing: 0.1em; background: var(--d-ink); color: var(--d-paper); padding: 0.1rem 0.4rem; margin-right: 0.5rem; }
+.diagram .hint { display: none; font-family: var(--f-mono); font-size: 0.62rem; color: var(--d-ink2); padding: 0 0.8rem 0.5rem; }
+@media (max-width: 52em) { .diagram .hint { display: block; } }
+
+/* ---- svg parts ---- */
+svg.d text { fill: var(--d-ink); font-family: var(--f-text, Georgia, serif); font-size: 13px; text-anchor: middle; }
+svg.d .m, svg.d .ms, svg.d .cap, svg.d .cap2, svg.d .lab, svg.d .zoomt, svg.d .framet, svg.d .ph, svg.d .stpn { font-family: var(--f-mono, ui-monospace, monospace); }
+svg.d .m { font-size: 12.5px; }
+svg.d .ms, svg.d .lab { font-size: 11.5px; }
+svg.d .cap { font-size: 11px; }
+svg.d .cap2 { font-size: 11px; letter-spacing: 0.1em; fill: var(--d-ink2); }
+svg.d .t { font-size: 13px; }
+svg.d .n { font-size: 12.5px; }
+svg.d .h { font-family: var(--f-display, Arial, sans-serif); font-weight: 700; font-size: 14px; }
+svg.d .big { font-family: var(--f-display, Arial, sans-serif); font-weight: 800; font-size: 22px; }
+svg.d .sub { fill: var(--d-ink2); }
+svg.d .on { fill: var(--d-onacc); }
+svg.d .warn { fill: var(--d-warn); font-weight: 700; }
+svg.d .lab { paint-order: stroke; stroke: var(--d-paper); stroke-width: 4px; stroke-linejoin: round; }
+svg.d .ph { font-size: 11px; letter-spacing: 0.1em; fill: var(--d-ink); font-weight: 600; text-anchor: start; }
+svg.d .box { fill: var(--d-paper); stroke: var(--d-ink); stroke-width: 1.5; }
+svg.d .box-sunk { fill: var(--d-sunk); }
+svg.d .box-acc { fill: var(--d-acc); stroke: var(--d-ink); }
+svg.d .box-dash { stroke-dasharray: 5 4; stroke: var(--d-ink2); fill: var(--d-sunk); }
+svg.d .cell { fill: var(--d-paper); stroke: var(--d-ink); stroke-width: 1; }
+svg.d .cell-acc { fill: var(--d-acc); }
+svg.d .cell-dash { stroke-dasharray: 2 2; stroke: var(--d-ink2); fill: none; }
+svg.d .frame { fill: none; stroke: var(--d-strong); stroke-width: 1.2; stroke-dasharray: 7 4; }
+svg.d .frametab { fill: var(--d-ink); }
+svg.d .framet { fill: var(--d-paper); font-size: 11px; letter-spacing: 0.06em; font-weight: 600; text-anchor: start; }
+svg.d .zoomtab { fill: var(--d-paper); stroke: var(--d-acc); stroke-width: 1.5; }
+svg.d .zoomt { fill: var(--d-accink); font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; }
+svg.d a.zoom { cursor: pointer; }
+svg.d a.zoom:hover .zoomtab { fill: var(--d-acc); }
+svg.d a.zoom:hover .zoomt { fill: var(--d-onacc); }
+svg.d .callout { fill: var(--d-sunk); stroke: var(--d-rule); stroke-width: 1; }
+svg.d .callbar { fill: var(--d-acc); }
+svg.d .phase { fill: var(--d-sunk); stroke: none; }
+svg.d .ln, svg.d .ln-acc, svg.d .ln-dash, svg.d .ln-thin, svg.d .ln-guide { fill: none; stroke: var(--d-ink); stroke-width: 1.5; stroke-linejoin: round; }
+svg.d .ln-acc { stroke: var(--d-acc); stroke-width: 3; }
+svg.d .ln-dash { stroke-dasharray: 5 4; }
+svg.d .ln-thin { stroke: var(--d-ink2); stroke-width: 1; stroke-dasharray: 2 3; }
+svg.d .ln-guide { stroke: var(--d-rule); stroke-width: 1; stroke-dasharray: 3 4; }
+svg.d .mk-ink { fill: var(--d-ink); }
+svg.d .mk-acc { fill: var(--d-acc); }
+svg.d .stp { fill: var(--d-acc); stroke: var(--d-ink); stroke-width: 1.2; }
+svg.d .stpn { fill: var(--d-onacc); font-size: 11.5px; font-weight: 700; }
+svg.d .bar-ink { fill: var(--d-ink); }
+svg.d .bar-acc { fill: var(--d-acc); stroke: var(--d-ink); stroke-width: 1; }
+svg.d .bar-acc2 { fill: var(--d-acc); fill-opacity: 0.35; stroke: var(--d-ink); stroke-width: 1; stroke-dasharray: 3 3; }
+svg.d .band { fill: var(--d-acc); fill-opacity: 0.14; stroke: var(--d-acc); stroke-dasharray: 4 3; }
+@media print { .diagram .scroll { overflow: visible; } }
+svg.d text.as { text-anchor: start; }
+svg.d text.ae { text-anchor: end; }
+svg.d .inv { fill: var(--d-paper); font-weight: 700; }
+
+/* ---- Fig 8 and Fig 9: a compact vertical variant replaces the wide one on narrow screens ---- */
+#fig-8 svg.d.narrow, #fig-9 svg.d.narrow { display: none; }
+@media (max-width: 52em) {
+  #fig-8 svg.d.wide, #fig-9 svg.d.wide { display: none; }
+  #fig-8 svg.d.narrow, #fig-9 svg.d.narrow { display: block; min-width: 0; max-width: 420px; }
+  #fig-8 .hint, #fig-9 .hint { display: none; }
+}

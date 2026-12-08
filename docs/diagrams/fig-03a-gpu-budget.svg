@@ -1,0 +1,37 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" role="img" aria-labelledby="t-3a d-3a" style="--w:680px"><title id="t-3a">GPU memory budget: weights and KV cache</title><desc id="d-3a">On an 80 GB GPU, about 16 GB holds the weights, about 4 GB holds activations and other buffers, and about 60 GB is left for KV cache. That space holds about 14 requests of 32K tokens, about 460,000 tokens. When full, the engine refuses, preempts, or evicts.</desc><defs><marker id="aink-3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-3a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-3a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="frame" x="10" y="22" width="660" height="372" rx="3"/>
+<rect class="frametab" x="10" y="13" width="319.40000000000003" height="18" rx="2"/>
+<text class="framet" x="17" y="25.6" text-anchor="start">ZOOM OF FIG. 3 : one 80 GB GPU (estimate)</text>
+<rect class="box box-sunk" x="24" y="96" width="128" height="54" rx="3"/>
+<rect class="box box-dash" x="152" y="96" width="32" height="54" rx="3"/>
+<rect class="box box-acc" x="184" y="96" width="472" height="54" rx="3"/>
+<text class="ms" x="88" y="116">weights</text>
+<text class="ms" x="88" y="130">~16 GB</text>
+<text class="ms" x="88" y="144">8.03 B x 2 B</text>
+<text class="ms sub" x="168" y="88">~4 GB</text>
+<text class="m on" x="420" y="121">KV cache</text>
+<text class="m on" x="420" y="137">~60 GB (about 56 GiB)</text>
+<text class="cap sub as" x="24" y="168">(activations and other: remainder)</text>
+<text class="n as" x="184" y="196">KV space in 4 GiB slots, one 32K-token request each:</text>
+<rect class="cell cell-acc" x="184" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="218" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="252" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="286" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="320" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="354" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="388" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="422" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="456" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="490" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="524" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="558" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="592" y="208" width="30" height="30" rx="2"/>
+<rect class="cell cell-acc" x="626" y="208" width="30" height="30" rx="2"/>
+<text class="m as" x="184" y="262">14 slots x 32,768 tokens = about 460,000 tokens in flight</text>
+<text class="cap2 as" x="24" y="296">WHEN THE KV SPACE IS FULL, THE ENGINE MUST:</text>
+<rect class="box" x="24" y="306" width="200" height="38" rx="3"/>
+<text class="n" x="124.0" y="329.76">refuse new requests</text>
+<rect class="box" x="236" y="306" width="200" height="38" rx="3"/>
+<text class="n" x="336.0" y="329.76">preempt running requests</text>
+<rect class="box" x="448" y="306" width="200" height="38" rx="3"/>
+<text class="n" x="548.0" y="329.76">evict cached prefixes</text>
+<text class="cap sub as" x="24" y="372">Estimates. The real number depends on the engine and its memory settings.</text></svg>

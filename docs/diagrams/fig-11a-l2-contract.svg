@@ -1,0 +1,40 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" role="img" aria-labelledby="t-11a d-11a" style="--w:680px"><title id="t-11a">The L2 adapter contract: asynchronous submit and signal</title><desc id="d-11a">The store or prefetch controller submits a task to an L2 adapter and gets a task id at once. The adapter does the slow input and output in the background. When it finishes, it raises a completion signal that the controller waits on. The adapter does not own the buffers: they belong to L1. Every backend implements the same six operations.</desc><defs><marker id="aink-11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-11a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-11a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="frame" x="10" y="22" width="660" height="372" rx="3"/>
+<rect class="frametab" x="10" y="13" width="252.8" height="18" rx="2"/>
+<text class="framet" x="17" y="25.6" text-anchor="start">ZOOM OF FIG. 11 : one L2 adapter</text>
+<rect class="box" x="26" y="70" width="220" height="90" rx="3"/>
+<text class="h" x="136.0" y="104.76">Controller</text>
+<text class="ms sub" x="136.0" y="120.76">store or prefetch</text>
+<text class="ms sub" x="136.0" y="135.76">owns the L1 buffers</text>
+<rect class="box box-acc" x="434" y="70" width="220" height="90" rx="3"/>
+<text class="h on" x="544.0" y="104.76">L2 adapter</text>
+<text class="ms on" x="544.0" y="120.76">file system, S3, Redis,</text>
+<text class="ms on" x="544.0" y="135.76">Mooncake, peer ...</text>
+<path class="ln" d="M246 90 L434 90" marker-end="url(#aink-11a)"/>
+<circle class="stp" cx="260" cy="90" r="10.5"/>
+<text class="stpn" x="260" y="94.2">1</text>
+<text class="ms lab" x="340" y="82">submit task</text>
+<path class="ln-dash" d="M434 112 L246 112" marker-end="url(#aink-11a)"/>
+<circle class="stp" cx="420" cy="112" r="10.5"/>
+<text class="stpn" x="420" y="116.2">2</text>
+<text class="ms lab" x="340" y="130">task id, at once</text>
+<path class="ln-acc" d="M544 160 L544 196 L136 196 L136 160" fill="none" marker-end="url(#aacc-11a)"/>
+<circle class="stp" cx="340" cy="196" r="10.5"/>
+<text class="stpn" x="340" y="200.2">3</text>
+<text class="ms lab" x="340" y="216">completion signal when the I/O is done</text>
+<text class="cap2 as" x="26" y="252">THE SIX OPERATIONS EVERY ADAPTER OFFERS</text>
+<rect class="box" x="26" y="262" width="100" height="38" rx="3"/>
+<text class="ms" x="76.0" y="285.76">store</text>
+<rect class="box" x="133" y="262" width="100" height="38" rx="3"/>
+<text class="ms" x="183.0" y="285.76">lookup + lock</text>
+<rect class="box" x="240" y="262" width="100" height="38" rx="3"/>
+<text class="ms" x="290.0" y="285.76">load</text>
+<rect class="box" x="347" y="262" width="100" height="38" rx="3"/>
+<text class="ms" x="397.0" y="285.76">unlock</text>
+<rect class="box" x="454" y="262" width="100" height="38" rx="3"/>
+<text class="ms" x="504.0" y="285.76">delete</text>
+<rect class="box" x="561" y="262" width="100" height="38" rx="3"/>
+<text class="ms" x="611.0" y="285.76">usage</text>
+<rect class="callout" x="26" y="316" width="628" height="47.0"/>
+<rect class="callbar" x="26" y="316" width="4" height="47.0"/>
+<text class="n as" x="42" y="335">The controller never blocks on slow disk or network: it submits, then waits on the signal.</text>
+<text class="n as" x="42" y="351.5">Lookup + lock reserves the data until it is loaded or unlocked.</text></svg>

@@ -5,6 +5,8 @@ repo_name: chaitu860/chaitu860.github.io
 
 theme:
   name: material
+  custom_dir: overrides
+  font: false
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -17,23 +19,43 @@ theme:
         icon: material/weather-sunny
         name: Switch to light mode
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
     - navigation.indexes
+    - navigation.path
+    - navigation.footer
     - navigation.top
+    - toc.follow
     - search.suggest
     - content.code.copy
 
+exclude_docs: |
+  diagrams/*.svg
+
 plugins:
   - search
+
+extra_css:
+  - stylesheets/manual.css
+  - stylesheets/diagrams.css
+
+extra_javascript:
+  - javascripts/manual.js
 
 markdown_extensions:
   - admonition
   - tables
   - toc:
       permalink: true
+      toc_depth: 3
   - attr_list
   - md_in_html
   - pymdownx.details
+  - pymdownx.snippets:
+      base_path:
+        - docs/diagrams
+      check_paths: true
   - pymdownx.highlight
   - pymdownx.inlinehilite
   - pymdownx.superfences:
@@ -42,8 +64,21 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 
-# Add new articles under the LMCache section as they are published.
+# Add new articles under the right part of the LMCache tab. New series become new tabs.
 nav:
   - Home: index.md
   - LMCache:
       - lmcache/index.md
+      - "Part 1: Foundations":
+          - "1.1 First principles": lmcache/first-principles.md
+          - "1.2 The problem LMCache solves": lmcache/the-problem.md
+      - "Part 2: How it works":
+          - "2.1 Architecture": lmcache/architecture.md
+          - "2.2 Request lifecycle": lmcache/request-lifecycle.md
+          - "2.3 Subsystems": lmcache/subsystems.md
+      - "Part 3: Reference":
+          - "3.1 Glossary": lmcache/glossary.md
+          - "3.2 Open questions": lmcache/open-questions.md
+      - "Contributor notes":
+          - "C.1 Code map": lmcache/code-map.md
+          - "C.2 Hardware and build": lmcache/hardware-and-build.md

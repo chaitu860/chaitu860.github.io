@@ -1,0 +1,41 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 500" role="img" aria-labelledby="t-6 d-6" style="--w:680px"><title id="t-6">Prefill/decode disaggregation</title><desc id="d-6">A router sends the request to a prefill engine and a decode engine. The prefill engine computes the prompt KV cache. NIXL transfers that KV cache to the decode engine, which generates the tokens. Each engine also has its own LMCache server host for offload and reuse.</desc><defs><marker id="aink-6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-6" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-6" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="box box-sunk" x="20" y="172" width="112" height="56" rx="3"/>
+<text class="h" x="76.0" y="197.26">Router</text>
+<text class="ms sub" x="76.0" y="213.26">vllm-router</text>
+<rect class="box box-acc" x="230" y="44" width="200" height="96" rx="3"/>
+<text class="h on" x="330.0" y="81.76">Prefill engine</text>
+<text class="ms on" x="330.0" y="97.76">vLLM, role: producer</text>
+<text class="ms on" x="330.0" y="112.76">computes the prompt KV</text>
+<rect class="box" x="230" y="270" width="200" height="96" rx="3"/>
+<text class="h" x="330.0" y="307.76">Decode engine</text>
+<text class="ms sub" x="330.0" y="323.76">vLLM, role: consumer</text>
+<text class="ms sub" x="330.0" y="338.76">generates the tokens</text>
+<rect class="box" x="520" y="44" width="140" height="96" rx="3"/>
+<text class="h" x="590.0" y="89.26">LMCache server</text>
+<text class="ms sub" x="590.0" y="105.26">prefill host</text>
+<rect class="box" x="520" y="270" width="140" height="96" rx="3"/>
+<text class="h" x="590.0" y="315.26">LMCache server</text>
+<text class="ms sub" x="590.0" y="331.26">decode host</text>
+<path class="ln" d="M132 200 L182 200 L182 92 L230 92" marker-end="url(#aink-6)"/>
+<path class="ln" d="M182 200 L182 318 L230 318" marker-end="url(#aink-6)"/>
+<path class="ln" d="M430 92 L520 92" marker-end="url(#aink-6)" marker-start="url(#sink-6)"/>
+<path class="ln" d="M430 318 L520 318" marker-end="url(#aink-6)" marker-start="url(#sink-6)"/>
+<text class="ms lab" x="475" y="84">offload</text>
+<text class="ms lab" x="475" y="112">reuse</text>
+<text class="ms lab" x="475" y="310">offload</text>
+<text class="ms lab" x="475" y="338">reuse</text>
+<path class="ln-acc" d="M330 140 L330 270" marker-end="url(#aacc-6)"/>
+<text class="ms lab as" x="344" y="196">NIXL transfer of</text>
+<text class="ms lab as" x="344" y="213">the prompt KV cache</text>
+<circle class="stp" cx="236" cy="50" r="10.5"/>
+<text class="stpn" x="236" y="54.2">1</text>
+<circle class="stp" cx="318" cy="205" r="10.5"/>
+<text class="stpn" x="318" y="209.2">2</text>
+<circle class="stp" cx="236" cy="276" r="10.5"/>
+<text class="stpn" x="236" y="280.2">3</text>
+<rect class="callout" x="20" y="394" width="640" height="96.5"/>
+<rect class="callbar" x="20" y="394" width="4" height="96.5"/>
+<text class="n as" x="36" y="413">Prefill is compute-bound and decode is memory-bandwidth-bound (Fig. 2). Disaggregation runs each</text>
+<text class="n as" x="36" y="429.5">phase on its own engine.</text>
+<text class="n as" x="36" y="446.0">The engine-to-engine handoff is done by vLLM with NIXL, not by the LMCache server. LMCache does</text>
+<text class="n as" x="36" y="462.5">the offload and the reuse.</text>
+<text class="n as" x="36" y="479.0">P2P sharing (Fig. 7) can be added on top of this layout.</text></svg>

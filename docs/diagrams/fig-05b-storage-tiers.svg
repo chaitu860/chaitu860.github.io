@@ -1,0 +1,57 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 590" role="img" aria-labelledby="t-5b d-5b" style="--w:680px"><title id="t-5b">Memory tiers: what lives where and who moves it</title><desc id="d-5b">Three tiers stack from small and fast to large and slow: GPU memory, L1 pinned CPU memory, and L2 (a set of adapters for local, remote and peer storage). The GPU exchanges data with L1 only, through GPU copy kernels. L2 exchanges data with L1 only: the store controller writes down in the background, and the prefetch controller loads up on demand.</desc><defs><marker id="aink-5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-5b" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-5b" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="frame" x="10" y="22" width="660" height="556" rx="3"/>
+<rect class="frametab" x="10" y="13" width="386.0" height="18" rx="2"/>
+<text class="framet" x="17" y="25.6" text-anchor="start">ZOOM OF FIG. 5 : L1, L2 and the paths between them</text>
+<text class="cap2 as" x="30" y="62">FASTER, SMALLER</text>
+<rect class="box" x="160" y="76" width="220" height="62" rx="3"/>
+<text class="h" x="270.0" y="104.26">GPU memory</text>
+<text class="ms sub" x="270.0" y="120.26">engine's paged KV cache</text>
+<path class="ln-acc" d="M240 138 L240 218" marker-end="url(#aacc-5b)" marker-start="url(#sacc-5b)"/>
+<text class="ms lab as" x="250" y="168">GPU copy kernels</text>
+<text class="ms lab as" x="250" y="186">or copy engine</text>
+<rect class="box box-acc" x="120" y="222" width="300" height="92" rx="3"/>
+<text class="h on" x="270.0" y="250.26">L1: pinned CPU memory</text>
+<text class="ms on" x="270.0" y="266.26">default: DRAM</text>
+<text class="ms on" x="270.0" y="281.26">also Device-DAX or GDS</text>
+<text class="ms on" x="270.0" y="296.26">each object: read lock + write lock</text>
+<path class="ln" d="M135 314 L135 394" marker-end="url(#aink-5b)"/>
+<path class="ln" d="M405 394 L405 314" marker-end="url(#aink-5b)"/>
+<text class="ms lab as" x="143" y="346">store controller</text>
+<text class="cap sub lab as" x="143" y="362">background copy</text>
+<text class="ms lab ae" x="397" y="346">prefetch controller</text>
+<text class="cap sub lab ae" x="397" y="362">loads on demand</text>
+<rect class="box box-sunk" x="80" y="398" width="380" height="138" rx="3"/>
+<text class="h" x="270" y="418">L2: a list of adapters, one interface</text>
+<rect class="box" x="90" y="432" width="116" height="94" rx="3"/>
+<text class="m" x="148" y="450">local</text>
+<text class="cap" x="148" y="470">file system</text>
+<text class="cap" x="148" y="485">raw block device</text>
+<rect class="box" x="214" y="432" width="116" height="94" rx="3"/>
+<text class="m" x="272" y="450">remote</text>
+<text class="cap" x="272" y="470">S3, Redis,Valkey</text>
+<text class="cap" x="272" y="485">Mooncake, 3FS</text>
+<text class="cap" x="272" y="500">NIXL store</text>
+<rect class="box" x="338" y="432" width="116" height="94" rx="3"/>
+<text class="m" x="396" y="450">peer</text>
+<text class="cap" x="396" y="470">another LMCache</text>
+<text class="cap" x="396" y="485">server (P2P)</text>
+<text class="cap2 as" x="30" y="560">SLOWER, LARGER</text>
+<rect class="callout" x="486" y="84" width="172" height="95.1"/>
+<rect class="callbar" x="486" y="84" width="4" height="95.1"/>
+<text class="n as" x="501" y="102">GPU talks to L1</text>
+<text class="n as" x="501" y="118.5">only. L2 talks to</text>
+<text class="n as" x="501" y="135.0">L1 only. Data never</text>
+<text class="n as" x="501" y="151.5">goes GPU to L2</text>
+<text class="n as" x="501" y="168.0">directly.</text>
+<rect class="callout" x="486" y="232" width="172" height="62.1"/>
+<rect class="callbar" x="486" y="232" width="4" height="62.1"/>
+<text class="n as" x="501" y="250">A read from L2</text>
+<text class="n as" x="501" y="266.5">goes into L1 first,</text>
+<text class="n as" x="501" y="283.0">then to the GPU.</text>
+<rect class="callout" x="486" y="330" width="172" height="111.6"/>
+<rect class="callbar" x="486" y="330" width="4" height="111.6"/>
+<text class="n as" x="501" y="348">The write to L2</text>
+<text class="n as" x="501" y="364.5">happens later, in</text>
+<text class="n as" x="501" y="381.0">the background, so</text>
+<text class="n as" x="501" y="397.5">the request never</text>
+<text class="n as" x="501" y="414.0">waits for slow</text>
+<text class="n as" x="501" y="430.5">disk or network.</text></svg>

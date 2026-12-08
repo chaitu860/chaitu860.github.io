@@ -1,0 +1,79 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" role="img" aria-labelledby="t-1a d-1a" style="--w:680px"><title id="t-1a">One token in one layer, in bytes</title><desc id="d-1a">For a Llama-3-8B-class model: the token vector of size 4096 gives a query of 32 heads by 128, and a key and a value of 8 heads by 128 each. K is 1,024 values, 2 KiB at 16 bits; V is the same. K plus V is 4 KiB per layer, and 32 layers give 128 KiB per token.</desc><defs><marker id="aink-1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-1a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-1a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="frame" x="10" y="22" width="660" height="412" rx="3"/>
+<rect class="frametab" x="10" y="13" width="423.0" height="18" rx="2"/>
+<text class="framet" x="17" y="25.6" text-anchor="start">ZOOM OF FIG. 1 : one token, one layer, Llama-3-8B-class</text>
+<rect class="box box-sunk" x="26" y="112" width="118" height="86" rx="3"/>
+<text class="h" x="85.0" y="144.76">token vector</text>
+<text class="ms sub" x="85.0" y="160.76">hidden size</text>
+<text class="ms sub" x="85.0" y="175.76">4096</text>
+<path class="ln" d="M144 155 L176 74" marker-end="url(#aink-1a)"/>
+<path class="ln" d="M144 155 L176 162" marker-end="url(#aink-1a)"/>
+<path class="ln" d="M144 155 L176 242" marker-end="url(#aink-1a)"/>
+<text class="h as" x="190" y="79">Q</text>
+<rect class="cell cell-dash" x="214.0" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="228.5" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="243.0" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="257.5" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="272.0" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="286.5" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="301.0" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="315.5" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="330.0" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="344.5" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="359.0" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="373.5" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="388.0" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="402.5" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="417.0" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="431.5" y="52" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="214.0" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="228.5" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="243.0" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="257.5" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="272.0" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="286.5" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="301.0" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="315.5" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="330.0" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="344.5" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="359.0" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="373.5" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="388.0" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="402.5" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="417.0" y="69" width="12" height="14" rx="1"/>
+<rect class="cell cell-dash" x="431.5" y="69" width="12" height="14" rx="1"/>
+<text class="n as" x="452" y="62">32 query heads x 128</text>
+<text class="n as" x="452" y="78">= 4,096 values</text>
+<text class="cap sub as" x="452" y="100">used to score, not stored</text>
+<text class="h as" x="190" y="167">K</text>
+<rect class="cell cell-acc" x="214" y="144" width="25" height="36" rx="2"/>
+<rect class="cell cell-acc" x="243" y="144" width="25" height="36" rx="2"/>
+<rect class="cell cell-acc" x="272" y="144" width="25" height="36" rx="2"/>
+<rect class="cell cell-acc" x="301" y="144" width="25" height="36" rx="2"/>
+<rect class="cell cell-acc" x="330" y="144" width="25" height="36" rx="2"/>
+<rect class="cell cell-acc" x="359" y="144" width="25" height="36" rx="2"/>
+<rect class="cell cell-acc" x="388" y="144" width="25" height="36" rx="2"/>
+<rect class="cell cell-acc" x="417" y="144" width="25" height="36" rx="2"/>
+<text class="cap sub" x="328" y="196">8 KV heads, 128 values each</text>
+<text class="n as" x="452" y="156">8 x 128 = 1,024 values</text>
+<text class="n as" x="452" y="172">x 2 bytes = 2 KiB</text>
+<text class="h as" x="190" y="247">V</text>
+<rect class="cell" x="214" y="224" width="25" height="36" rx="2"/>
+<rect class="cell" x="243" y="224" width="25" height="36" rx="2"/>
+<rect class="cell" x="272" y="224" width="25" height="36" rx="2"/>
+<rect class="cell" x="301" y="224" width="25" height="36" rx="2"/>
+<rect class="cell" x="330" y="224" width="25" height="36" rx="2"/>
+<rect class="cell" x="359" y="224" width="25" height="36" rx="2"/>
+<rect class="cell" x="388" y="224" width="25" height="36" rx="2"/>
+<rect class="cell" x="417" y="224" width="25" height="36" rx="2"/>
+<text class="cap sub" x="328" y="276">8 KV heads, 128 values each</text>
+<text class="n as" x="452" y="236">8 x 128 = 1,024 values</text>
+<text class="n as" x="452" y="252">x 2 bytes = 2 KiB</text>
+<text class="n" x="452" y="200"></text>
+<text class="h as" x="190" y="316">K + V</text>
+<text class="m as" x="252" y="316">= 4 KiB per token per layer</text>
+<path class="ln-acc" d="M400 326 L400 348" marker-end="url(#aacc-1a)"/>
+<text class="h as" x="412" y="342">x 32 layers</text>
+<rect class="box box-acc" x="250" y="352" width="300" height="44" rx="3"/>
+<text class="h on" x="400" y="372">128 KiB per token</text>
+<text class="ms on" x="400" y="388">= 131,072 bytes (16-bit values)</text>
+<text class="cap sub as" x="26" y="414">Grouped-query attention: 8 KV heads serve 32 query heads, so K and V stay small.</text></svg>

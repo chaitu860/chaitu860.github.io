@@ -1,0 +1,46 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 500" role="img" aria-labelledby="t-9a d-9a" style="--w:680px"><title id="t-9a">Life of one object in L1</title><desc id="d-9a">An object is absent from L1, then reserved for writing and held in a hidden staging state under a write lock. When the write finishes it becomes ready: visible, and evictable. Readers (a lookup or the store controller) take read locks, and a locked object cannot be evicted. The eviction controller removes ready, unlocked objects. Lock time-outs: read 300 s, write 600 s.</desc><defs><marker id="aink-9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-9a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-9a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="frame" x="10" y="22" width="660" height="470" rx="3"/>
+<rect class="frametab" x="10" y="13" width="304.6" height="18" rx="2"/>
+<text class="framet" x="17" y="25.6" text-anchor="start">ZOOM OF FIG. 9 : one chunk object in L1</text>
+<rect class="box box-sunk" x="26" y="62" width="140" height="74" rx="3"/>
+<text class="t" x="96.0" y="103.76">not in L1</text>
+<rect class="box" x="270" y="62" width="140" height="74" rx="3"/>
+<text class="h" x="340.0" y="88.76">STAGING</text>
+<text class="ms sub" x="340.0" y="104.76">write lock held</text>
+<text class="ms sub" x="340.0" y="119.76">hidden from readers</text>
+<rect class="box box-acc" x="520" y="62" width="140" height="74" rx="3"/>
+<text class="h on" x="590.0" y="88.76">READY</text>
+<text class="ms on" x="590.0" y="104.76">visible to readers</text>
+<text class="ms on" x="590.0" y="119.76">can be evicted</text>
+<path class="ln" d="M166 99 L270 99" marker-end="url(#aink-9a)"/>
+<text class="ms lab" x="218" y="90">reserve</text>
+<text class="ms lab" x="218" y="115">write</text>
+<path class="ln" d="M410 99 L520 99" marker-end="url(#aink-9a)"/>
+<text class="ms lab" x="465" y="90">finish</text>
+<text class="ms lab" x="465" y="115">write</text>
+<rect class="box" x="250" y="230" width="140" height="74" rx="3"/>
+<text class="h" x="320.0" y="256.76">READ-LOCKED</text>
+<text class="ms sub" x="320.0" y="272.76">being read</text>
+<text class="ms sub" x="320.0" y="287.76">cannot be evicted</text>
+<path class="ln" d="M560 136 L560 180 L320 180 L320 230" marker-end="url(#aink-9a)"/>
+<text class="ms lab" x="440" y="172">a reader takes a read lock</text>
+<path class="ln" d="M380 230 L380 202 L610 202 L610 136" marker-end="url(#aink-9a)"/>
+<text class="ms lab" x="495" y="220">unlock</text>
+<rect class="box box-sunk" x="520" y="230" width="140" height="74" rx="3"/>
+<text class="h" x="590.0" y="256.76">REMOVED</text>
+<text class="ms sub" x="590.0" y="272.76">by eviction, only</text>
+<text class="ms sub" x="590.0" y="287.76">if unlocked</text>
+<path class="ln-dash" d="M648 136 L648 230" marker-end="url(#aink-9a)"/>
+<text class="cap2 as" x="26" y="340">WHO TAKES A READ LOCK</text>
+<rect class="box box-sunk" x="26" y="352" width="204" height="112" rx="3"/>
+<text class="h as" x="36" y="374">Lookup</text>
+<text class="n as" x="36" y="396">locks each hit until the copy</text>
+<text class="n as" x="36" y="412">is done; unused locks are freed</text>
+<rect class="box box-sunk" x="240" y="352" width="204" height="112" rx="3"/>
+<text class="h as" x="250" y="374">Store controller</text>
+<text class="n as" x="250" y="396">holds a read lock while the L2</text>
+<text class="n as" x="250" y="412">adapter reads the object</text>
+<rect class="box box-sunk" x="454" y="352" width="204" height="112" rx="3"/>
+<text class="h as" x="464" y="374">Time-outs</text>
+<text class="n as" x="464" y="396">a lock expires, so a dead</text>
+<text class="n as" x="464" y="412">client cannot hold it forever:</text>
+<text class="n as" x="464" y="428">read 300 s, write 600 s</text></svg>

@@ -1,0 +1,37 @@
+{% extends "main.html" %}
+
+{% block content %}
+{% set hashes = ["7f3a", "c21e", "09bd", "e84c", "5a17", "b36f"] %}
+<header class="hero">
+  <p class="hero__eyebrow">A learning log, in public</p>
+  <h1 class="hero__title">Learning <span>Inference Infra</span> in Public</h1>
+  <p class="hero__lede">Notes on how LLM inference systems work, written after reading the code and running it. Each topic starts with the overview, then goes deeper, so you can stop at any level.</p>
+  <p class="hero__cta">
+    <a class="btn btn--primary" href="{{ 'lmcache/first-principles/' | url }}">Start reading: 1.1 First principles <span aria-hidden="true">&rarr;</span></a>
+    <a class="btn" href="{{ 'lmcache/' | url }}">Browse the LMCache series</a>
+  </p>
+
+  <figure class="plate" aria-labelledby="plate-cap">
+    <ol class="chain" role="img" aria-label="Six token chunks of 256 tokens, each linked to the next by a hash of the previous hash and its own tokens.">
+      {% for h in hashes %}
+      <li style="--i:{{ loop.index0 }}">
+        <span class="chunk">
+          <b>C{{ loop.index0 }}</b>
+          <i>{{ loop.index0 * 256 }}&ndash;{{ loop.index0 * 256 + 255 }}</i>
+        </span>
+        <code>{{ h }}</code>
+      </li>
+      {% endfor %}
+    </ol>
+    <ol class="ladder" aria-label="Memory tiers">
+      <li><b>GPU HBM</b><span>hot, in use by the model</span></li>
+      <li><b>CPU DRAM (L1)</b><span>pinned host memory</span></li>
+      <li><b>Disk / remote (L2)</b><span>local disk or a remote store</span></li>
+    </ol>
+    <figcaption id="plate-cap"><span class="fig">Fig. 0</span> A prompt is cut into 256-token chunks. Each chunk key is a hash of the key before it, so one key names the whole prefix. Chunks move down the tiers when memory is short. Hashes are for illustration.</figcaption>
+  </figure>
+</header>
+<div class="hero__body">
+  {{ page.content }}
+</div>
+{% endblock %}

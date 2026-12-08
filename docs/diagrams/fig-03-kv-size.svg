@@ -1,0 +1,37 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-labelledby="t-3 d-3" style="--w:680px"><title id="t-3">KV cache size per token and per request</title><desc id="d-3">Bytes per token equal 2 (K and V) times 32 layers times 8 KV heads times 128 head dimension times 2 bytes, which is 128 KiB. A 32,768-token request needs 4 GiB.</desc><defs><marker id="aink-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-3" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-3" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="box" x="20" y="26" width="116" height="74" rx="3"/>
+<text class="big" x="78" y="66">2</text>
+<text class="ms sub" x="78" y="88">K and V</text>
+<text class="h" x="141" y="70">x</text>
+<rect class="box" x="146" y="26" width="116" height="74" rx="3"/>
+<text class="big" x="204" y="66">32</text>
+<text class="ms sub" x="204" y="88">layers</text>
+<text class="h" x="267" y="70">x</text>
+<rect class="box" x="272" y="26" width="116" height="74" rx="3"/>
+<text class="big" x="330" y="66">8</text>
+<text class="ms sub" x="330" y="88">KV heads</text>
+<text class="h" x="393" y="70">x</text>
+<rect class="box" x="398" y="26" width="116" height="74" rx="3"/>
+<text class="big" x="456" y="66">128</text>
+<text class="ms sub" x="456" y="88">head dim</text>
+<text class="h" x="519" y="70">x</text>
+<rect class="box" x="524" y="26" width="116" height="74" rx="3"/>
+<text class="big" x="582" y="66">2 B</text>
+<text class="ms sub" x="582" y="88">per value</text>
+<text class="cap2 as" x="20" y="18">BYTES PER TOKEN (Llama-3-8B-class, 16-bit values)</text>
+<path class="ln-acc" d="M340 104 L340 134" marker-end="url(#aacc-3)"/>
+<rect class="box box-acc" x="110" y="138" width="460" height="50" rx="3"/>
+<text class="h on" x="340.0" y="160.26">128 KiB per token</text>
+<text class="ms on" x="340.0" y="176.26">131,072 bytes</text>
+<text class="cap2 as" x="20" y="214">PER REQUEST, 32K-TOKEN CONTEXT</text>
+<rect class="box" x="20" y="224" width="170" height="56" rx="3"/>
+<text class="h" x="105.0" y="249.26">128 KiB</text>
+<text class="ms sub" x="105.0" y="265.26">per token</text>
+<text class="h" x="212" y="258">x</text>
+<rect class="box" x="234" y="224" width="190" height="56" rx="3"/>
+<text class="h" x="329.0" y="249.26">32,768</text>
+<text class="ms sub" x="329.0" y="265.26">tokens (32 x 1,024)</text>
+<text class="h" x="446" y="258">=</text>
+<rect class="box box-acc" x="468" y="218" width="192" height="68" rx="3"/>
+<text class="big on" x="564.0" y="249.26">4 GiB</text>
+<text class="ms on" x="564.0" y="265.26">KV cache, ONE request</text>
+<a class="zoom" href="#fig-3a" aria-label="ZOOM 3a : where does this memory live?"><rect class="zoomtab" x="20" y="302" width="290" height="17" rx="2"/><text class="zoomt" x="165.0" y="314.2">ZOOM 3a : where does this memory live?</text></a></svg>

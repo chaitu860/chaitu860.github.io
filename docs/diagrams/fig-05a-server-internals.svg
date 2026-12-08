@@ -1,0 +1,72 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 640" role="img" aria-labelledby="t-5a d-5a" style="--w:680px"><title id="t-5a">Inside the LMCache server</title><desc id="d-5a">Requests from the engine connector enter a thin request layer, which routes to functional modules for lookup, transfer, management, blending and peer sharing. Modules use per-request session state, a registry of KV layouts and hash settings, and one storage manager. The storage manager is the only way to the tiers, and background controllers move and evict data between L1 and L2. An event bus lets metrics, logs and traces observe without changing the data path.</desc><defs><marker id="aink-5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-5a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-5a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="box box-dash" x="20" y="14" width="300" height="50" rx="3"/>
+<text class="h" x="170.0" y="36.26">Connector: scheduler side</text>
+<text class="ms sub" x="170.0" y="52.26">inside the engine process</text>
+<rect class="box box-dash" x="360" y="14" width="300" height="50" rx="3"/>
+<text class="h" x="510.0" y="36.26">Connector: worker side</text>
+<text class="ms sub" x="510.0" y="52.26">inside the engine process</text>
+<rect class="frame" x="20" y="112" width="640" height="508" rx="3"/>
+<rect class="frametab" x="20" y="103" width="245.4" height="18" rx="2"/>
+<text class="framet" x="27" y="115.6" text-anchor="start">ZOOM OF FIG. 5 : LMCache server</text>
+<rect class="box" x="40" y="146" width="430" height="50" rx="3"/>
+<text class="h" x="255.0" y="168.26">Request layer (gRPC)</text>
+<text class="ms sub" x="255.0" y="184.26">routes requests, holds no logic</text>
+<path class="ln" d="M290 64 L290 146" marker-end="url(#aink-5a)"/>
+<text class="ms lab ae" x="282" y="88">lookup, free locks</text>
+<path class="ln" d="M510 64 L510 90 L420 90 L420 146" marker-end="url(#aink-5a)"/>
+<text class="ms lab as" x="430" y="84">register, store, retrieve</text>
+<path class="ln" d="M255 196 L255 226" marker-end="url(#aink-5a)"/>
+<rect class="box box-acc" x="40" y="226" width="430" height="86" rx="3"/>
+<text class="h on" x="255.0" y="251.26">Functional modules</text>
+<text class="ms on" x="255.0" y="267.26">lookup  .  transfer (two modes)  .  management</text>
+<text class="ms on" x="255.0" y="282.26">blend (non-prefix reuse)  .  P2P sharing</text>
+<text class="ms on" x="255.0" y="297.26">found and started in dependency order</text>
+<rect class="box" x="40" y="346" width="135" height="74" rx="3"/>
+<text class="h" x="107.5" y="364.26">Session</text>
+<text class="h" x="107.5" y="381.26">state</text>
+<text class="ms sub" x="107.5" y="397.26">tokens, hashes,</text>
+<text class="ms sub" x="107.5" y="412.26">locks</text>
+<rect class="box" x="190" y="346" width="135" height="74" rx="3"/>
+<text class="h" x="257.5" y="364.26">KV layout and</text>
+<text class="h" x="257.5" y="381.26">hash registry</text>
+<text class="ms sub" x="257.5" y="397.26">per model +</text>
+<text class="ms sub" x="257.5" y="412.26">world size</text>
+<rect class="box box-acc" x="340" y="346" width="130" height="74" rx="3"/>
+<text class="h on" x="405.0" y="364.26">Storage</text>
+<text class="h on" x="405.0" y="381.26">manager</text>
+<text class="ms on" x="405.0" y="397.26">only entry</text>
+<text class="ms on" x="405.0" y="412.26">to tiers</text>
+<path class="ln" d="M107 312 L107 346" marker-end="url(#aink-5a)"/>
+<path class="ln" d="M257 312 L257 346" marker-end="url(#aink-5a)"/>
+<path class="ln" d="M405 312 L405 346" marker-end="url(#aink-5a)"/>
+<rect class="box" x="240" y="454" width="230" height="60" rx="3"/>
+<text class="h" x="355.0" y="481.26">Background controllers</text>
+<text class="ms sub" x="355.0" y="497.26">store . prefetch . eviction</text>
+<path class="ln" d="M405 420 L405 454" marker-end="url(#aink-5a)"/>
+<rect class="box" x="240" y="548" width="105" height="56" rx="3"/>
+<text class="h" x="292.5" y="573.26">L1 manager</text>
+<text class="ms sub" x="292.5" y="589.26">object locks</text>
+<rect class="box" x="365" y="548" width="105" height="56" rx="3"/>
+<text class="h" x="417.5" y="573.26">L2 adapters</text>
+<text class="ms sub" x="417.5" y="589.26">one interface</text>
+<path class="ln" d="M292 514 L292 548" marker-end="url(#aink-5a)"/>
+<path class="ln" d="M417 514 L417 548" marker-end="url(#aink-5a)"/>
+<a class="zoom" href="#fig-5b" aria-label="ZOOM 5b"><rect class="zoomtab" x="250" y="540" width="61" height="17" rx="2"/><text class="zoomt" x="280.5" y="552.2">ZOOM 5b</text></a>
+<rect class="callout" x="40" y="446" width="185" height="105.6"/>
+<rect class="callbar" x="40" y="446" width="4" height="105.6"/>
+<text class="n as" x="55" y="464">Request types:</text>
+<text class="n as" x="55" y="479.5">serialized, blocking,</text>
+<text class="n as" x="55" y="495.0">or non-blocking.</text>
+<text class="n as" x="55" y="510.5">GPU calls from one</text>
+<text class="n as" x="55" y="526.0">client run on one</text>
+<text class="n as" x="55" y="541.5">thread, in order.</text>
+<rect class="box box-sunk" x="500" y="146" width="140" height="458" rx="3"/>
+<text class="h" x="570" y="176">Event bus</text>
+<text class="h" x="570" y="194">and</text>
+<text class="h" x="570" y="212">observability</text>
+<text class="n" x="570" y="250">Metrics, logs and</text>
+<text class="n" x="570" y="267">traces subscribe</text>
+<text class="n" x="570" y="284">here. The data</text>
+<text class="n" x="570" y="301">path does not</text>
+<text class="n" x="570" y="318">change.</text>
+<path class="ln-dash" d="M470 270 L500 270" marker-end="url(#aink-5a)"/>
+<path class="ln-dash" d="M470 383 L500 383" marker-end="url(#aink-5a)"/></svg>

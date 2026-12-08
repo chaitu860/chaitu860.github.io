@@ -1,0 +1,60 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 490" role="img" aria-labelledby="t-10a d-10a" style="--w:680px"><title id="t-10a">What identifies a stored chunk, and how big it is</title><desc id="d-10a">A stored chunk is identified by its chunk hash, the KV rank, the model name, the object group, an optional cache salt and optional tags. Its tokens are packed as 4-byte big-endian integers before hashing: 256 tokens make 1,024 bytes. For a Llama-3-8B-class model the KV data of one chunk is 256 times 128 KiB, which is 32 MiB.</desc><defs><marker id="aink-10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-10a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-10a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="frame" x="10" y="22" width="660" height="462" rx="3"/>
+<rect class="frametab" x="10" y="13" width="415.6" height="18" rx="2"/>
+<text class="framet" x="17" y="25.6" text-anchor="start">ZOOM OF FIG. 10 : one chunk hash, and what hangs on it</text>
+<text class="cap2 as" x="26" y="56">OBJECT IDENTITY: SIX FIELDS</text>
+<rect class="box box-acc" x="26" y="66" width="100" height="86" rx="3"/>
+<text class="ms on" x="76" y="90">chunk hash</text>
+<text class="cap on" x="76" y="112">from the chain</text>
+<rect class="box" x="133" y="66" width="100" height="86" rx="3"/>
+<text class="ms" x="183" y="90">KV rank</text>
+<text class="cap sub" x="183" y="112">one object per</text>
+<text class="cap sub" x="183" y="126">rank</text>
+<rect class="box" x="240" y="66" width="100" height="86" rx="3"/>
+<text class="ms" x="290" y="90">model name</text>
+<text class="cap sub" x="290" y="112">models never</text>
+<text class="cap sub" x="290" y="126">mix</text>
+<rect class="box" x="347" y="66" width="100" height="86" rx="3"/>
+<text class="ms" x="397" y="90">object group</text>
+<text class="cap sub" x="397" y="112">layers with</text>
+<text class="cap sub" x="397" y="126">same window</text>
+<rect class="box" x="454" y="66" width="100" height="86" rx="3"/>
+<text class="ms" x="504" y="90">cache salt</text>
+<text class="cap sub" x="504" y="112">separates</text>
+<text class="cap sub" x="504" y="126">tenants</text>
+<rect class="box" x="561" y="66" width="100" height="86" rx="3"/>
+<text class="ms" x="611" y="90">tags</text>
+<text class="cap sub" x="611" y="112">optional</text>
+<text class="cap sub as" x="26" y="184">The salt is part of the key. Quotas also use it.</text>
+<text class="cap2 as" x="26" y="216">FROM TOKENS TO A HASH</text>
+<rect class="box box-sunk" x="26" y="228" width="130" height="66" rx="3"/>
+<text class="m" x="91.0" y="258.26">256 token ids</text>
+<text class="ms sub" x="91.0" y="274.26">one chunk</text>
+<path class="ln" d="M156 261 L196 261" marker-end="url(#aink-10a)"/>
+<rect class="box" x="196" y="228" width="150" height="66" rx="3"/>
+<text class="m" x="271.0" y="250.76">pack as ints</text>
+<text class="ms sub" x="271.0" y="266.76">4 bytes, big-endian</text>
+<text class="ms sub" x="271.0" y="281.76">256 x 4 = 1,024 B</text>
+<path class="ln" d="M346 261 L386 261" marker-end="url(#aink-10a)"/>
+<rect class="box box-acc" x="386" y="228" width="160" height="66" rx="3"/>
+<text class="m on" x="466.0" y="250.76">blake3</text>
+<text class="ms on" x="466.0" y="266.76">(previous hash,</text>
+<text class="ms on" x="466.0" y="281.76">packed tokens)</text>
+<path class="ln" d="M546 261 L586 261" marker-end="url(#aink-10a)"/>
+<rect class="box box-sunk" x="586" y="228" width="74" height="66" rx="3"/>
+<text class="m" x="623.0" y="250.76">hash</text>
+<text class="ms sub" x="623.0" y="266.76">of this</text>
+<text class="ms sub" x="623.0" y="281.76">chunk</text>
+<text class="cap2 as" x="26" y="330">HOW MUCH DATA SITS BEHIND ONE KEY (LLAMA-3-8B-CLASS, 16-BIT, DERIVED)</text>
+<rect class="box" x="26" y="342" width="150" height="56" rx="3"/>
+<text class="h" x="101.0" y="367.26">128 KiB</text>
+<text class="ms sub" x="101.0" y="383.26">per token</text>
+<text class="h" x="190" y="376">x</text>
+<rect class="box" x="204" y="342" width="150" height="56" rx="3"/>
+<text class="h" x="279.0" y="367.26">256</text>
+<text class="ms sub" x="279.0" y="383.26">tokens per chunk</text>
+<text class="h" x="368" y="376">=</text>
+<rect class="box box-acc" x="382" y="336" width="150" height="68" rx="3"/>
+<text class="big on" x="457.0" y="367.26">32 MiB</text>
+<text class="ms on" x="457.0" y="383.26">per chunk object</text>
+<text class="cap sub as" x="26" y="428">From Fig. 3: 2 x 32 layers x 8 KV heads x 128 head size x 2 B = 128 KiB per token.</text>
+<text class="cap sub as" x="26" y="446">A 4 GiB, 32K-token request is 128 such chunks.</text></svg>

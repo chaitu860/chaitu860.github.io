@@ -1,0 +1,93 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 600" role="img" aria-labelledby="t-8a d-8a" style="--w:680px"><title id="t-8a">Inside the lookup: from token ids to a hit length</title><desc id="d-8a">Six steps inside the LMCache server. Find the model layout and settings. Hash tokens into a chunk-hash chain. Expand hashes into object keys, one per KV rank and per object group. Ask the storage manager to prefetch. Find the longest prefix present in every group. Return the hit length. Example: two groups where group 0 holds chunks 1 to 4 and group 1 holds chunks 1 to 3 and 6 give a hit of 3 chunks.</desc><defs><marker id="aink-8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-8a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-8a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="frame" x="10" y="22" width="660" height="566" rx="3"/>
+<rect class="frametab" x="10" y="13" width="319.40000000000003" height="18" rx="2"/>
+<text class="framet" x="17" y="25.6" text-anchor="start">ZOOM OF FIG. 8 : the lookup, steps 1 to 5</text>
+<rect class="box" x="26" y="50" width="340" height="66" rx="3"/>
+<circle class="stp" cx="46" cy="83" r="10.5"/>
+<text class="stpn" x="46" y="87.2">1</text>
+<text class="h as" x="66" y="78">Find the layout and settings</text>
+<text class="n sub as" x="66" y="99">model layout, chunk size, hash function</text>
+<path class="ln" d="M196 116 L196 140" marker-end="url(#aink-8a)"/>
+<rect class="box" x="26" y="140" width="340" height="66" rx="3"/>
+<circle class="stp" cx="46" cy="173" r="10.5"/>
+<text class="stpn" x="46" y="177.2">2</text>
+<text class="h as" x="66" y="168">Hash tokens into a chunk-hash chain</text>
+<text class="n sub as" x="66" y="189">or reuse client hashes (Fig. 10)</text>
+<path class="ln" d="M196 206 L196 230" marker-end="url(#aink-8a)"/>
+<rect class="box" x="26" y="230" width="340" height="66" rx="3"/>
+<circle class="stp" cx="46" cy="263" r="10.5"/>
+<text class="stpn" x="46" y="267.2">3</text>
+<text class="h as" x="66" y="258">Expand each hash into object keys</text>
+<text class="n sub as" x="66" y="279">one key per KV rank and per object group</text>
+<path class="ln" d="M196 296 L196 320" marker-end="url(#aink-8a)"/>
+<rect class="box" x="26" y="320" width="340" height="66" rx="3"/>
+<circle class="stp" cx="46" cy="353" r="10.5"/>
+<text class="stpn" x="46" y="357.2">4</text>
+<text class="h as" x="66" y="348">Ask the storage manager to prefetch</text>
+<text class="n sub as" x="66" y="369">locks L1 hits, loads L2 hits into L1</text>
+<path class="ln" d="M196 386 L196 410" marker-end="url(#aink-8a)"/>
+<rect class="box box-acc" x="26" y="410" width="340" height="66" rx="3"/>
+<circle class="stp" cx="46" cy="443" r="10.5"/>
+<text class="stpn" x="46" y="447.2">5</text>
+<text class="h on as" x="66" y="438">Longest prefix present in ALL groups</text>
+<text class="n on as" x="66" y="459">a gap in any group ends the hit</text>
+<path class="ln" d="M196 476 L196 500" marker-end="url(#aink-8a)"/>
+<rect class="box" x="26" y="500" width="340" height="66" rx="3"/>
+<circle class="stp" cx="46" cy="533" r="10.5"/>
+<text class="stpn" x="46" y="537.2">6</text>
+<text class="h as" x="66" y="528">Return the hit length</text>
+<text class="n sub as" x="66" y="549">whole chunks, plus an optional partial tail</text>
+<text class="cap2 as" x="396" y="62">EXAMPLE (ILLUSTRATIVE)</text>
+<text class="n as" x="396" y="82">6 chunks, 2 object groups</text>
+<text class="ms sub" x="466" y="108">1</text>
+<text class="ms sub" x="500" y="108">2</text>
+<text class="ms sub" x="534" y="108">3</text>
+<text class="ms sub" x="568" y="108">4</text>
+<text class="ms sub" x="602" y="108">5</text>
+<text class="ms sub" x="636" y="108">6</text>
+<text class="m as" x="396" y="132">g0</text>
+<text class="m as" x="396" y="168">g1</text>
+<rect class="cell cell-acc" x="452" y="116" width="28" height="28" rx="2"/>
+<text class="cap on" x="466" y="135">yes</text>
+<rect class="cell cell-acc" x="486" y="116" width="28" height="28" rx="2"/>
+<text class="cap on" x="500" y="135">yes</text>
+<rect class="cell cell-acc" x="520" y="116" width="28" height="28" rx="2"/>
+<text class="cap on" x="534" y="135">yes</text>
+<rect class="cell cell-acc" x="554" y="116" width="28" height="28" rx="2"/>
+<text class="cap on" x="568" y="135">yes</text>
+<rect class="cell cell-dash" x="588" y="116" width="28" height="28" rx="2"/>
+<text class="cap sub" x="602" y="135">-</text>
+<rect class="cell cell-dash" x="622" y="116" width="28" height="28" rx="2"/>
+<text class="cap sub" x="636" y="135">-</text>
+<rect class="cell cell-acc" x="452" y="152" width="28" height="28" rx="2"/>
+<text class="cap on" x="466" y="171">yes</text>
+<rect class="cell cell-acc" x="486" y="152" width="28" height="28" rx="2"/>
+<text class="cap on" x="500" y="171">yes</text>
+<rect class="cell cell-acc" x="520" y="152" width="28" height="28" rx="2"/>
+<text class="cap on" x="534" y="171">yes</text>
+<rect class="cell cell-dash" x="554" y="152" width="28" height="28" rx="2"/>
+<text class="cap sub" x="568" y="171">-</text>
+<rect class="cell cell-dash" x="588" y="152" width="28" height="28" rx="2"/>
+<text class="cap sub" x="602" y="171">-</text>
+<rect class="cell cell-acc" x="622" y="152" width="28" height="28" rx="2"/>
+<text class="cap on" x="636" y="171">yes</text>
+<text class="m as" x="396" y="214">in all</text>
+<rect class="cell cell-acc" x="452" y="198" width="28" height="28" rx="2"/>
+<rect class="cell cell-acc" x="486" y="198" width="28" height="28" rx="2"/>
+<rect class="cell cell-acc" x="520" y="198" width="28" height="28" rx="2"/>
+<rect class="cell cell-dash" x="554" y="198" width="28" height="28" rx="2"/>
+<rect class="cell cell-dash" x="588" y="198" width="28" height="28" rx="2"/>
+<rect class="cell cell-dash" x="622" y="198" width="28" height="28" rx="2"/>
+<path class="ln" d="M452 244 L548 244" marker-end="url(#aink-8a)" marker-start="url(#sink-8a)"/>
+<text class="ms" x="500.0" y="262">hit: 3 chunks</text>
+<text class="ms" x="500.0" y="278">= 768 tokens</text>
+<rect class="callout" x="396" y="312" width="266" height="161.1"/>
+<rect class="callbar" x="396" y="312" width="4" height="161.1"/>
+<text class="n as" x="411" y="330">The hit must be a prefix:</text>
+<text class="n as" x="411" y="346.5">chunk 5 is useless without</text>
+<text class="n as" x="411" y="363.0">chunks 1 to 4, because</text>
+<text class="n as" x="411" y="379.5">K and V depend on every</text>
+<text class="n as" x="411" y="396.0">earlier token.</text>
+<text class="n as" x="411" y="412.5"></text>
+<text class="n as" x="411" y="429.0">Chunk 4 is only in g0 and</text>
+<text class="n as" x="411" y="445.5">chunk 6 only in g1, so</text>
+<text class="n as" x="411" y="462.0">neither counts.</text></svg>

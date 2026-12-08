@@ -1,0 +1,81 @@
+<svg class="d wide" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 910" role="img" aria-labelledby="t-8 d-8" style="--w:680px"><title id="t-8">Retrieve path, step by step</title><desc id="d-8">Eleven numbered steps in four phases. Ask: the scheduler sends a lookup, the server hashes the tokens, locks L1 hits and loads L2 hits into L1, and returns the hit length. Reserve: the scheduler allocates GPU blocks for the hit tokens. Copy: the worker sends a retrieve and the server scatters chunks from L1 into the GPU blocks. Compute: the engine runs prefill for the remaining tokens.</desc><defs><marker id="aink-8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="box box-sunk" x="9" y="14" width="152" height="50" rx="3"/>
+<text class="h" x="85.0" y="36.26">Engine scheduler</text>
+<text class="ms sub" x="85.0" y="52.26">connector side</text>
+<rect class="box box-sunk" x="179" y="14" width="152" height="50" rx="3"/>
+<text class="h" x="255.0" y="36.26">LMCache server</text>
+<text class="ms sub" x="255.0" y="52.26">with storage manager</text>
+<rect class="box box-sunk" x="349" y="14" width="152" height="50" rx="3"/>
+<text class="h" x="425.0" y="36.26">Engine worker</text>
+<text class="ms sub" x="425.0" y="52.26">connector side</text>
+<rect class="box box-sunk" x="519" y="14" width="152" height="50" rx="3"/>
+<text class="h" x="595.0" y="36.26">GPU memory</text>
+<text class="ms sub" x="595.0" y="52.26">engine KV blocks</text>
+<path class="ln-guide" d="M85 64 L85 812"/>
+<path class="ln-guide" d="M255 64 L255 812"/>
+<path class="ln-guide" d="M425 64 L425 812"/>
+<path class="ln-guide" d="M595 64 L595 812"/>
+<rect class="phase" x="10" y="84" width="660" height="22" rx="3"/>
+<text class="ms ph as" x="18" y="99">A  ASK: HOW MANY TOKENS CAN THE CACHE SUPPLY?</text>
+<path class="ln" d="M97 140 L254 140" marker-end="url(#aink-8)"/>
+<circle class="stp" cx="85" cy="140" r="10.5"/>
+<text class="stpn" x="85" y="144.2">1</text>
+<text class="ms lab" x="176.0" y="132">lookup (token ids)</text>
+<rect class="box" x="179" y="174" width="152" height="40" rx="3"/>
+<circle class="stp" cx="179" cy="174" r="10.5"/>
+<text class="stpn" x="179" y="178.2">2</text>
+<text class="ms" x="259" y="190.5">hash tokens into</text>
+<text class="ms" x="259" y="205.0">chunk hashes</text>
+<rect class="box" x="179" y="234" width="152" height="40" rx="3"/>
+<circle class="stp" cx="179" cy="234" r="10.5"/>
+<text class="stpn" x="179" y="238.2">3</text>
+<text class="ms" x="259" y="250.5">lock L1 hits;</text>
+<text class="ms" x="259" y="265.0">load L2 hits into L1</text>
+<path class="ln" d="M97 312 L254 312" marker-end="url(#aink-8)"/>
+<circle class="stp" cx="85" cy="312" r="10.5"/>
+<text class="stpn" x="85" y="316.2">4</text>
+<text class="ms lab" x="176.0" y="304">prefetch done yet?</text>
+<text class="cap sub" x="176.0" y="328">repeat until ready</text>
+<path class="ln-dash" d="M243 364 L86 364" marker-end="url(#aink-8)"/>
+<circle class="stp" cx="255" cy="364" r="10.5"/>
+<text class="stpn" x="255" y="368.2">5</text>
+<text class="ms lab" x="164.0" y="356">hit length (tokens)</text>
+<rect class="phase" x="10" y="390" width="660" height="22" rx="3"/>
+<text class="ms ph as" x="18" y="405">B  RESERVE GPU SPACE</text>
+<rect class="box" x="9" y="428" width="152" height="40" rx="3"/>
+<circle class="stp" cx="9" cy="428" r="10.5"/>
+<text class="stpn" x="9" y="432.2">6</text>
+<text class="ms" x="89" y="444.5">allocate GPU blocks</text>
+<text class="ms" x="89" y="459.0">for the hit tokens</text>
+<rect class="phase" x="10" y="480" width="660" height="22" rx="3"/>
+<text class="ms ph as" x="18" y="495">C  COPY</text>
+<path class="ln" d="M97 536 L424 536" marker-end="url(#aink-8)"/>
+<circle class="stp" cx="85" cy="536" r="10.5"/>
+<text class="stpn" x="85" y="540.2">7</text>
+<text class="ms lab" x="261.0" y="528">metadata: retrieve these chunks</text>
+<path class="ln" d="M413 588 L256 588" marker-end="url(#aink-8)"/>
+<circle class="stp" cx="425" cy="588" r="10.5"/>
+<text class="stpn" x="425" y="592.2">8</text>
+<text class="ms lab" x="334.0" y="580">retrieve + block ids</text>
+<text class="cap sub" x="334.0" y="604">+ GPU event</text>
+<path class="ln-acc" d="M267 640 L594 640" marker-end="url(#aacc-8)"/>
+<circle class="stp" cx="255" cy="640" r="10.5"/>
+<text class="stpn" x="255" y="644.2">9</text>
+<text class="ms lab" x="431.0" y="632">scatter chunks L1 to blocks</text>
+<path class="ln-dash" d="M267 692 L424 692" marker-end="url(#aink-8)"/>
+<circle class="stp" cx="255" cy="692" r="10.5"/>
+<text class="stpn" x="255" y="696.2">10</text>
+<text class="ms lab" x="346.0" y="684">GPU event</text>
+<rect class="phase" x="10" y="718" width="660" height="22" rx="3"/>
+<text class="ms ph as" x="18" y="733">D  COMPUTE</text>
+<rect class="box box-acc" x="349" y="756" width="152" height="40" rx="3"/>
+<circle class="stp" cx="349" cy="756" r="10.5"/>
+<text class="stpn" x="349" y="760.2">11</text>
+<text class="ms on" x="429" y="772.5">engine prefills only</text>
+<text class="ms on" x="429" y="787.0">the remaining tokens</text>
+<a class="zoom" href="#fig-8a" aria-label="ZOOM 8a"><rect class="zoomtab" x="336" y="136" width="61" height="17" rx="2"/><text class="zoomt" x="366.5" y="148.2">ZOOM 8a</text></a>
+<rect class="callout" x="20" y="820" width="640" height="80.0"/>
+<rect class="callbar" x="20" y="820" width="4" height="80.0"/>
+<text class="n as" x="36" y="839">Lookup comes first because the scheduler needs the hit length to know how many GPU blocks to</text>
+<text class="n as" x="36" y="855.5">allocate.</text>
+<text class="n as" x="36" y="872.0">The lookup does not block the scheduler: it answers "pending" until the server is ready.</text>
+<text class="n as" x="36" y="888.5">The copy to the GPU always reads from L1, never from L2 directly.</text></svg>

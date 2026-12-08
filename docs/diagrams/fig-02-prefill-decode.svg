@@ -1,0 +1,57 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" role="img" aria-labelledby="t-2 d-2" style="--w:680px"><title id="t-2">Prefill and decode on a timeline</title><desc id="d-2">Without a cached prefix, a request spends a long time in prefill reading the whole prompt, then decodes one token per step. TTFT is arrival to first token. TPOT is the time between later tokens. With a cached prefix, a short load replaces most of the prefill, so the first token comes sooner. Not to scale.</desc><defs><marker id="aink-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><text class="cap2 as" x="20" y="28">WITHOUT A CACHED PREFIX</text>
+<text class="cap sub as" x="70" y="54">request arrives</text>
+<path class="ln-thin" d="M70 60 L70 154"/>
+<rect class="box box-acc" x="70" y="70" width="270" height="56" rx="3"/>
+<text class="m on" x="205.0" y="88.76">PREFILL</text>
+<text class="ms on" x="205.0" y="103.76">whole prompt, in parallel</text>
+<text class="ms on" x="205.0" y="117.76">limit: compute (FLOPs)</text>
+<path class="ln" d="M70 142 L340 142" marker-end="url(#aink-2)" marker-start="url(#sink-2)"/>
+<text class="h" x="205.0" y="162">TTFT</text>
+<path class="ln-thin" d="M340 60 L340 154"/>
+<text class="cap sub as" x="346" y="54">first token</text>
+<rect class="box" x="344" y="78" width="44" height="40" rx="3"/>
+<text class="m" x="366.0" y="102.76">t2</text>
+<rect class="box" x="396" y="78" width="44" height="40" rx="3"/>
+<text class="m" x="418.0" y="102.76">t3</text>
+<rect class="box" x="448" y="78" width="44" height="40" rx="3"/>
+<text class="m" x="470.0" y="102.76">t4</text>
+<rect class="box" x="500" y="78" width="44" height="40" rx="3"/>
+<text class="m" x="522.0" y="102.76">t5</text>
+<rect class="box" x="552" y="78" width="44" height="40" rx="3"/>
+<text class="m" x="574.0" y="102.76">t6</text>
+<path class="ln" d="M340 142 L392 142" marker-end="url(#aink-2)" marker-start="url(#sink-2)"/>
+<text class="h" x="366" y="162">TPOT</text>
+<text class="ms sub as" x="406" y="146">DECODE: one token per step,</text>
+<text class="ms sub as" x="406" y="162">limit: memory bandwidth</text>
+<text class="cap2 as" x="20" y="214">WITH A CACHED PREFIX (LMCache)</text>
+<text class="cap sub as" x="70" y="240">request arrives</text>
+<path class="ln-thin" d="M70 246 L70 340"/>
+<rect class="box box-dash" x="70" y="256" width="70" height="56" rx="3"/>
+<text class="m" x="105.0" y="273.76">LOAD</text>
+<text class="ms sub" x="105.0" y="289.76">KV from</text>
+<text class="ms sub" x="105.0" y="304.76">cache</text>
+<rect class="box box-acc" x="140" y="256" width="100" height="56" rx="3"/>
+<text class="m on" x="190.0" y="281.76">PREFILL</text>
+<text class="ms on" x="190.0" y="296.76">rest</text>
+<path class="ln" d="M70 328 L240 328" marker-end="url(#aink-2)" marker-start="url(#sink-2)"/>
+<text class="h" x="155.0" y="348">TTFT</text>
+<path class="ln-thin" d="M240 246 L240 340"/>
+<text class="cap sub as" x="246" y="240">first token</text>
+<rect class="box" x="244" y="264" width="44" height="40" rx="3"/>
+<text class="m" x="266.0" y="288.76">t2</text>
+<rect class="box" x="296" y="264" width="44" height="40" rx="3"/>
+<text class="m" x="318.0" y="288.76">t3</text>
+<rect class="box" x="348" y="264" width="44" height="40" rx="3"/>
+<text class="m" x="370.0" y="288.76">t4</text>
+<rect class="box" x="400" y="264" width="44" height="40" rx="3"/>
+<text class="m" x="422.0" y="288.76">t5</text>
+<rect class="box" x="452" y="264" width="44" height="40" rx="3"/>
+<text class="m" x="474.0" y="288.76">t6</text>
+<path class="ln" d="M240 328 L292 328" marker-end="url(#aink-2)" marker-start="url(#sink-2)"/>
+<text class="h" x="266" y="348">TPOT</text>
+<text class="ms sub as" x="306" y="332">DECODE: one token per step,</text>
+<text class="ms sub as" x="306" y="348">limit: memory bandwidth</text>
+<rect class="callout" x="20" y="372" width="640" height="47.0"/>
+<rect class="callbar" x="20" y="372" width="4" height="47.0"/>
+<text class="n as" x="36" y="391">Decode reads all weights and the whole KV cache at every step, so memory bandwidth limits it.</text>
+<text class="n as" x="36" y="407.5">LMCache targets TTFT: it shortens prefill by loading K and V that already exist.</text></svg>

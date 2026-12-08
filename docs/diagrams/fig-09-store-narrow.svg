@@ -1,0 +1,55 @@
+<svg class="d narrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 878" role="img" aria-labelledby="t-9n d-9n" style="--w:340px"><title id="t-9n">Store path, step by step (compact)</title><desc id="d-9n">Nine numbered steps listed top to bottom. On the request path: the scheduler plans a store of full chunks, the forward pass writes KV into GPU blocks, the worker sends a store, and the server reserves L1 buffers, gathers chunks from the GPU blocks into L1, then makes them visible. In the background: the store controller copies new L1 keys to L2 and gets a completion signal.</desc><defs><marker id="aink-9n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-9n" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-9n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-9n" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><path class="ln-guide" d="M20 76 L20 710"/><rect class="phase" x="4" y="10" width="332" height="38" rx="3"/>
+<text class="ms ph as" x="12" y="25">REQUEST PATH</text>
+<text class="cap sub as" x="12" y="41">The only work the request waits for</text>
+<rect class="box" x="38" y="60" width="294" height="52" rx="3"/>
+<circle class="stp" cx="20" cy="76" r="10.5"/><text class="stpn" x="20" y="80.2">1</text>
+<text class="cap sub as" x="48" y="76">scheduler → worker</text>
+<text class="ms as" x="48" y="94">Plan: store chunks</text>
+<rect class="box" x="38" y="122" width="294" height="66" rx="3"/>
+<circle class="stp" cx="20" cy="138" r="10.5"/><text class="stpn" x="20" y="142.2">2</text>
+<text class="cap sub as" x="48" y="138">worker (engine)</text>
+<text class="ms as" x="48" y="156">Forward pass writes</text>
+<text class="ms as" x="48" y="172">KV into GPU blocks</text>
+<rect class="box" x="38" y="198" width="294" height="66" rx="3"/>
+<circle class="stp" cx="20" cy="214" r="10.5"/><text class="stpn" x="20" y="218.2">3</text>
+<text class="cap sub as" x="48" y="214">worker → server</text>
+<text class="ms as" x="48" y="232">Store + block ids</text>
+<text class="ms as" x="48" y="248">+ GPU event</text>
+<rect class="box" x="38" y="274" width="294" height="66" rx="3"/>
+<circle class="stp" cx="20" cy="290" r="10.5"/><text class="stpn" x="20" y="294.2">4</text>
+<text class="cap sub as" x="48" y="290">server</text>
+<text class="ms as" x="48" y="308">Reserve L1 buffers</text>
+<text class="ms as" x="48" y="324">(write lock)</text>
+<rect class="box box-acc" x="38" y="350" width="294" height="66" rx="3"/>
+<circle class="stp" cx="20" cy="366" r="10.5"/><text class="stpn" x="20" y="370.2">5</text>
+<text class="cap on as" x="48" y="366">server</text>
+<text class="ms on as" x="48" y="384">Gather chunks from</text>
+<text class="ms on as" x="48" y="400">GPU blocks into L1</text>
+<rect class="box" x="38" y="426" width="294" height="66" rx="3"/>
+<circle class="stp" cx="20" cy="442" r="10.5"/><text class="stpn" x="20" y="446.2">6</text>
+<text class="cap sub as" x="48" y="442">server</text>
+<text class="ms as" x="48" y="460">Finish write: keys</text>
+<text class="ms as" x="48" y="476">visible to readers</text>
+<rect class="phase" x="4" y="506" width="332" height="38" rx="3"/>
+<text class="ms ph as" x="12" y="521">BACKGROUND</text>
+<text class="cap sub as" x="12" y="537">Write-behind to L2 (request does not wait)</text>
+<rect class="box" x="38" y="556" width="294" height="52" rx="3"/>
+<circle class="stp" cx="20" cy="572" r="10.5"/><text class="stpn" x="20" y="576.2">7</text>
+<text class="cap sub as" x="48" y="572">server → store controller</text>
+<text class="ms as" x="48" y="590">New L1 keys</text>
+<rect class="box" x="38" y="618" width="294" height="66" rx="3"/>
+<circle class="stp" cx="20" cy="634" r="10.5"/><text class="stpn" x="20" y="638.2">8</text>
+<text class="cap sub as" x="48" y="634">store controller</text>
+<text class="ms as" x="48" y="652">Submit store task</text>
+<text class="ms as" x="48" y="668">to each L2 adapter</text>
+<rect class="box" x="38" y="694" width="294" height="66" rx="3"/>
+<circle class="stp" cx="20" cy="710" r="10.5"/><text class="stpn" x="20" y="714.2">9</text>
+<text class="cap sub as" x="48" y="710">L2 adapter</text>
+<text class="ms as" x="48" y="728">L2 signals done</text>
+<text class="ms as" x="48" y="744">(completion event)</text>
+<rect class="callout" x="4" y="774" width="332" height="96"/><rect class="callbar" x="4" y="774" width="4" height="96"/>
+<text class="n as" x="16" y="794">Only steps 1 to 6 are on the request</text>
+<text class="n as" x="16" y="810">path. The slow write to disk or network</text>
+<text class="n as" x="16" y="826">(steps 7 to 9) never delays it.</text>
+<text class="n as" x="16" y="842">The engine keeps the GPU blocks until the</text>
+<text class="n as" x="16" y="858">store has finished, then frees them.</text><a class="zoom" href="#fig-9a" aria-label="ZOOM 9a"><rect class="zoomtab" x="270" y="357" width="61" height="17" rx="2"/><text class="zoomt" x="300.5" y="369.2">ZOOM 9a</text></a></svg>

@@ -1,0 +1,41 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" role="img" aria-labelledby="t-4 d-4" style="--w:680px"><title id="t-4">Recompute versus load for one 32K-token prompt</title><desc id="d-4">Estimated time to get the 4 GiB KV cache of a 32K-token prompt. Recompute on an H100 takes about 1.5 to 2 seconds. Loading from CPU memory takes 0.09 to 0.17 seconds, from 400 Gb/s network 0.09 s, from 100 Gb/s network 0.35 s, from local NVMe 0.6 s. A 10 Gb/s network takes 3.4 s and loses to recompute.</desc><defs><marker id="aink-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-4" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-4" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="band" x="368" y="54" width="50" height="284" rx="3"/>
+<text class="ms sub" x="393" y="46">recompute 1.5 to 2 s</text>
+<text class="m ae" x="208" y="85">Recompute on GPU (H100)</text>
+<rect class="bar-acc" x="218" y="70" width="150.0" height="24" rx="3"/>
+<rect class="bar-acc2" x="368.0" y="70" width="50.0" height="24" rx="3"/>
+<text class="ms as" x="426.0" y="87">~1.5 to 2 s</text>
+<text class="m ae" x="208" y="125">CPU memory, PCIe Gen5</text>
+<rect class="bar-ink" x="218" y="110" width="9.0" height="24" rx="3"/>
+<text class="ms as" x="235.0" y="127">0.09 s</text>
+<text class="m ae" x="208" y="165">Network 400 Gb/s (RDMA)</text>
+<rect class="bar-ink" x="218" y="150" width="9.0" height="24" rx="3"/>
+<text class="ms as" x="235.0" y="167">0.09 s</text>
+<text class="m ae" x="208" y="205">CPU memory, PCIe Gen4</text>
+<rect class="bar-ink" x="218" y="190" width="17.0" height="24" rx="3"/>
+<text class="ms as" x="243.0" y="207">0.17 s</text>
+<text class="m ae" x="208" y="245">Network 100 Gb/s</text>
+<rect class="bar-ink" x="218" y="230" width="35.0" height="24" rx="3"/>
+<text class="ms as" x="261.0" y="247">0.35 s</text>
+<text class="m ae" x="208" y="285">Local NVMe, PCIe Gen4</text>
+<rect class="bar-ink" x="218" y="270" width="60.0" height="24" rx="3"/>
+<text class="ms as" x="286.0" y="287">0.6 s</text>
+<text class="m ae" x="208" y="325">Network 10 Gb/s</text>
+<rect class="bar-ink" x="218" y="310" width="340.0" height="24" rx="3"/>
+<text class="ms inv as" x="228" y="327">3.4 s: loses to recompute</text>
+<path class="ln" d="M218 352 L618 352"/>
+<path class="ln" d="M218 352 L218 357"/>
+<text class="ms" x="218" y="372">0</text>
+<path class="ln" d="M318 352 L318 357"/>
+<text class="ms" x="318" y="372">1</text>
+<path class="ln" d="M418 352 L418 357"/>
+<text class="ms" x="418" y="372">2</text>
+<path class="ln" d="M518 352 L518 357"/>
+<text class="ms" x="518" y="372">3</text>
+<path class="ln" d="M618 352 L618 357"/>
+<text class="ms" x="618" y="372">4</text>
+<text class="ms sub as" x="626" y="372">seconds</text>
+<path class="ln" d="M218 58 L218 352"/>
+<rect class="callout" x="20" y="386" width="640" height="47.0"/>
+<rect class="callbar" x="20" y="386" width="4" height="47.0"/>
+<text class="n as" x="36" y="405">Author estimates, not measurements. Usable bandwidth assumed: 50 GB/s (Gen5), 25 GB/s (Gen4),</text>
+<text class="n as" x="36" y="421.5">7 GB/s (NVMe, vendor peak); network rows use the line rate. KV size 4 GiB = about 4.3 GB.</text></svg>
