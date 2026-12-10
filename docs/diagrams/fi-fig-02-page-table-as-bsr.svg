@@ -1,0 +1,51 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" role="img" aria-labelledby="t-fi2 d-fi2" style="--w:680px"><title id="t-fi2">A page table seen as a block-sparse matrix</title><desc id="d-fi2">A grid with three rows, one per request, and eight columns, one per physical page. Request 0 has filled blocks in columns 4, 1 and 7. Request 1 has filled blocks in columns 0 and 5. Request 2 has a filled block in column 2. Each filled block is one page the request reads. The same data is written as a compressed sparse row index: indptr [0, 3, 5, 6] and indices [4, 1, 7, 0, 5, 2].</desc><defs><marker id="aink-fi2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-fi2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-fi2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-fi2" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><text class="cap2 as" x="20" y="24">ROWS = REQUESTS (QUERY BLOCKS)   COLUMNS = PAGES IN THE POOL</text>
+<text class="ms sub" x="158.0" y="52">page 0</text>
+<text class="ms sub" x="214.0" y="52">page 1</text>
+<text class="ms sub" x="270.0" y="52">page 2</text>
+<text class="ms sub" x="326.0" y="52">page 3</text>
+<text class="ms sub" x="382.0" y="52">page 4</text>
+<text class="ms sub" x="438.0" y="52">page 5</text>
+<text class="ms sub" x="494.0" y="52">page 6</text>
+<text class="ms sub" x="550.0" y="52">page 7</text>
+<text class="ms ae" x="118" y="86.0">request 0</text>
+<rect class="cell" x="130" y="60" width="56" height="44"/>
+<rect class="cell-acc" x="186" y="60" width="56" height="44"/>
+<rect class="cell" x="242" y="60" width="56" height="44"/>
+<rect class="cell" x="298" y="60" width="56" height="44"/>
+<rect class="cell-acc" x="354" y="60" width="56" height="44"/>
+<rect class="cell" x="410" y="60" width="56" height="44"/>
+<rect class="cell" x="466" y="60" width="56" height="44"/>
+<rect class="cell-acc" x="522" y="60" width="56" height="44"/>
+<text class="ms on" x="382.0" y="86.0">1</text>
+<text class="ms on" x="214.0" y="86.0">2</text>
+<text class="ms on" x="550.0" y="86.0">3</text>
+<text class="ms ae" x="118" y="130.0">request 1</text>
+<rect class="cell-acc" x="130" y="104" width="56" height="44"/>
+<rect class="cell" x="186" y="104" width="56" height="44"/>
+<rect class="cell" x="242" y="104" width="56" height="44"/>
+<rect class="cell" x="298" y="104" width="56" height="44"/>
+<rect class="cell" x="354" y="104" width="56" height="44"/>
+<rect class="cell-acc" x="410" y="104" width="56" height="44"/>
+<rect class="cell" x="466" y="104" width="56" height="44"/>
+<rect class="cell" x="522" y="104" width="56" height="44"/>
+<text class="ms on" x="158.0" y="130.0">1</text>
+<text class="ms on" x="438.0" y="130.0">2</text>
+<text class="ms ae" x="118" y="174.0">request 2</text>
+<rect class="cell" x="130" y="148" width="56" height="44"/>
+<rect class="cell" x="186" y="148" width="56" height="44"/>
+<rect class="cell-acc" x="242" y="148" width="56" height="44"/>
+<rect class="cell" x="298" y="148" width="56" height="44"/>
+<rect class="cell" x="354" y="148" width="56" height="44"/>
+<rect class="cell" x="410" y="148" width="56" height="44"/>
+<rect class="cell" x="466" y="148" width="56" height="44"/>
+<rect class="cell" x="522" y="148" width="56" height="44"/>
+<text class="ms on" x="270.0" y="174.0">1</text>
+<text class="ms sub as" x="130" y="212">The number in a filled block is the order in which the request reads its pages.</text>
+<rect class="callout" x="20" y="226" width="640" height="82"/><rect class="callbar" x="20" y="226" width="4" height="82"/>
+<text class="n as" x="36" y="252">CSR index of the filled blocks:</text>
+<text class="m as" x="36" y="274">indptr  = [0, 3, 5, 6]          one entry per request, plus one</text>
+<text class="m as" x="36" y="294">indices = [4, 1, 7, 0, 5, 2]    the page ids, request by request</text>
+<rect class="callout" x="20" y="328" width="640" height="47.0"/>
+<rect class="callbar" x="20" y="328" width="4" height="47.0"/>
+<text class="n as" x="36" y="347.0">Block height B_r is the query tile of a kernel. Block width B_c comes from the KV-cache manager:</text>
+<text class="n as" x="36" y="363.5">the page size. Page size 1 gives a vector-sparse matrix, which FlashInfer also supports (paper Sec 2.3, 3.1.1).</text></svg>

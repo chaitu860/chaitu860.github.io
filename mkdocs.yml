@@ -64,7 +64,7 @@ markdown_extensions:
           class: mermaid
           format: !!python/name:pymdownx.superfences.fence_code_format
 
-# Add new articles under the right part of the LMCache tab. New series become new tabs.
+# Add new articles under the right part of each series tab. New series become new tabs.
 nav:
   - Home: index.md
   - LMCache:
@@ -82,3 +82,18 @@ nav:
       - "Contributor notes":
           - "C.1 Code map": lmcache/code-map.md
           - "C.2 Hardware and build": lmcache/hardware-and-build.md
+  - FlashInfer:
+      - flashinfer/index.md
+      - "Part 1: Foundations":
+          - "1.1 First principles": flashinfer/first-principles.md
+          - "1.2 The problem FlashInfer solves": flashinfer/the-problem.md
+      - "Part 2: How it works":
+          - "2.1 Architecture": flashinfer/architecture.md
+          - "2.2 Request lifecycle": flashinfer/request-lifecycle.md
+          - "2.3 Subsystems": flashinfer/subsystems.md
+      - "Part 3: Reference":
+          - "3.1 Glossary": flashinfer/glossary.md
+          - "3.2 Open questions": flashinfer/open-questions.md
+      - "Contributor notes":
+          - "C.1 Code map": flashinfer/code-map.md
+          - "C.2 Hardware and build": flashinfer/hardware-and-build.md

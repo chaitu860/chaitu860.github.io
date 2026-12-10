@@ -17,6 +17,13 @@ hide:
       <span class="series-list__state">In progress</span>
     </a>
   </li>
+  <li>
+    <a href="flashinfer/">
+      <span class="series-list__name">FlashInfer</span>
+      <span class="series-list__desc">How FlashInfer computes attention for LLM serving: block-sparse KV layouts, JIT-compiled variants and the plan/run scheduler, from first principles to the source. 9 articles.</span>
+      <span class="series-list__state">In progress</span>
+    </a>
+  </li>
 </ol>
 
 ## How to read this site

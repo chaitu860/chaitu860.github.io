@@ -1,0 +1,28 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" role="img" aria-labelledby="t-fi3 d-fi3" style="--w:680px"><title id="t-fi3">Splitting the KV cache and merging attention states</title><desc id="d-fi3">The keys and values for one query are split into two disjoint sets I and J. Each set gives an attention state: an output vector O and a log-sum-exp scalar LSE. A merge operator combines the two states into the state for the union, and the result equals attention over all keys at once. The merge is associative and commutative, so the order does not matter.</desc><defs><marker id="aink-fi3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-fi3" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-fi3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-fi3" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="box box-sunk" x="20" y="30" width="180" height="60" rx="3"/>
+<text class="h" x="110.0" y="56.55">KV chunk I</text>
+<text class="ms sub" x="110.0" y="72.05">first keys and values</text>
+<rect class="box box-sunk" x="20" y="120" width="180" height="60" rx="3"/>
+<text class="h" x="110.0" y="146.55">KV chunk J</text>
+<text class="ms sub" x="110.0" y="162.05">second part</text>
+<rect class="box" x="250" y="30" width="170" height="60" rx="3"/>
+<text class="m" x="335.0" y="56.55">state (O_I, LSE_I)</text>
+<text class="ms sub" x="335.0" y="72.05">one CTA computes it</text>
+<rect class="box" x="250" y="120" width="170" height="60" rx="3"/>
+<text class="m" x="335.0" y="146.55">state (O_J, LSE_J)</text>
+<text class="ms sub" x="335.0" y="162.05">another CTA, or later</text>
+<path class="ln" d="M200 60 L250 60" marker-end="url(#aink-fi3)"/>
+<path class="ln" d="M200 150 L250 150" marker-end="url(#aink-fi3)"/>
+<text class="ms lab" x="225" y="52">attend</text>
+<rect class="box box-acc" x="470" y="66" width="190" height="80" rx="3"/>
+<text class="h on" x="565.0" y="102.55">merge  (+)</text>
+<text class="ms on" x="565.0" y="118.05">state of I union J</text>
+<path class="ln" d="M420 60 L445 60 L445 92 L470 92" marker-end="url(#aink-fi3)"/>
+<path class="ln" d="M420 150 L445 150 L445 120 L470 120" marker-end="url(#aink-fi3)"/>
+<rect class="callout" x="20" y="214" width="640" height="82"/><rect class="callbar" x="20" y="214" width="4" height="82"/>
+<text class="m as" x="36" y="240">LSE(I) = log( sum over i in I of exp(q . k_i) )</text>
+<text class="m as" x="36" y="262">LSE(I u J) = log( exp(LSE(I)) + exp(LSE(J)) )</text>
+<text class="m as" x="36" y="284">O(I u J) = ( exp(LSE(I)) O(I) + exp(LSE(J)) O(J) ) / ( exp(LSE(I)) + exp(LSE(J)) )</text>
+<rect class="callout" x="20" y="316" width="640" height="47.0"/>
+<rect class="callbar" x="20" y="316" width="4" height="47.0"/>
+<text class="n as" x="36" y="335.0">The merge is associative and commutative (paper Sec 2.2), so partial results can be combined in any order.</text>
+<text class="n as" x="36" y="351.5">That is what lets a long KV sequence be cut into pieces and spread over many thread blocks.</text></svg>

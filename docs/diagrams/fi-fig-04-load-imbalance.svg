@@ -1,0 +1,37 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 470" role="img" aria-labelledby="t-fi4 d-fi4" style="--w:680px"><title id="t-fi4">Uneven decode batch: one thread block per request versus split KV</title><desc id="d-fi4">Four decode requests have KV lengths of 8192, 1024, 512 and 256 tokens, 9984 in total. Top: with one thread block per request, the first block does 8192 units of work and the others finish early. Bottom: the long request is cut into chunks of at most 2496 tokens and the chunks are handed to the least-loaded of four blocks, so every block gets exactly 2496 units. This is a toy example that counts only KV length.</desc><defs><marker id="aink-fi4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-fi4" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-fi4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-fi4" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><text class="cap2 as" x="20" y="24">A  ONE THREAD BLOCK PER REQUEST</text>
+<text class="ms ae" x="102" y="58">block 0</text>
+<rect class="bar-acc" x="110" y="40" width="455.0" height="24" rx="3"/>
+<text class="ms sub as" x="573.0" y="57">8192 tokens</text>
+<text class="ms ae" x="102" y="92">block 1</text>
+<rect class="bar-acc" x="110" y="74" width="56.9" height="24" rx="3"/>
+<text class="ms sub as" x="174.875" y="91">1024 tokens</text>
+<text class="ms ae" x="102" y="126">block 2</text>
+<rect class="bar-acc" x="110" y="108" width="28.4" height="24" rx="3"/>
+<text class="ms sub as" x="146.4375" y="125">512 tokens</text>
+<text class="ms ae" x="102" y="160">block 3</text>
+<rect class="bar-acc" x="110" y="142" width="14.2" height="24" rx="3"/>
+<text class="ms sub as" x="132.21875" y="159">256 tokens</text>
+<text class="n as" x="110" y="190">The batch finishes when block 0 does. Blocks 1 to 3 sit idle for most of that time.</text>
+<text class="cap2 as" x="20" y="232">B  LONG KV CUT INTO CHUNKS, CHUNKS GIVEN TO THE LEAST-LOADED BLOCK</text>
+<text class="ms ae" x="102" y="266">block 0</text>
+<rect class="bar-acc" x="110.0" y="248" width="138.6" height="24" rx="2"/>
+<text class="ms on" x="179.31640625" y="265">r0</text>
+<text class="ms sub as" x="256.6328125" y="265">2496</text>
+<text class="ms ae" x="102" y="300">block 1</text>
+<rect class="bar-acc" x="110.0" y="282" width="138.6" height="24" rx="2"/>
+<text class="ms on" x="179.31640625" y="299">r0</text>
+<text class="ms sub as" x="256.6328125" y="299">2496</text>
+<text class="ms ae" x="102" y="334">block 2</text>
+<rect class="bar-acc" x="110.0" y="316" width="138.6" height="24" rx="2"/>
+<text class="ms on" x="179.31640625" y="333">r0</text>
+<text class="ms sub as" x="256.6328125" y="333">2496</text>
+<text class="ms ae" x="102" y="368">block 3</text>
+<rect class="bar-ink" x="110.0" y="350" width="56.9" height="24" rx="2"/>
+<rect class="bar-acc" x="166.9" y="350" width="39.1" height="24" rx="2"/>
+<rect class="bar-ink" x="206.0" y="350" width="28.4" height="24" rx="2"/>
+<rect class="bar-ink" x="234.4" y="350" width="14.2" height="24" rx="2"/>
+<text class="ms sub as" x="256.6328125" y="367">2496</text>
+<text class="n as" x="110" y="402">r0 is the 8192-token request, cut into 2496 + 2496 + 2496 + 704. r1 to r3 stay whole.</text>
+<rect class="callout" x="20" y="418" width="640" height="46"/><rect class="callbar" x="20" y="418" width="4" height="46"/>
+<text class="n as" x="36" y="438">Toy example, not a measurement. Cost here is KV length only, and the merge of the r0 chunks is ignored.</text>
+<text class="n as" x="36" y="455">Chunk size 2496 = 9984 tokens / 4 blocks, the rule of paper Sec 3.3.1 reduced to one query tile per request.</text></svg>

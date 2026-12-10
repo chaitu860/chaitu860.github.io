@@ -1,0 +1,68 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 650" role="img" aria-labelledby="t-fi8 d-fi8" style="--w:680px"><title id="t-fi8">From a serving engine's batch to the attention kernel</title><desc id="d-fi8">Four lanes: serving engine, FlashInfer Python wrapper, compiled C++ module, GPU. Once per step the engine passes the batch's indptr arrays to plan; the wrapper stages them, picks a module and calls the C++ planner, which returns plan_info. For each layer the engine calls run; the wrapper passes plan_info to paged_run in the C++ module, which dispatches on the tile size and launches the attention kernel. If KV was split, a merge kernel follows.</desc><defs><marker id="aink-fi8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-fi8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-fi8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-fi8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="box box-sunk" x="9" y="14" width="152" height="50" rx="3"/>
+<text class="h" x="85.0" y="35.55">Serving engine</text>
+<text class="ms sub" x="85.0" y="51.05">vLLM, SGLang, ...</text>
+<path class="ln-guide" d="M85 64 L85 600"/>
+<rect class="box box-sunk" x="179" y="14" width="152" height="50" rx="3"/>
+<text class="h" x="255.0" y="35.55">Python wrapper</text>
+<text class="ms sub" x="255.0" y="51.05">flashinfer/prefill.py</text>
+<path class="ln-guide" d="M255 64 L255 600"/>
+<rect class="box box-sunk" x="349" y="14" width="152" height="50" rx="3"/>
+<text class="h" x="425.0" y="35.55">C++ module</text>
+<text class="ms sub" x="425.0" y="51.05">csrc/ + include/</text>
+<path class="ln-guide" d="M425 64 L425 600"/>
+<rect class="box box-sunk" x="519" y="14" width="152" height="50" rx="3"/>
+<text class="h" x="595.0" y="35.55">GPU</text>
+<text class="ms sub" x="595.0" y="51.05">kernels</text>
+<path class="ln-guide" d="M595 64 L595 600"/>
+<rect class="phase" x="10" y="80" width="660" height="22" rx="3"/>
+<text class="ms ph as" x="18" y="95">ONCE PER STEP: PLAN</text>
+<path class="ln" d="M85 132 L254 132" marker-end="url(#aink-fi8)"/>
+<text class="ms lab" x="169.5" y="124">plan(indptr arrays)</text>
+<circle class="stp" cx="85" cy="132" r="10.5"/>
+<text class="stpn" x="85" y="136.2">1</text>
+<rect class="box" x="179" y="152" width="152" height="44" rx="3"/>
+<text class="ms" x="255.0" y="170.55">stage copies,</text>
+<text class="ms" x="255.0" y="186.05">pick module</text>
+<circle class="stp" cx="179" cy="152" r="10.5"/>
+<text class="stpn" x="179" y="156.2">2</text>
+<path class="ln" d="M267 228 L424 228" marker-end="url(#aink-fi8)"/>
+<text class="ms lab" x="345.5" y="220">module.plan</text>
+<circle class="stp" cx="267" cy="228" r="10.5"/>
+<text class="stpn" x="267" y="232.2">3</text>
+<rect class="box" x="349" y="246" width="152" height="44" rx="3"/>
+<text class="ms" x="425.0" y="264.55">PrefillPlan</text>
+<text class="ms" x="425.0" y="280.05">scheduler.cuh</text>
+<path class="ln" d="M501 268 L594 268" marker-end="url(#aink-fi8)"/>
+<text class="ms lab" x="548" y="260">async copy</text>
+<circle class="stp" cx="349" cy="246" r="10.5"/>
+<text class="stpn" x="349" y="250.2">4</text>
+<path class="ln" d="M349 322 L267 322" marker-end="url(#aink-fi8)"/>
+<text class="ms lab" x="308.0" y="314">plan_info</text>
+<circle class="stp" cx="349" cy="322" r="10.5"/>
+<text class="stpn" x="349" y="326.2">5</text>
+<rect class="phase" x="10" y="344" width="660" height="22" rx="3"/>
+<text class="ms ph as" x="18" y="359">ONCE PER LAYER: RUN</text>
+<path class="ln" d="M85 400 L254 400" marker-end="url(#aink-fi8)"/>
+<text class="ms lab" x="169.5" y="392">run(q, kv)</text>
+<circle class="stp" cx="85" cy="400" r="10.5"/>
+<text class="stpn" x="85" y="404.2">6</text>
+<path class="ln" d="M267 446 L424 446" marker-end="url(#aink-fi8)"/>
+<text class="ms lab" x="345.5" y="438">paged_run(plan_info)</text>
+<circle class="stp" cx="267" cy="446" r="10.5"/>
+<text class="stpn" x="267" y="450.2">7</text>
+<rect class="box" x="349" y="466" width="152" height="44" rx="3"/>
+<text class="ms" x="425.0" y="484.55">dispatch on</text>
+<text class="ms" x="425.0" y="500.05">cta_tile_q</text>
+<path class="ln" d="M501 488 L594 488" marker-end="url(#aink-fi8)"/>
+<text class="ms lab" x="548" y="480">launch</text>
+<circle class="stp" cx="349" cy="466" r="10.5"/>
+<text class="stpn" x="349" y="470.2">8</text>
+<rect class="box" x="519" y="526" width="152" height="44" rx="3"/>
+<text class="ms" x="595.0" y="544.55">attention kernel,</text>
+<text class="ms" x="595.0" y="560.05">merge if split</text>
+<circle class="stp" cx="519" cy="526" r="10.5"/>
+<text class="stpn" x="519" y="530.2">9</text>
+<path class="ln" d="M519 596 L267 596" marker-end="url(#aink-fi8)"/>
+<text class="ms lab" x="393.0" y="588">o and lse</text>
+<path class="ln" d="M255 622 L97 622" marker-end="url(#aink-fi8)"/>
+<text class="ms lab" x="176.0" y="614">o</text></svg>

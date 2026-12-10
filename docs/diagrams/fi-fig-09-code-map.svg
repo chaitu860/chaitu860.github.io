@@ -1,0 +1,34 @@
+<svg class="d" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" role="img" aria-labelledby="t-fi9 d-fi9" style="--w:680px"><title id="t-fi9">Where each layer of FlashInfer lives</title><desc id="d-fi9">Four layers from top to bottom. The Python package flashinfer holds the public API and wrappers. flashinfer/jit holds the module generators and the build and load code. csrc holds bindings and Jinja templates. include/flashinfer holds the header-only CUDA kernels and the scheduler. Side boxes list packages of precompiled kernels, tests, benchmarks and docs.</desc><defs><marker id="aink-fi9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sink-fi9" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-ink" d="M10 0 L0 5 L10 10 z"/></marker><marker id="aacc-fi9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M0 0 L10 5 L0 10 z"/></marker><marker id="sacc-fi9" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path class="mk-acc" d="M10 0 L0 5 L10 10 z"/></marker></defs><rect class="box box-acc" x="20" y="20" width="450" height="64" rx="3"/>
+<text class="h on" x="245.0" y="40.80">flashinfer/  (Python package)</text>
+<text class="ms on" x="245.0" y="56.30">prefill.py, decode.py, cascade.py, page.py, sampling.py,</text>
+<text class="ms on" x="245.0" y="71.80">rope.py, mla/, fused_moe/, gemm/, comm/</text>
+<path class="ln" d="M245 84 L245 106" marker-end="url(#aink-fi9)"/>
+<rect class="box" x="20" y="106" width="450" height="64" rx="3"/>
+<text class="h" x="245.0" y="126.80">flashinfer/jit/</text>
+<text class="ms sub" x="245.0" y="142.30">attention/modules.py makes modules; core.py builds and</text>
+<text class="ms sub" x="245.0" y="157.80">loads them; env.py holds the paths</text>
+<path class="ln" d="M245 170 L245 192" marker-end="url(#aink-fi9)"/>
+<rect class="box" x="20" y="192" width="450" height="64" rx="3"/>
+<text class="h" x="245.0" y="220.55">csrc/</text>
+<text class="ms sub" x="245.0" y="236.05">plan/run entry points, *_jit_binding.cu, *.jinja templates</text>
+<path class="ln" d="M245 256 L245 278" marker-end="url(#aink-fi9)"/>
+<rect class="box" x="20" y="278" width="450" height="64" rx="3"/>
+<text class="h" x="245.0" y="298.80">include/flashinfer/</text>
+<text class="ms sub" x="245.0" y="314.30">header-only kernels and scheduler: attention/prefill.cuh,</text>
+<text class="ms sub" x="245.0" y="329.80">attention/decode.cuh, attention/scheduler.cuh, page.cuh</text>
+<text class="n" x="245" y="356"></text>
+<rect class="box box-dash" x="500" y="20" width="160" height="64" rx="3"/>
+<text class="h" x="580.0" y="48.55">flashinfer-cubin</text>
+<text class="ms sub" x="580.0" y="64.05">prebuilt cubins</text>
+<rect class="box box-dash" x="500" y="106" width="160" height="64" rx="3"/>
+<text class="h" x="580.0" y="134.55">flashinfer-jit-cache</text>
+<text class="ms sub" x="580.0" y="150.05">+ provider wheels</text>
+<rect class="box box-sunk" x="500" y="192" width="160" height="50" rx="3"/>
+<text class="h" x="580.0" y="213.55">tests/</text>
+<text class="ms sub" x="580.0" y="229.05">per subsystem</text>
+<rect class="box box-sunk" x="500" y="262" width="160" height="50" rx="3"/>
+<text class="h" x="580.0" y="283.55">benchmarks/</text>
+<text class="ms sub" x="580.0" y="299.05"></text>
+<rect class="box box-sunk" x="500" y="332" width="160" height="50" rx="3"/>
+<text class="h" x="580.0" y="353.55">docs/</text>
+<text class="ms sub" x="580.0" y="369.05">Sphinx + design notes</text></svg>
