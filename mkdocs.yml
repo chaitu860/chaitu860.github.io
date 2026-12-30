@@ -67,6 +67,8 @@ markdown_extensions:
 # Add new articles under the right part of each series tab. New series become new tabs.
 nav:
   - Home: index.md
+  - From zero:
+      - from-zero/index.md
   - LMCache:
       - lmcache/index.md
       - "Part 1: Foundations":
