@@ -59,7 +59,7 @@ From counting which letter follows which, to learning, attention and the key/val
   <li>
     <a href="chapter-7/">
       <span class="series-list__name">7. Guess the next letter</span>
-      <span class="series-list__desc">The smallest language model there is: count which letter follows which, then write with it. And why counting stops working as soon as it has to remember more than a few letters.</span>
+      <span class="series-list__desc">The smallest language model there is: count which letter follows which, then write with it. And what a table of counts can never do, however long it gets.</span>
       <span class="series-list__state">Ready</span>
     </a>
   </li>
