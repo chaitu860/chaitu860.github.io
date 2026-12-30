@@ -14,11 +14,17 @@ Each chapter is one page that you read from top to bottom. The pictures move by 
       <span class="series-list__state">Ready</span>
     </a>
   </li>
+  <li>
+    <a href="chapter-2/">
+      <span class="series-list__name">2. Where x lives while the program runs</span>
+      <span class="series-list__desc">Who does the multiplying, what an address is, and why every function call needs a place of its own. Registers, instructions and the stack, each met when it is needed.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
 </ol>
 
 Coming next, in this order:
 
-- **2. Where x lives while the program runs.** Registers, addresses, and why every function call needs a place of its own.
 - **3. Many numbers in a row.** Arrays, pointers, and what goes wrong at the edge.
 - **4. Multiply and add.** The dot product, and why the processor waits for memory.
 - **5. Why neighbours are fast.** Cache lines and strides.

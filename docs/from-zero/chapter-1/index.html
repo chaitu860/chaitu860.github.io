@@ -1348,7 +1348,7 @@ const READING = [
   ["https://history.rfc-editor.org/ien/ien137.txt", "Danny Cohen, On Holy Wars and a Plea for Peace", "where little-endian got its name."],
   ["https://randomascii.wordpress.com/2012/02/25/comparing-floating-point-numbers-2012-edition/", "Bruce Dawson, Comparing Floating Point Numbers", "for later, when you need to test floats for equality."]];
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Chapter 2 asks where <code>x</code> lives while the program runs. It is being written now and will appear in <a href="../">the series</a>.</p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Chapter 2 asks where <code>x</code> lives while the program runs. <a href="../chapter-2/">Read chapter 2: Where x lives while the program runs</a>.</p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time
@@ -2319,6 +2319,12 @@ function parse(allTokens, source) {
   function functionOrProto() {
     const first = peek();
     if (at('using')) return using();
+    // "int x;" and "int x(...)" start alike: the next sign tells them apart.
+    if (startsType()) {
+      let k = 0;
+      while (peek(k).kind !== 'eof' && !['(', ';', '=', '[', ',', '{'].includes(peek(k).text)) k++;
+      if ([';', '=', '[', ','].includes(peek(k).text)) return declaration(first);
+    }
     if (!startsType()) {
       if (first.kind === 'keyword' && UNSUPPORTED_WORDS.has(first.text)) unsupported(first, `"${first.text}"`);
       fail(first, `a function is expected here, such as int main(), not "${first.text}"`);
@@ -2326,7 +2332,7 @@ function parse(allTokens, source) {
     const ret = parseType();
     const nameTok = name('a function name');
     if (!at('(')) {
-      if (at('=') || at(';') || at('[') || at(',')) unsupported(nameTok, 'variables outside a function (globals)');
+      if (at('{')) unsupported(peek(), 'initialising with braces');
       fail(afterPrev(), 'missing "(" after the function name', 'add ( right here');
     }
     next();
@@ -2421,6 +2427,10 @@ function analyze(tree) {
   const functions = new Map();
   let fn = null;
   let scopes = [];
+  // The names declared outside every function, filled in as the file is read, so
+  // a function sees only those written above it.
+  const fileScope = new Map();
+  let globalBytes = 0;
   let loops = 0;
   let expected = null; // the type being declared, to make hints fit
   const hasStdio = tree.includes.some((i) => i.name === 'cstdio' || i.name === 'stdio.h');
@@ -2443,6 +2453,12 @@ function analyze(tree) {
     const old = scope.get(sym.name);
     if (old) report(n.nameTok || n, `"${sym.name}" is already declared in this block, as ${typeName(old.type)}`, `to give it a new value write ${sym.name} = ...; without the type in front`);
     scope.set(sym.name, sym);
+    if (!fn) {
+      sym.global = true;
+      globalBytes += sym.type.size;
+      if (globalBytes > MAX_LOCAL_BYTES) report(n, `more than ${MAX_LOCAL_BYTES} bytes of globals: ${NOT_HERE}`, 'use smaller arrays');
+      return;
+    }
     fn.symbols.push(sym);
     fn.localBytes += sym.type.size;
     if (fn.localBytes > MAX_LOCAL_BYTES && !fn.tooBig) {
@@ -2807,6 +2823,83 @@ function analyze(tree) {
     return e;
   }
 
+  // ---- Globals --------------------------------------------------------------
+  // The value of an initialiser that can be worked out now, or null.
+  function fold(e) {
+    if (!e?.type) return null;
+    const t = e.type.k;
+    const fit = (v) => {
+      if (v === null || !isArithmetic(e.type)) return null;
+      if (t === 'double') return v;
+      if (t === 'float') return Math.fround(v);
+      if (t === 'bool') return v ? 1 : 0;
+      if (e.from && isFloating(e.from)) {
+        const [low, high] = { int: [-2147483648, 2147483647], uint: [0, 4294967295], char: [-128, 127], uchar: [0, 255] }[t];
+        v = Math.trunc(v);
+        if (!(v >= low && v <= high)) return null;
+      }
+      return t === 'uint' ? v >>> 0 : t === 'uchar' ? v & 0xff : t === 'char' ? (v << 24) >> 24 : v | 0;
+    };
+    switch (e.k) {
+      case 'IntLit': case 'CharLit': case 'BoolLit': case 'FloatLit': return e.value;
+      case 'Name': return e.sym?.folded ?? e.sym?.constValue ?? null;
+      case 'Convert': return fit(fold(e.operand));
+      case 'Unary': {
+        const v = fold(e.operand);
+        if (v === null) return null;
+        if (e.op === '!') return v ? 0 : 1;
+        if (e.op === '+') return v;
+        return e.op === '-' ? fit(-v) : e.op === '~' ? fit(~v) : null;
+      }
+      case 'Binary': case 'Logical': {
+        const a = fold(e.left);
+        const b = fold(e.right);
+        if (a === null || b === null) return null;
+        const whole = isInteger(e.left.type);
+        if (whole && (e.op === '/' || e.op === '%') && b === 0) return null;
+        const u = e.left.type.k === 'uint';
+        const v = {
+          '+': () => a + b, '-': () => a - b, '*': () => (isInteger(e.type) ? Math.imul(a, b) : a * b),
+          '/': () => (whole ? Math.trunc(a / b) : a / b), '%': () => a % b,
+          '&': () => a & b, '|': () => a | b, '^': () => a ^ b, '<<': () => a << b, '>>': () => (u ? a >>> b : a >> b),
+          '==': () => +(a === b), '!=': () => +(a !== b), '<': () => +(a < b), '<=': () => +(a <= b), '>': () => +(a > b), '>=': () => +(a >= b),
+          '&&': () => +(!!a && !!b), '||': () => +(!!a || !!b),
+        }[e.op];
+        return v ? fit(v()) : null;
+      }
+      default: return null;
+    }
+  }
+
+  // A global's bytes are fixed before the program starts: its initialiser, or zeros.
+  function initialBytes(v, sym) {
+    const t = sym.type.k === 'arr' ? sym.type.of : sym.type;
+    const bytes = new Uint8Array(sym.type.size);
+    const view = new DataView(bytes.buffer);
+    const items = v.list ? v.list.items : v.init && sym.type.k !== 'arr' ? [v.init] : [];
+    items.slice(0, sym.type.k === 'arr' ? sym.type.count : 1).forEach((item, i) => {
+      const value = fold(item);
+      if (value === null) { report(item, `a global whose starting value is not a constant: ${NOT_HERE}`, 'give it a number here, or assign the value inside main'); return; }
+      const at = i * t.size;
+      if (t.k === 'float') view.setFloat32(at, value, true);
+      else if (t.k === 'double') view.setFloat64(at, value, true);
+      else if (t.size === 1) view.setUint8(at, value & 0xff);
+      else view.setInt32(at, value | 0, true);
+      if (sym.isConst && sym.type.k !== 'arr') sym.folded = value;
+    });
+    sym.bytes = Array.from(bytes);
+  }
+
+  function global(v) {
+    if (isPointer(v.type)) { report(v, `a pointer declared outside a function: ${NOT_HERE}`, 'declare the pointer inside a function'); v.type = INT; v.init = null; v.list = null; }
+    if (v.name === 'printf' || v.name === 'main' || (hasMath && isMath(v.name)) || (hasString && v.name === 'memcpy')) report(v.nameTok, `"${v.name}" is already used`, 'pick another name');
+    else if (functions.has(v.name)) report(v.nameTok, `"${v.name}" is already the name of a function`, 'pick another name');
+    variable(v);
+    // Arrays keep "const" on the type; record it for where the bytes are put.
+    v.sym.readOnly = v.isConst;
+    initialBytes(v, v.sym);
+  }
+
   // ---- Statements -----------------------------------------------------------
   function constantInt(e) {
     if (!e) return null;
@@ -2955,7 +3048,14 @@ function analyze(tree) {
   // Functions are visible from their first declaration downwards.
   const reserved = new Set(['printf']);
   for (const f of tree.items) {
+    if (f.k === 'Decl') {
+      fn = null;
+      scopes = [fileScope];
+      f.vars.forEach(global);
+      continue;
+    }
     if (f.k !== 'Function') continue;
+    if (fileScope.has(f.name)) report(f.nameTok, `"${f.name}" is already the name of a variable`, 'pick another name');
     if (reserved.has(f.name) || (hasMath && isMath(f.name)) || (hasString && f.name === 'memcpy')) report(f.nameTok, `"${f.name}" is already used by the library`, 'pick another name');
     let info = functions.get(f.name);
     if (info) {
@@ -2974,7 +3074,7 @@ function analyze(tree) {
     if (!f.body) continue;
     info.defined = true;
     fn = { name: f.name, ret: f.ret, symbols: [], localBytes: 0 };
-    scopes = [new Map()];
+    scopes = [fileScope, new Map()];
     loops = 0;
     for (const p of f.params) {
       if (p.type.k === 'void') report(p, 'a parameter cannot have type void');
@@ -3300,7 +3400,8 @@ function generate(tree) {
     functions.push({ name: f.name, first: out.length, count: gen.code.length, frameSize: gen.frameSize, slots: gen.slots });
     for (const ins of gen.code) out.push(ins);
   });
-  return { instructions: out, functions, strings, frames, reasons };
+  const globals = tree.items.filter((d) => d.k === 'Decl').flatMap((d) => d.vars.map((v) => v.sym));
+  return { instructions: out, functions, strings, frames, reasons, globals };
 }
 
 class FunctionGen {
@@ -3563,6 +3664,14 @@ class FunctionGen {
     this.code[this.code.length - 1].object = { string: s.label, name: shown, size: s.bytes.length };
   }
 
+  // A global has one fixed place, outside every frame. Its address is built in
+  // two halves, like the address of a string.
+  globalAddress(x, s) {
+    this.emit('adrp', [x, sym('_' + s.name, 'page')], `First half of the address of the global ${s.name}: the start of the 4096-byte page it is in.`);
+    this.emit('add', [x, x, sym('_' + s.name, 'pageoff')], `Second half: add the position inside the page. ${regName(x)} now holds the address of ${s.name}, which is the same in every call.`);
+    this.code[this.code.length - 1].object = { global: s.name };
+  }
+
   // ---- Several values at once -------------------------------------------------
   // Evaluate each expression into its own register. If a later one contains a
   // call (which overwrites registers) or we are running out, earlier results
@@ -3593,8 +3702,8 @@ class FunctionGen {
   // Where does an assignable expression live?  {off} for a fixed stack slot,
   // otherwise {addr}, an expression-like node that computes the address.
   placeOf(e) {
-    if (e.k === 'Name') return { off: e.sym.offset, name: e.name };
-    if (e.k === 'Index' && e.base.k === 'Convert' && e.base.operand.k === 'Name' && e.base.from.k === 'arr') {
+    if (e.k === 'Name' && !e.sym.global) return { off: e.sym.offset, name: e.name };
+    if (e.k === 'Index' && e.base.k === 'Convert' && e.base.operand.k === 'Name' && e.base.from.k === 'arr' && !e.base.operand.sym.global) {
       const k = constOf(e.index);
       const s = e.base.operand.sym;
       const off = k === null ? -1 : s.offset + k * e.type.size;
@@ -3617,7 +3726,9 @@ class FunctionGen {
 
   addressInto(target, regs) {
     const x = X(regs.i[0]);
-    if (target.k === 'Name') {
+    if (target.k === 'Name' && target.sym.global) {
+      this.globalAddress(x, target.sym);
+    } else if (target.k === 'Name') {
       this.slotAddress(x, target.sym.offset, `Compute the address of ${target.name}: sp + ${target.sym.offset}.`, target.sym);
     } else if (target.k === 'Index') {
       this.scaled('add', target.base, target.index, target.type.size, regs, `the address of ${this.describe(target)}`);
@@ -3681,6 +3792,7 @@ class FunctionGen {
       case 'Str': this.stringAddress(X(regs.i[0]), e.bytes); return;
       case 'AddressOf': this.addressInto(e.target, regs); return;
       case 'Name': {
+        if (e.sym.global) { this.loadFrom(e, regs); return; }
         const r = regFor(t, regs);
         this.loadSlot(r, t, e.sym.offset, this.loadNote({ name: e.name, off: e.sym.offset }, r, t));
         return;
@@ -3743,7 +3855,7 @@ class FunctionGen {
     const to = e.type;
     if (from.k === 'arr') {
       const name = e.operand;
-      if (name.k === 'Name') this.slotAddress(X(regs.i[0]), name.sym.offset, `The array name ${name.name} used as a value means the address of its first element: sp + ${name.sym.offset}.`, name.sym);
+      if (name.k === 'Name' && !name.sym.global) this.slotAddress(X(regs.i[0]), name.sym.offset, `The array name ${name.name} used as a value means the address of its first element: sp + ${name.sym.offset}.`, name.sym);
       else this.addressInto(name, regs);
       return;
     }
@@ -4495,7 +4607,16 @@ function execute(compiled, maxSteps) {
   const byName = new Map(functions.map((f) => [f.name, f]));
   const codeEnd = CODE_BASE + 4 * code.length;
   const dataStart = data.length ? data[0].addr : codeEnd;
-  const dataEnd = data.reduce((m, d) => Math.max(m, d.addr + d.bytes.length), dataStart);
+  const globals = compiled.globals ?? [];
+  const endOf = (list, from) => list.reduce((m, d) => Math.max(m, d.addr + d.bytes.length), from);
+  const dataEnd = endOf(data, dataStart);
+  // Read-only: code, strings, const globals. The other globals have whole 16 KB
+  // pages, as on the Mac, so a small overrun there does not stop the program.
+  const readOnlyEnd = endOf(globals.filter((g) => g.constant), dataEnd);
+  const writable = globals.filter((g) => !g.constant);
+  const writableStart = writable[0]?.addr ?? 0;
+  const writableEnd = writable.length ? Math.ceil(endOf(writable, writableStart) / 16384) * 16384 : 0;
+  const imageEnd = Math.max(readOnlyEnd, writableEnd);
   const stackLow = STACK_TOP - STACK_BYTES;
   const stackHigh = STACK_TOP + CALLER_BYTES;
 
@@ -4506,7 +4627,7 @@ function execute(compiled, maxSteps) {
     if (!p) pages.set(k, (p = new Uint8Array(4096)));
     return p;
   };
-  for (const d of data) d.bytes.forEach((b, i) => { page(d.addr + i)[(d.addr + i) % 4096] = b; });
+  for (const d of [...data, ...globals]) d.bytes.forEach((b, i) => { page(d.addr + i)[(d.addr + i) % 4096] = b; });
 
   const x = new Array(32).fill(0n);
   const v = new Array(32).fill(0n);
@@ -4554,16 +4675,19 @@ function execute(compiled, maxSteps) {
       if (off < f.info.outBytes) return "a slot for printf's values";
       return 'a temporary or unused slot' + where;
     }
+    const g = globals.find((q) => a >= q.addr && a < q.addr + q.size);
+    if (g) return g.ctype.endsWith(']') ? `${g.name}[${Math.floor((a - g.addr) / g.elemSize)}]` : g.name;
     if (a >= dataStart && a < dataEnd) return 'string data';
     return '';
   }
   const where = (a) => { const n = nameOf(a); return n ? `${hex(a)} (${n})` : hex(a); };
 
   function check(a, size, writing) {
-    const ok = (a >= stackLow && a + size <= stackHigh) || (!writing && a >= CODE_BASE && a + size <= dataEnd);
+    const ok = (a >= stackLow && a + size <= stackHigh) || (a >= writableStart && a + size <= writableEnd)
+      || (!writing && a >= CODE_BASE && a + size <= readOnlyEnd);
     if (ok) return;
     if (a >= 0 && a < 4096) throw new Fault(`address ${hex(a)} is a null pointer: nothing is mapped there`, a);
-    if (writing && a >= CODE_BASE && a < dataEnd) throw new Fault(`cannot write to ${hex(a)}: the program's code and string literals are read-only`, a);
+    if (writing && a >= CODE_BASE && a < readOnlyEnd) throw new Fault(`cannot write to ${hex(a)}: the program's code, string literals and const globals are read-only`, a);
     if (a < stackLow && a > stackLow - 16 * 1024 * 1024) throw new Fault('stack overflow: the calls went so deep that the stack ran out of room', a);
     throw new Fault(`bad address ${hex(a)}: nothing is mapped there (a real Mac would stop with "segmentation fault")`, a);
   }
@@ -4578,7 +4702,7 @@ function execute(compiled, maxSteps) {
   };
   const kindOfX = (b) => {
     const n = Number(b);
-    return (n >= CODE_BASE && n < dataEnd + 4096) || (n >= stackLow && n < stackHigh + 64) || n === RETURN_TO_SYSTEM ? 'addr' : 'int';
+    return (n >= CODE_BASE && n < imageEnd + 4096) || (n >= stackLow && n < stackHigh + 64) || n === RETURN_TO_SYSTEM ? 'addr' : 'int';
   };
   const kind = (o, b) => (o.r === 's' ? 'float' : o.r === 'd' ? 'double' : o.r === 'x' ? kindOfX(b) : 'int');
   // Set while an instruction on unsigned values runs, so that its registers are
@@ -5098,6 +5222,10 @@ function execute(compiled, maxSteps) {
       const d = data.find((q) => q.label === o.string);
       return { name: 'the text ' + o.name, fn: null, addr: d.addr, size: o.size, elemSize: 1, count: o.size };
     }
+    if (o.global) {
+      const g = globals.find((q) => q.name === o.global);
+      return { name: g.name, fn: null, addr: g.addr, size: g.size, elemSize: g.elemSize, count: g.count };
+    }
     const f = frames[frames.length - 1];
     return { name: o.name, fn: f.fn, addr: f.base + o.offset, size: o.size, elemSize: o.elemSize, count: o.count };
   }
@@ -5298,7 +5426,8 @@ function findWarnings(tree, tokens) {
   function visit(n) {
     if (!n) return;
     switch (n.k) {
-      case 'Program': n.items.forEach(visit); break;
+      // Globals start at zero and may be used by anyone, so nothing is said of them.
+      case 'Program': n.items.filter((i) => i.k === 'Function').forEach(visit); break;
       case 'Function':
         if (n.body) {
           visit(n.body);
@@ -5497,7 +5626,7 @@ function createState(compiled, runResult) {
   const main = compiled.functions.find((f) => f.name === 'main');
   const memory = new Map(); // address -> byte
   const writes = new Map(); // address -> how many writes are in effect
-  for (const d of compiled.data) d.bytes.forEach((b, i) => { memory.set(d.addr + i, b); writes.set(d.addr + i, 1); });
+  for (const d of [...compiled.data, ...(compiled.globals ?? [])]) d.bytes.forEach((b, i) => { memory.set(d.addr + i, b); writes.set(d.addr + i, 1); });
 
   const regs = { sp: STACK_TOP, x29: STACK_TOP + 32, x30: 0x18a0bc000 };
   const frames = main ? [{ fn: 'main', base: STACK_TOP - main.frameSize, size: main.frameSize }] : [];
@@ -5687,7 +5816,7 @@ function publicTree(n, ids, parent = null, depth = 0) {
 
 // ---- Compile --------------------------------------------------------------------
 function build(result, tree, source) {
-  const { instructions, functions, strings, frames, reasons } = generate(tree);
+  const { instructions, functions, strings, frames, reasons, globals } = generate(tree);
   const labels = new Map();
   const addrOf = (i) => CODE_BASE + 4 * i;
   instructions.forEach((ins, i) => { if (ins.label) labels.set(ins.label, addrOf(i)); });
@@ -5699,6 +5828,23 @@ function build(result, tree, source) {
     dataAddr += s.bytes.length;
     return d;
   });
+
+  // const globals sit with the strings, where nothing may be written. The
+  // others start on a page of their own, which the program may write to.
+  const place = (s) => {
+    const t = s.type.k === 'arr' ? s.type.of : s.type;
+    dataAddr = Math.ceil(dataAddr / t.size) * t.size;
+    const g = {
+      name: s.name, label: '_' + s.name, addr: dataAddr, bytes: s.bytes, ctype: typeName(s.type), size: s.type.size,
+      elemSize: t.size, count: s.type.k === 'arr' ? s.type.count : 1, constant: s.readOnly,
+    };
+    labels.set(g.label, dataAddr);
+    dataAddr += s.type.size;
+    return g;
+  };
+  const fixed = globals.filter((s) => s.readOnly).map(place);
+  dataAddr = Math.ceil(dataAddr / 16384) * 16384;
+  result.globals = [...fixed, ...globals.filter((s) => !s.readOnly).map(place)];
 
   const code = instructions.map((ins, i) => {
     const addr = addrOf(i);
@@ -5738,7 +5884,7 @@ function build(result, tree, source) {
   result.trace.emit = emitTrace(code, reasons);
 }
 
-function assemblyText({ code, functions, data }) {
+function assemblyText({ code, functions, data, globals }) {
   const lines = ['\t.section\t__TEXT,__text,regular,pure_instructions'];
   const starts = new Map(functions.map((f) => [f.addr, f]));
   for (const ins of code) {
@@ -5758,13 +5904,19 @@ function assemblyText({ code, functions, data }) {
       lines.push(`${d.label}:`, `\t.asciz\t"${escaped}"`);
     }
   }
+  for (const g of globals) {
+    const align = Math.log2(g.elemSize);
+    if (!g.constant && g.bytes.every((b) => !b)) { lines.push('', `.zerofill __DATA,__bss,${g.label},${g.size},${align}`); continue; }
+    lines.push('', g.constant ? '\t.section\t__TEXT,__const' : '\t.section\t__DATA,__data', `\t.p2align\t${align}`, `${g.label}:`);
+    for (let i = 0; i < g.size; i += 16) lines.push('\t.byte\t' + g.bytes.slice(i, i + 16).join(', '));
+  }
   return lines.join('\n') + '\n';
 }
 
 function compile(source) {
   source = String(source ?? '');
   const result = {
-    ok: false, errors: [], warnings: [], tokens: [], code: [], functions: [], data: [], asmText: '',
+    ok: false, errors: [], warnings: [], tokens: [], code: [], functions: [], data: [], globals: [], asmText: '',
     ast: { id: 0, type: 'Program', label: 'program', start: 0, end: source.length, line: 1, children: [] },
     trace: { lex: [], parse: [], frame: [], emit: [] },
   };
