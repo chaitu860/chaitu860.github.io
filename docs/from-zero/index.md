@@ -28,11 +28,17 @@ Each chapter is one page that you read from top to bottom. The pictures move by 
       <span class="series-list__state">Ready</span>
     </a>
   </li>
+  <li>
+    <a href="chapter-4/">
+      <span class="series-list__name">4. Why does adding up take so long?</span>
+      <span class="series-list__desc">The one operation a model spends its time on, why adding in another order gives another answer, how the same loop becomes 20 times faster, and why it then waits for memory.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
 </ol>
 
 Coming next, in this order:
 
-- **4. Multiply and add.** The dot product, and why the processor waits for memory.
 - **5. Why neighbours are fast.** Cache lines and strides.
 - **6. Addresses that are not real.** Virtual memory, pages, and what the compiler does with your code.
 

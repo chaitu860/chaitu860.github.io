@@ -1046,7 +1046,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Adding up a row of products is what a model does nearly all day. Chapter 4 is about that, multiplying and adding along a row. It is being written now and will appear in <a href="../">the series</a>.</p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Adding up a row of products is what a model does nearly all day. Chapter 4 is about that, multiplying and adding along a row. <a href="../chapter-4/">Read chapter 4: Why does adding up take so long?</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time
