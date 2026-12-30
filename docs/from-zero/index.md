@@ -35,15 +35,43 @@ Each chapter is one page that you read from top to bottom. The pictures move by 
       <span class="series-list__state">Ready</span>
     </a>
   </li>
+  <li>
+    <a href="chapter-5/">
+      <span class="series-list__name">5. Why is the next number almost free?</span>
+      <span class="series-list__desc">What is really carried when one number is fetched, and why swapping two lines of a loop can make it many times faster.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
+  <li>
+    <a href="chapter-6/">
+      <span class="series-list__name">6. Can two programs own the same address?</span>
+      <span class="series-list__desc">Pages, the table that turns a program's addresses into real places, and what the compiler does with your code.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
 </ol>
-
-Coming next, in this order:
-
-- **5. Why neighbours are fast.** Cache lines and strides.
-- **6. Addresses that are not real.** Virtual memory, pages, and what the compiler does with your code.
 
 ## Part 2: A tiny language model in C++
 
 From counting which letter follows which, to learning, attention and the key/value cache, in programs short enough to read whole.
+
+<ol class="series-list">
+  <li>
+    <a href="chapter-7/">
+      <span class="series-list__name">7. Guess the next letter</span>
+      <span class="series-list__desc">The smallest language model there is: count which letter follows which, then write with it. And why counting stops working as soon as it has to remember more than a few letters.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
+  <li>
+    <a href="chapter-8/">
+      <span class="series-list__name">8. How do you learn what you cannot count?</span>
+      <span class="series-list__desc">Start with numbers that know nothing, look at what really came next, and nudge them. The bars end up where counting would have put them, without a single count.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
+</ol>
+
+Coming next, in this order: letters that share what was learnt, attention, the whole model writing, and the cache that lets it write quickly.
 
 If you already know how a transformer generates text and want to see real systems, go to the [LMCache series](../lmcache/index.md) or the [FlashInfer series](../flashinfer/index.md).
