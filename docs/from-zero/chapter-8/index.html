@@ -794,7 +794,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Guessing from one letter is as far as a row of scores for each letter will take us, and many letters behave alike: what is learnt about <em>cat</em> ought to help with <em>rat</em>. Chapter 9 asks how letters that behave alike could share what was learnt. It is being written now and will appear in <a href="../">the series</a>.</p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Guessing from one letter is as far as a row of scores for each letter will take us, and many letters behave alike: what is learnt about <em>cat</em> ought to help with <em>rat</em>. Chapter 9 asks how letters that behave alike could share what was learnt. <a href="../chapter-9/">Read chapter 9: Can letters share what they learned?</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time

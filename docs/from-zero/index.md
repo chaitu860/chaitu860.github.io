@@ -70,8 +70,34 @@ From counting which letter follows which, to learning, attention and the key/val
       <span class="series-list__state">Ready</span>
     </a>
   </li>
+  <li>
+    <a href="chapter-9/">
+      <span class="series-list__name">9. Can letters share what they learned?</span>
+      <span class="series-list__desc">Give each letter a short list of numbers in place of a row of its own, and what is learned from one stretch of text changes the guess after another. It beats plain counting on size, not on score, and the chapter shows why.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
+  <li>
+    <a href="chapter-10/">
+      <span class="series-list__name">10. Which earlier letters matter now?</span>
+      <span class="series-list__desc">Attention, worked by hand on three letters: how a letter asks a question of the ones before it, how they are scored, and how what they hold is mixed.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
+  <li>
+    <a href="chapter-11/">
+      <span class="series-list__name">11. What does the whole machine do for one letter?</span>
+      <span class="series-list__desc">The model from end to end, every number followed from the letters that go in to the chance of the letter that comes out, and then the text it writes.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
+  <li>
+    <a href="chapter-12/">
+      <span class="series-list__name">12. Why work it all out again?</span>
+      <span class="series-list__desc">Most of the work for each new letter was already done for the letter before. Keep it, and writing becomes many times faster, at a price in memory that grows with the conversation.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
 </ol>
-
-Coming next, in this order: letters that share what was learnt, attention, the whole model writing, and the cache that lets it write quickly.
 
 If you already know how a transformer generates text and want to see real systems, go to the [LMCache series](../lmcache/index.md) or the [FlashInfer series](../flashinfer/index.md).

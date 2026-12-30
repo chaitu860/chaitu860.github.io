@@ -13,7 +13,7 @@ hide:
   <li>
     <a href="from-zero/">
       <span class="series-list__name">From zero</span>
-      <span class="series-list__desc">What the machine does, from a single switch up to a small language model in C++. Moving pictures and programs you can run on the page. No background needed. 8 chapters so far.</span>
+      <span class="series-list__desc">What the machine does, from a single switch up to a small language model in C++. Moving pictures and programs you can run on the page. No background needed. 12 chapters so far.</span>
       <span class="series-list__state">In progress</span>
     </a>
   </li>
