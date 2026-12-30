@@ -986,7 +986,7 @@ const READING = [
   ["https://eli.thegreenplace.net/2011/02/04/where-the-top-of-the-stack-is-on-x86/", "Eli Bendersky, Where the top of the stack is on x86", "which way a stack grows."],
   ["https://jvns.ca/blog/2021/05/17/how-to-look-at-the-stack-in-gdb/", "Julia Evans, How to look at the stack with gdb", "looking at a real stack; on a Mac the tool is lldb."]];
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Chapter 3 asks what happens with many numbers in a row. It is being written now and will appear in <a href="../">the series</a>.</p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Chapter 3 asks what happens with many numbers in a row. <a href="../chapter-3/">Read chapter 3: How does the machine find number 700 of a thousand?</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time

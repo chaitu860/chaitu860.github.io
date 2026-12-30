@@ -21,11 +21,17 @@ Each chapter is one page that you read from top to bottom. The pictures move by 
       <span class="series-list__state">Ready</span>
     </a>
   </li>
+  <li>
+    <a href="chapter-3/">
+      <span class="series-list__name">3. How does the machine find number 700 of a thousand?</span>
+      <span class="series-list__desc">Arrays and pointers, why counting starts at 0, and how reading one place too far can make a fast build say that 99 is in a table that does not hold it.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
 </ol>
 
 Coming next, in this order:
 
-- **3. Many numbers in a row.** Arrays, pointers, and what goes wrong at the edge.
 - **4. Multiply and add.** The dot product, and why the processor waits for memory.
 - **5. Why neighbours are fast.** Cache lines and strides.
 - **6. Addresses that are not real.** Virtual memory, pages, and what the compiler does with your code.
