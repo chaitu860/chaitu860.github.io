@@ -379,6 +379,7 @@ figcaption{font-style:italic;color:var(--faint);font-size:1rem;line-height:1.55;
   td,th{padding-right:.6rem}
 }
 .film{isolation:isolate}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 /* listings: code that is shown, not run */
 pre.list{max-width:31rem;margin:.3rem auto 1.4rem;font:.82rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.1rem 0 .1rem 1rem}
 .prose pre.list{margin-left:0}
@@ -535,7 +536,7 @@ function drawGrid(g, w, h, {rows, cols, at, gap}){
 
 /* 1: looking a letter up is indexing an array */
 const filmLookup = {n:4, move:k => [1100,1500,1500,1500][k], pause:k => [1500,1700,1900][k] ?? 1100, end:4200,
-caps:["The model keeps 8 numbers for each of the 27 letters: 216 numbers, shown here as colours.","The letter c is number 3, so its numbers begin at place 3 × 8 = 24.","Those 8 numbers are its list.","The letter a is number 1: places 8 to 15.","So a word is now a row of lists, and no longer a row of bare letters."],
+caps:["Each of the 27 letters has 8 numbers, shown as colours: 216 in all.","c is letter number 3, so its numbers start at place 3 × 8 = 24.","Those 8 numbers are the list of c.","a is letter number 1, so its list is at places 8 to 15.","So a word is now a row of lists, one list for each letter."],
 frame(F, t){
   const s = k => step(t,k);
   const cw = sz(62,46), rh = 9, gw = cw*8, top = 56, X = e => W/2 + (e - 3.5)*cw;
@@ -557,7 +558,7 @@ frame(F, t){
 
 /* 2: one nudge reaches two contexts */
 const filmShare = {n:5, move:k => [1600,2200,2200,2000,2200][k], pause:k => [2000,2000,2400,2400][k] ?? 1100, end:5000,
-caps:["Two pairs of letters. The model has been shown neither, and gives t, n and space 1/3 each.","The text says: after ca came t. The model had given it 0.333.","The nudge travels back to the list of a. There is only one list of a.","Both pairs read that list, so both change. The model was never shown ra.","The table of weights is nudged too. Here that lifts ca further and leaves ra alone.","A counting table gives each pair a row of its own. Only the row for ca moves."],
+caps:["Two pairs the model has never seen. t, n and space each get 1/3.","The text says t came after ca. The model had given t 0.333.","The nudge goes back to the list of a. There is only one such list.","ca and ra both read that list, so both change. ra was never shown.","The weights are nudged too. Here ca rises more and ra stays put.","A counting table has one row per pair. Only the ca row moves."],
 frame(F, t){
   const s = k => step(t,k);
   const count = s(4), bw = sz(92,70), lead = sz(150,104), x0 = W/2 - (lead + bw*3)/2, X = i => x0 + lead + bw*(i+.5);
@@ -602,7 +603,7 @@ function drawPlane(g, w, h, {cut, line}){
   if (line > 0){ inkLine(g, X(-.4), Y(-1.3), X(-.4 + 1.7*line), Y(-1.3 + 1.7*line), EXP, 3); }
 }
 const filmBend = {n:4, move:k => [3200,2200,2200,1400][k], pause:k => [1500,2000,1600][k] ?? 1100, end:4600,
-caps:["Each pair as a point: first letter across, second letter up, with a as +1 and b as −1.","No straight line has aa and bb on one side and ab and ba on the other.","The first hidden number: add the two, add 1, bend. Each point slides across to its value.","The second: add the two, take 1 away, bend. Each point slides up or down to its value. ab and ba now sit together.","Now one straight line parts them. A single row of weights can draw it."],
+caps:["Each pair is a point: first letter across, second up. a is +1, b is −1.","No straight line can put aa and bb on one side, ab and ba on the other.","First number: add the two, add 1, bend. Each point slides across.","Second: add the two, subtract 1, bend. Each slides up or down.","Now one straight line separates them. One row of weights can do that."],
 frame(F, t){
   const s = k => step(t,k);
   const d = sz(330,270), cy = 26 + d/2, X = v => W/2 + v*d/2.7, Y = v => cy - v*d/2.7;
@@ -628,7 +629,7 @@ function drawBars(g, w, h, {p}){
   OUT.forEach((v,i) => { const tall = Math.max(1.5, v/.42*h*p); g.fillStyle = col(v > .04 ? FRACC : RULE); g.fillRect(i*cw + 1.5, h - tall, cw - 3, tall); });
 }
 const filmThrough = {n:4, move:k => [1600,2000,1900,2200][k], pause:k => [1700,1700,1700][k] ?? 1100, end:5200,
-caps:["The last 8 letters, here “the cat ”, spaces included.","Each is looked up. Side by side, the 8 lists make 64 numbers.","A table of weights turns 64 numbers into 64 sums, and each sum is bent into the range −1 to 1.","A second table turns those into 27 scores, and softmax into 27 chances.","s 0.42, r 0.15, w 0.11, a 0.09: the first letters of words such as sat, ran, walked and ate."],
+caps:["The last 8 letters, here “the cat ”, spaces included.","Each letter's list is looked up. Side by side they make 64 numbers.","The first table makes 64 sums. Each is bent into the range −1 to 1.","The second table makes 27 scores, and softmax makes 27 chances.","s 0.42, r 0.15, w 0.11, a 0.09: first letters of sat, ran, walked, an."],
 frame(F, t){
   const s = k => step(t,k);
   const cw = sz(62,43), X = i => W/2 + (i - 3.5)*cw, word = "the cat ";
@@ -659,7 +660,7 @@ frame(F, t){
 
 /* 5: what the lists were and what they became */
 const filmLists = {n:3, move:k => [2600,1400,1400][k], pause:k => [1800,2400][k] ?? 1100, end:4600,
-caps:["Before any learning: small random numbers, all pale.","After 1,200,000 nudged examples.","q and z are not in the text. No nudge ever reached them, so they are exactly as they started.","The five vowels, framed. Their rows are hardly more alike than any others."],
+caps:["Before learning: small random numbers, all pale.","After 1,200,000 nudged examples.","q and z are not in the text, so their rows have not changed at all.","The five vowels, framed. Their rows are hardly more alike than others."],
 frame(F, t){
   const s = k => step(t,k);
   const rh = 15, cw = sz(46,36), gw = cw*8, top = 8, a = s(0), cx = W/2 + 10;
@@ -671,71 +672,358 @@ frame(F, t){
 
 
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const list = s => `<pre class="list">${s}</pre>`;
 const GROUPS = ["Lists","Sharing","The window","What it learned"];
 
 const PARTS = [
 {g:0, q:"Can a letter be a few numbers?", body:[
-P(`Chapter 8 ended with a row of 27 scores for each letter that might have just been seen, and every row on its own. But many letters behave alike. In the little sentences this series reads, a <em>cat</em> sits on things and so does a <em>rat</em>. A model that has learned what follows <em>ca</em> ought to have a head start on what follows <em>ra</em>, and a separate row for each gives it none.
+P(`<h3>What did chapter 8 leave us with?</h3>
 
-For two letters to share anything, they must be made of something that can be alike or unlike. A row of the table will not do, since it is exactly the thing that belongs to one letter alone. So let us give each letter a short list of numbers, a description of it, and compute the scores <em>from</em> that list. In the model of this chapter the list holds 8 numbers. There are 27 letters, so all the lists together are 27 × 8 = 216 numbers, laid out one after another in one array.
+For each letter that might have just been seen, the model keeps its own row of 27 scores, one for each letter that might come next.
 
-Finding a letter’s list is then the arithmetic of chapter 3 and nothing more. Letter number <code>n</code> has its numbers at places <code>n × 8</code> to <code>n × 8 + 7</code>. Nothing is searched and nothing is worked out. A list used like this is often called an <em>embedding</em>.`),
+${list(`after a:  27 scores
+after b:  27 scores
+after c:  27 scores
+...`)}
+
+<h3>What is wrong with that?</h3>
+
+Every row learns on its own. In the little sentences this series reads, a <em>cat</em> sits on things and so does a <em>rat</em>.
+
+So what the model learns about the letters after <em>ca</em> should help with <em>ra</em>. With separate rows, it doesn't help at all.
+
+<h3>What would let two letters share?</h3>
+
+Each letter has to be made of something that can be alike or different between letters. A row of the table won't do, because that row belongs to one letter only.
+
+So we give each letter a short list of numbers that describes it. Then we work out the scores <em>from</em> that list.
+
+<h3>How long is the list?</h3>
+
+In this chapter's model, each list has 8 numbers. There are 27 letters (space and a to z), so the model keeps:
+
+${list(`27 letters × 8 numbers = 216 numbers`)}
+
+All 216 numbers sit one after another in one array.
+
+<h3>How do we find one letter's list?</h3>
+
+With the sum from chapter 3. Letter number <code>n</code> starts at place <code>n × 8</code> and takes 8 places.
+
+${list(`c is letter number 3
+first place: 3 × 8     = 24
+last place:  3 × 8 + 7 = 31`)}
+
+We don't search for anything. A list that is looked up like this is often called an <em>embedding</em>.
+
+The film shows the 216 numbers as colours, and picks out the lists for c, a and t.`),
 {film:filmLookup},
-P(`A list by itself predicts nothing. To get a score from it we take a second row of numbers, called <em>weights</em>, one row for each of the 27 letters that might come next. The score of a next letter is the dot product of chapter 4: multiply the list by that letter’s weights, place by place, and add. Softmax then turns the 27 scores into chances, as before.
+P(`So a letter is now 8 numbers that we can read by its position in the array.
 
-Two letters with similar lists now get similar scores, from the same weights, without anybody arranging it. That is the sharing we wanted. What we do not yet have is any reason for the numbers in the lists to be good ones.`)]},
+<h3>Can a list guess the next letter by itself?</h3>
+
+No, a list only describes a letter. To get scores, we need a second set of numbers called <em>weights</em>: one row of 8 for each of the 27 letters that might come next.
+
+<h3>How do we get a score?</h3>
+
+With the dot product from chapter 4. We multiply the list by one next letter's weights, place by place, and add up the results.
+
+${list(`score of t = list[0] × weight_t[0]
+           + list[1] × weight_t[1]
+           + ...
+           + list[7] × weight_t[7]`)}
+
+We do this for all 27 next letters. Then softmax turns the 27 scores into chances, as before.
+
+<h3>Where does the sharing come from?</h3>
+
+Say two letters have similar lists. They are multiplied by the same weights, so they get similar scores.
+
+<strong>Letters with similar lists behave alike, and nobody has to arrange it.</strong>
+
+But this only helps if the numbers in the lists are good ones.`)]},
 
 {g:0, q:"Who chooses the numbers?", body:[
-P(`It is tempting to choose them by hand: one number for “is a vowel”, another for “often starts a word”. But we would have to know already what matters for guessing the next letter, and that is what we are trying to find out. Nobody chooses them. They start as small random numbers, and the nudging of chapter 8 reaches them too.
+P(`<h3>Could we choose them by hand?</h3>
 
-Why can it? Chapter 8 nudged a score by what happened minus what was expected, which we will call the <em>miss</em>. A score is no longer a stored number that we could push. It is made by multiplying. So push whatever went into the multiplication, and ask of each the question chapter 8 asked: if this number grows a little, how fast does the surprise fall?
+We could try, with one number for "is a vowel" and another for "often starts a word". But then we'd have to know already what matters for guessing the next letter, and that is what we're trying to find out.
 
-Take the smallest case that has a multiplication in it. A letter’s list is a single number, x = 0.5. Three letters might follow, t, n and space, with weights 1, −1 and 0, so their scores are 0.5, −0.5 and 0. Softmax makes these 0.506, 0.186 and 0.307. Then a t comes. The misses are 1 − 0.506 = 0.494 for t, and −0.186 and −0.307 for the others.
+<h3>So who chooses them?</h3>
 
-Now let x grow by a tiny amount d. The score of t grows by 1 × d, the score of n grows by −1 × d, which is to say it falls, and the score of space by 0. Each of those changes is worth its miss: surprise falls by 0.494 for each 1 the first score gains, and by −0.186 for the second. So for each 1 added to x, the surprise falls by
+Nobody does. They start as small random numbers, and the model nudges them as it learns, the way chapter 8 nudged scores.
 
-0.494 × 1 + (−0.186) × (−1) + (−0.307) × 0 = 0.680
+<h3>What did chapter 8 nudge a score by?</h3>
 
-The weight of t can be asked the same question. If it grows by d, only the score of t moves, by x × d. So the surprise falls by 0.494 × 0.5 = 0.247 for each 1. The two answers have the same shape. What a number is owed is the miss of each score it fed, multiplied by whatever it was multiplied with on the way there. This carrying of the miss backwards through the multiplications is called <em>backpropagation</em>.
+By what happened minus what the model expected. We'll call that the <em>miss</em>.
 
-As in chapter 8, the check is to try it. The program nudges x by 0.001, works everything out again, and sees how fast the surprise changed; then the same for the weight.`),
+${list(`t came; the model gave it 0.3
+miss for t = 1 − 0.3 = 0.7`)}
+
+<h3>Why can't we just push the score now?</h3>
+
+Because the score isn't a stored number any more. It is made by multiplying a list by weights.
+
+So we have to push the numbers that went into the multiplication. For each one we ask: if this number grows a little, how fast does the surprise fall?
+
+<h3>What is the smallest example?</h3>
+
+A letter's list is just one number, x = 0.5. Three letters might follow: t, n and space. Their weights are 1, −1 and 0.
+
+${list(`     weight   score = x×weight  chance
+t         1           0.5         0.506
+n        −1          −0.5         0.186
+space     0           0           0.307`)}
+
+The chances come from softmax.
+
+<h3>Now a t comes. What are the misses?</h3>
+
+t happened, and n and space didn't.
+
+${list(`t:      1 − 0.506 =  0.494
+n:      0 − 0.186 = −0.186
+space:  0 − 0.307 = −0.307`)}
+
+<h3>What happens if x grows a little?</h3>
+
+Say x grows by a tiny amount d. Each score moves by d times its weight.
+
+${list(`score of t      grows by  1 × d
+score of n      grows by −1 × d (falls)
+score of space  grows by  0 × d`)}
+
+<h3>What does that do to the surprise?</h3>
+
+When a score grows by a tiny amount, the surprise falls by that amount times the score's miss. So we add up the three effects. For each 1 added to x, the surprise falls by:
+
+${list(`  0.494 × 1
++ (−0.186) × (−1)
++ (−0.307) × 0
+= 0.680`)}
+
+<h3>Can we ask the same about a weight?</h3>
+
+Yes. If the weight of t grows by d, only the score of t moves, and it moves by x × d. So for each 1 added to that weight, the surprise falls by:
+
+${list(`miss of t × x = 0.494 × 0.5 = 0.247`)}
+
+<h3>What is the pattern?</h3>
+
+Both answers were built the same way. <strong>For any number, take the miss of each score that the number fed, multiply by whatever the number was multiplied with, and add.</strong>
+
+Passing the miss backwards through the multiplications like this is called <em>backpropagation</em>.
+
+<h3>How do we know the rule is right?</h3>
+
+We try it, as in chapter 8. The program adds 0.001 to x, works everything out again, and sees how fast the surprise changed. Then it does the same for the weight of t.
+
+In the output, compare "by the rule" with "by trying".`),
 {ide:'<div class="ide-slot" data-program="ch9_chain"></div>'},
-P(`Both ways agree. So every number in the model, in a list or in a table, can be told which way to move, from one letter of text.`)]},
+P(`The two ways agree. So from just one letter of text, we can tell every number in the model which way to move, whether it sits in a list or in a table of weights.`)]},
 
 {g:1, q:"Does the other letter learn too?", body:[
-P(`Here is the claim the whole design rests on: a nudge from one place in the text should change what the model says at another place, one it was not shown. To see it happen, take the smallest model that can show it. It reads two letters. Each letter has 2 numbers. One table of weights has a row for each of three next letters, t, n and space, and each row has four weights, two for the letter further back and two for the letter just before. To keep the arithmetic in view the numbers are picked by hand: c is (1, 0), r is (0, 1), a is (0, 0), and the only weights that are not 0 say that the score of t is the first number of the second letter, and the score of n is its second number.
+P(`<h3>What do we want to see?</h3>
 
-All scores are 0 for “ca” and for “ra” alike. Then the text says <em>cat</em>. The miss is 0.667 for t and −0.333 for the other two. Carried back through the weights to the list of a, that moves it from (0, 0) to (0.667, −0.333), taking a step of 1, ten times chapter 8’s, so that it can be seen.`),
+We want a nudge from one place in the text to change what the model says somewhere else, at a place it was never shown. The whole design depends on this.
+
+<h3>What is the smallest model that can show it?</h3>
+
+One that reads two letters and guesses one of three next letters: t, n or space. Each letter's list has just 2 numbers, and we pick them by hand so the sums stay easy.
+
+${list(`c = (1, 0)
+r = (0, 1)
+a = (0, 0)`)}
+
+<h3>What are its weights?</h3>
+
+The two letters give 4 numbers, so each next letter has 4 weights. All of them are 0 except two.
+
+${list(`           earlier letter   last letter
+t:            0   0            1   0
+n:            0   0            0   1
+space:        0   0            0   0`)}
+
+So the score of t is the first number of the last letter, and the score of n is its second number.
+
+<h3>What does it say before learning?</h3>
+
+The last letter in both <em>ca</em> and <em>ra</em> is a, and a is (0, 0). So all three scores are 0, and each next letter gets a chance of 1/3.
+
+<h3>Now the text says <em>cat</em>. What happens?</h3>
+
+After <em>ca</em> came t. The misses are:
+
+${list(`t:      0.667
+n:     −0.333
+space: −0.333`)}
+
+<h3>Which way does the list of a move?</h3>
+
+We pass the misses back through the weights, just as we did with x. The list of a moves from (0, 0) to (0.667, −0.333).
+
+Here we take a step of 1, which is ten times chapter 8's, so that you can see the change.
+
+The film shows the nudge after <em>cat</em>, and what it does to the guess after <em>ra</em>.`),
 {film:filmShare},
-P(`The model now gives t a chance of 0.532 after “ra”, though it has never been shown those letters. Nothing was copied from one row to another, because there are no rows for pairs of letters at all. “ca” and “ra” are computed from some of the same numbers, and a number that moves for one has moved for both.
+P(`The model now gives t a chance of 0.532 after <em>ra</em>, and it has never been shown <em>ra</em>.
 
-The program does the nudge and then asks about both pairs. The last two lines are the counting table of chapter 7 given the same experience, each row starting with one imagined count of each letter.`),
+<h3>Why did the guess after <em>ra</em> change?</h3>
+
+There is no row for <em>ca</em> and no row for <em>ra</em>. Both are worked out from the list of a, and there is only one list of a.
+
+<strong>A number that moves for one pair has moved for every pair that uses it.</strong>
+
+<h3>Can we check this by running it?</h3>
+
+Yes. The program does the one nudge and prints the chances after <em>ca</em> and after <em>ra</em>. Its last two lines show the counting table of chapter 7 after the same experience, where every row starts with one imagined count of each letter.`),
 {ide:'<div class="ide-slot" data-program="ch9_share"></div>'},
-P(`Is it right to change what the model says after “ra”? It is a guess. If rats in the text did something quite unlike cats, the nudge from <em>cat</em> would have pushed “ra” the wrong way, and later nudges, taken from the places where r appears, would have to undo it. They can, because r has a list of its own, which may drift as far from c’s as the text requires, and so do the weights. Sharing gives a starting guess where counting has none. It does not promise that the guess is good. Notice also that the table of weights serves every pair there is, so its nudge reaches contexts that have nothing to do with cats; training works by giving it very many nudges from all over the text, until what is left is what serves them all.`)]},
+P(`With the lists, the guess after <em>ra</em> moved. With counting, it stayed at 0.333.
+
+<h3>Is it right to change the guess after <em>ra</em>?</h3>
+
+It is only a guess. Suppose rats in the text did something quite different from cats. Then the nudge from <em>cat</em> would have pushed <em>ra</em> the wrong way.
+
+<h3>Can the model undo a wrong guess?</h3>
+
+Yes, with later nudges from the places where r appears. r has its own list, which can move as far from c's list as the text needs, and the weights can move too.
+
+So sharing gives a starting guess where counting has none. It doesn't promise that the guess is good.
+
+<h3>Who else feels the nudge to the weights?</h3>
+
+Every pair of letters uses the same table of weights. So the nudge also reaches pairs that have nothing to do with cats.
+
+Training works because it gives the weights very many nudges from all over the text. What is left in the end is what works for all of those places together.`)]},
 
 {g:2, q:"What about several letters back?", body:[
-P(`One letter cannot tell the t of <em>the</em> from the t of <em>cat</em>, so the model must look further back, and now that costs little. Take the last 8 letters, look up the 8 lists, and set them side by side as one long list of 8 × 8 = 64 numbers. Side by side matters. The first 8 of the 64 always hold the letter eight back and the last 8 the letter just before, so that “at” and “ta” are different inputs.
+P(`<h3>Why isn't one letter back enough?</h3>
 
-The simplest thing would be one table that turns these 64 numbers straight into 27 scores, each score a row of 64 weights in a dot product. Such a score is a sum of separate parts: something from the letter just before, plus something from the letter before that, and so on. Each letter has its say without knowing what the others are.
+Because one letter can't tell the t of <em>the</em> from the t of <em>cat</em>. The model has to look further back, and with lists that is now cheap.
 
-That is not always enough. Imagine a text with two letters, a and b, where an x follows “aa” and “bb” and a y follows “ab” and “ba”. What is needed is whether the two letters <em>differ</em>. Suppose a sum did it: the score of y minus the score of x is a part that depends on the first letter plus a part that depends on the second. For “ab” and for “ba” that must be above 0, so those two together are above 0. For “aa” and “bb” it must be below 0, so those two together are below 0. But the two totals are the same four parts, added in a different order. No numbers can do it.
+<h3>How does the model read 8 letters?</h3>
 
-The next idea is to use two tables, one after the other, and it gets nowhere. Let the first table have rows (1, 1) and (0, 2), and the second rows (2, 0) and (1, −1). Feed in (1, 2). The first table gives (3, 4) and the second (6, −1). But the single table with rows (2, 2) and (1, −1) also gives (6, −1), for this input and for every input, because sums of sums are still sums. Two tables with nothing between them are one table.
+It looks up the list of each of the last 8 letters and puts the 8 lists side by side.
 
-What has to go between them is something that is not a sum: a <em>bend</em>. After the first table, each result is passed through a curve that squeezes any number into the range from −1 to 1. It is nearly straight near 0 and flat far from it, and is called <code>tanh</code>. Give a the value +1 and b the value −1, and make two sums: the two letters added, plus 1, and the two letters added, minus 1. Bend both.`),
+${list(`[8 back][7 back] ... [2 back][last]
+8 lists × 8 numbers = 64 numbers`)}
+
+<h3>Why side by side?</h3>
+
+Because the order stays visible. The first 8 of the 64 numbers always hold the letter eight back, and the last 8 hold the letter just before. So "at" and "ta" are different inputs.
+
+<h3>Can one table turn the 64 numbers into scores?</h3>
+
+That is the simplest idea. Each of the 27 scores would be a dot product of the 64 numbers with 64 weights.
+
+But such a score is a plain sum: a part from the last letter, plus a part from the one before, and so on. No part depends on what the other letters are.
+
+<h3>When is a plain sum not enough?</h3>
+
+Take a made-up text with only two letters, a and b. After two letters comes an x or a y.
+
+${list(`aa → x
+bb → x
+ab → y
+ba → y`)}
+
+To guess right, the model has to know whether the two letters are <em>different</em>.
+
+<h3>Why can't a sum do that?</h3>
+
+Look at "score of y minus score of x". In a sum, that is a part for the first letter plus a part for the second letter.
+
+For <em>ab</em> and <em>ba</em> it must be above 0, so the two cases added together are above 0.
+
+For <em>aa</em> and <em>bb</em> it must be below 0, so those two added together are below 0.
+
+But both totals are made of the same four parts, only added in a different order:
+
+${list(`ab + ba = first a  + second b
+        + first b  + second a
+aa + bb = first a  + second a
+        + first b  + second b`)}
+
+One total can't be above 0 and below 0 at once. So no weights can do it.
+
+<h3>What if we use two tables, one after the other?</h3>
+
+Let's feed (1, 2) through two small tables.
+
+${list(`first table:  rows (1, 1) and (0, 2)
+second table: rows (2, 0) and (1, −1)
+(1, 2)  → first table  → (3, 4)
+(3, 4)  → second table → (6, −1)`)}
+
+<h3>Did the second table add anything?</h3>
+
+No. One single table with rows (2, 2) and (1, −1) also turns (1, 2) into (6, −1), and it matches the two tables for every other input too.
+
+That happens because sums of sums are still sums. <strong>Two tables with nothing between them are one table.</strong>
+
+<h3>What has to go between them?</h3>
+
+Something that is not a sum. After the first table, we pass each result through a curve that squeezes any number into the range from −1 to 1.
+
+The curve is nearly straight near 0 and flat far from 0. It is called <code>tanh</code>, and we'll call this step a <em>bend</em>.
+
+<h3>How does the bend help with a and b?</h3>
+
+Write a as +1 and b as −1. The first table makes two numbers from the pair, and we bend both.
+
+${list(`first number:  bend(first + second + 1)
+second number: bend(first + second − 1)`)}
+
+The film shows the four pairs as points, and where the two bent numbers move them.`),
 {film:filmBend},
-P(`The difference between the two bent numbers is large, 1.523, when the letters differ, and small, 0.233, when they are the same. The second table can now simply ask whether the difference is above 0.9. The program shows the two tables that are one, and then the bend at work.`),
+P(`Before the bend, no straight line could separate the two kinds of pair. After the bend, one line can.
+
+<h3>How does the second table use this?</h3>
+
+It looks at the difference between the two bent numbers.
+
+${list(`differ (ab, ba):  difference 1.523
+same (aa, bb):    difference 0.233`)}
+
+So it only has to ask whether the difference is above 0.9.
+
+The program first prints that two tables without a bend match one table. Then it prints the bend at work on all four pairs.`),
 {ide:'<div class="ide-slot" data-program="ch9_bend"></div>'},
-P(`Here the four weights of the first table and the added 1 and −1 were chosen by hand. In a real model they are nudged like everything else, and what goes back through a bend is the miss multiplied by how steep the curve was at that spot.`)]},
+P(`<h3>Did the model learn these numbers?</h3>
+
+Not here. We chose the four weights of the first table, and the added 1 and −1, by hand. In a real model they are nudged like everything else.
+
+<h3>How does the miss get back through a bend?</h3>
+
+It is multiplied by how steep the curve was at that spot. That is the same rule as before, with the steepness as one more multiplication.`)]},
 
 {g:2, q:"What does the whole machine look like?", body:[
-P(`The model for our text has all the parts now. The 8 lists of the last 8 letters make 64 numbers. A first table turns them into 64 sums, each sum with one extra number of its own added, and each is bent. A second table turns the 64 bent numbers into 27 scores, again with an added number each. Softmax turns the scores into chances. The window it looks through then moves one letter along.`),
-{film:filmThrough},
-P(`Those are real values, taken from the trained model. Its chances are spread out, and fairly so. Eight letters do not reach back far enough to say whether this cat is about to do something or has just been given something, as in <em>the boy gave the cat</em>, and so some chance goes to a, b, c and m, which begin the words for foods.
+P(`<h3>We have all the parts. In what order do they run?</h3>
 
-Here is the heart of it in C++. It needs two-dimensional arrays, which this page’s small compiler lacks, so it is shown as a listing.`),
+First the model looks up the lists of the last 8 letters, which gives 64 numbers.
+
+Next, the first table turns the 64 numbers into 64 sums. Each sum gets one extra number of its own added, and then it is bent.
+
+Then the second table turns the 64 bent numbers into 27 scores, again with one extra number added to each. Softmax turns the scores into chances.
+
+${list(`8 letters → 64 numbers → 64 bent sums
+          → 27 scores  → 27 chances`)}
+
+After that, the 8-letter window moves one letter along and the model guesses again.
+
+The film runs one guess after the letters <em>"the cat "</em>.`),
+{film:filmThrough},
+P(`Those are real values from the trained model.
+
+<h3>Why is the chance spread over several letters?</h3>
+
+Because 8 letters don't reach back far enough. From <em>"the cat "</em>, the model can't tell whether the cat is about to do something or has just been given something, as in <em>the boy gave the cat</em>.
+
+So some of the chance goes to a, b, c and m. They begin <code>an apple</code>, <code>bread</code>, <code>corn</code> and <code>milk</code>. That spread is fair.
+
+<h3>What does this look like in C++?</h3>
+
+This is the main part of it. It needs two-dimensional arrays, which this page's small compiler doesn't have, so it is only shown and you can't run it here.`),
 list(`// look the letters up
 for (int w = 0; w &lt; 8; w++)
   for (int e = 0; e &lt; 8; e++)
@@ -753,45 +1041,195 @@ for (int c = 0; c &lt; 27; c++) {
   score[c] = sum;
 }
 softmax(score, probability, 27);`),
-P(`Count what has to be learned.
+P(`<h3>How many numbers does the model have to learn?</h3>
+
+We count the lists and the two tables. <code>b1</code> and <code>b2</code> in the code are the extra numbers.
 
 <table><tr><th>part</th><th>numbers</th></tr><tr><td class="tx">letter lists</td><td class="nw">27 × 8 = 216</td></tr><tr><td class="tx">first table and its extras</td><td class="nw">64 × 64 + 64 = 4,160</td></tr><tr><td class="tx">second table and its extras</td><td class="nw">27 × 64 + 27 = 1,755</td></tr><tr><td class="tx">together</td><td class="nw">6,131</td></tr></table>
 
-One guess takes 64 × 64 + 27 × 64 = 5,824 multiplications.`)]},
+<h3>How much work is one guess?</h3>
+
+One multiplication for each weight in the two tables:
+
+${list(`  64 × 64 + 27 × 64
+= 5,824 multiplications`)}`)]},
 
 {g:3, q:"Did it beat counting?", body:[
-P(`The model learned from about 40,000 letters of the little sentences: 1,200,000 times, a place in that text was picked at random, the model guessed the letter there from the 8 before it, and all its numbers were nudged. The size of the step and the length of training were chosen on a second text. Then it was scored once on a third, of 6,015 letters, which had played no part. The score is chapter 8’s average surprise, where lower is better.
+P(`<h3>How was the model trained?</h3>
+
+It learned from about 40,000 letters of the little sentences. One training step goes like this:
+
+${list(`pick a random place in the text
+guess that letter from the 8 before it
+nudge all the numbers`)}
+
+The model did this 1,200,000 times.
+
+<h3>How do we test it fairly?</h3>
+
+We use three separate texts. The first is for learning. The second was used to choose the size of the step and how long to train.
+
+The third, of 6,015 letters, played no part in either, and the model was scored on it once. The score is chapter 8's average surprise, where lower is better.
 
 <table><tr><th>guessing by</th><th>average surprise</th></tr><tr><td class="tx">counting, 1 letter back</td><td>1.547</td></tr><tr><td class="tx">counting, 2 letters back</td><td>0.815</td></tr><tr><td class="tx">counting at its best: up to 12 back, leaning on shorter rows</td><td>0.343</td></tr><tr><td class="tx">this model, 8 letters back</td><td>0.347</td></tr></table>
 
-It lost. Not by much, and it lost all the same: three trainings from three different random starts gave 0.346, 0.346 and 0.351, none of them below 0.343. A model further on in this series does a little better than counting. On this text, as chapter 7 warned, good counting is hard to beat, because nearly everything that comes next has been seen before, letter for letter.
+<h3>So did the model win?</h3>
 
-So what was gained? Size. To reach 0.343 the counting method must be able to look up every stretch of up to 12 letters that the text contained, with what followed it. Kept as a table, that is 27,979 rows holding 36,251 counts above zero, not counting the letters that name each row. The model keeps 6,131 numbers, about a sixth as many as those counts. There is a fairer and less flattering comparison. One need not build the table at all: keep the training text itself, 40,021 bytes at one a letter, and count afresh for every guess. The model’s numbers, at 4 bytes each, are 24,524 bytes. That is smaller than the text, though not by a factor of six, and a guess costs 5,824 multiplications however much text it learned from, while counting afresh reads through all of it.
+No, it narrowly loses to counting: 0.347 against 0.343.
 
-Do not read much into any of these figures. All three texts are made by one small program from a few sentence patterns: 29% of the test sentences stand word for word in the training text, which is about what the patterns produce by chance. There is one test text and there are three starts. Nothing here is evidence about how such a model does on real language.`)]},
+<h3>Was that just bad luck with the random start?</h3>
+
+No. Three trainings from three different random starts gave 0.346, 0.346 and 0.351, and none of them is below 0.343.
+
+A model further on in this series does a little better than counting. On this text good counting is hard to beat, as chapter 7 warned, because nearly everything that comes next has been seen before, letter for letter.
+
+<h3>Then what did we gain?</h3>
+
+Size. To reach 0.343, counting must be able to look up every stretch of up to 12 letters in the training text, and what followed it.
+
+${list(`counting, kept as a table:
+  27,979 rows, 36,251 counts above zero
+the model:
+  6,131 numbers`)}
+
+So the model keeps about a sixth as many numbers as the table has counts. That is without even counting the letters that name each row.
+
+<h3>Is that a fair comparison?</h3>
+
+There is a fairer one, and it flatters the model less. Counting doesn't need the table. It can keep the training text itself and count again for every guess.
+
+${list(`training text (1 byte per letter):
+  40,021 bytes
+model (4 bytes per number):
+  6,131 × 4 = 24,524 bytes`)}
+
+The model is still smaller than the text, but not six times smaller.
+
+<h3>What does a guess cost each way?</h3>
+
+The model always does 5,824 multiplications, however much text it learned from. Counting again from the text has to read through all of the text for every guess.
+
+<h3>How much should we trust these figures?</h3>
+
+Not much. All three texts are made by one small program from a few sentence patterns.
+
+Also, 29% of the test sentences appear word for word in the training text, which is about what those patterns produce by chance.
+
+And there is only one test text and three starts. <strong>None of this tells us how such a model does on real language.</strong>`)]},
 
 {g:3, q:"What did the lists become?", body:[
-P(`Now the question one is itching to ask. We gave the letters lists so that alike letters could be alike. Did the vowels end up together?`),
+P(`<h3>Did the vowels end up together?</h3>
+
+We gave letters lists so that similar letters could have similar lists. So we'd like to see a, e, i, o and u close to each other.
+
+The film shows the 27 lists before and after training, and then frames the five vowels.`),
 {film:filmLists},
-P(`They did not. In the model pictured, the average distance between two vowels’ lists, taken as points with 8 coordinates, is 5.20. Between two consonants it is 5.03, and between a vowel and a consonant 5.43. In each of the three trainings only 2 of the 5 vowels had another vowel as their nearest neighbour, and who sits near whom changes from one start to the next. We looked for groups that hold across all three and found none worth naming.
+P(`The vowel rows don't look more alike than other rows.
 
-That is less strange than it sounds. Nothing asked for vowels to be grouped. The only demand was that the lists, multiplied by the weights, give low surprise, and two letters need not be close as points to do similar work through 64 rows of weights. Our text also has very few words, so what follows a letter depends much more on which word it is in than on whether it is a vowel. The 8 places in a list have no names either. Pictures from models trained on real text often do show neighbourhoods that a person can name, and they are found afterwards, not put in.
+<h3>Can we measure that?</h3>
 
-One thing in the picture is sure: q and z, which never occur, still hold the random numbers they were born with. A list learns only from the places where its letter turns up.`)]},
+Yes. Treat each list as a point with 8 coordinates and measure the distance between points. These are the averages in the model you saw:
+
+${list(`vowel to vowel:          5.20
+consonant to consonant:  5.03
+vowel to consonant:      5.43`)}
+
+So vowels are not much closer to each other than to anything else.
+
+<h3>What about the other trainings?</h3>
+
+In each of the three, only 2 of the 5 vowels had another vowel as their nearest neighbour. Which letter sits near which also changes from one random start to the next.
+
+We looked for groups that show up in all three and found none worth naming.
+
+<h3>Why didn't the vowels group?</h3>
+
+Nothing asked for that. Training only asks that the lists, multiplied by the weights, give low surprise. Two letters don't have to be close as points to do similar work through 64 rows of weights.
+
+Our text also has very few words. So what follows a letter depends much more on which word it is in than on whether it is a vowel.
+
+<h3>Which of the 8 numbers means "vowel"?</h3>
+
+None of them has a meaning that we gave it. Pictures from models trained on real text often do show groups that a person can name, but people find those groups afterwards. Nobody puts them in.
+
+<h3>Is anything in the picture certain?</h3>
+
+Yes. q and z never appear in the text, so their lists still hold the random numbers they started with. A list learns only from the places where its letter appears.`)]},
 
 {g:3, q:"Where does the window break?", body:[
-P(`Look once more at the first table. Its 64 columns belong to 64 fixed places: columns 48 to 55 read the letter two back, and columns 56 to 63 the letter just before. A letter keeps its list wherever it stands, so the lists are shared between places, but the weights that read the list are not. Something learned about a letter three back sits in three-back’s columns. When the same letter is four back, it is read by other weights, which know nothing of it until the text teaches them separately.
+P(`<h3>Does the model learn a letter once, for every position?</h3>
 
-And the window has the length it was built with. Some of our sentences name an animal twice: <em>the cat sat on the mat and then the cat slept</em>. When the second name is due, the first is far more than 8 letters back. Over the 38 such places in the test text, the surprise at the second name, added over its letters, averages 2.42, while picking one of the ten animals blindly would give 2.30. The model cannot use what it cannot see. A wider window would need more weights for every added place, each set learning alone.
+The list, yes: a letter has the same list wherever it stands. The weights that read the list, no.
 
-One last case needs all of it. Suppose a smaller model: 3 letters back, 2 numbers for each letter, 5 numbers in the middle. The lists are 27 × 2 = 54 numbers. Side by side the three make 6, so the first table has 5 × 6 = 30 weights and 5 extras. The second has 27 × 5 = 135 and 27 extras. Together that is 251 numbers, and a guess takes 30 + 135 = 165 multiplications. If one of its letters is nudged, only the 2 numbers of each letter in the window move in the lists, while both tables move for everyone. And if the same letter fills all three places, its one list receives the three nudges added together.`)]},
+The first table has 64 columns, and each group of 8 columns reads one fixed position.
+
+${list(`columns 48 to 55: the letter two back
+columns 56 to 63: the letter just before`)}
+
+<h3>Why does that matter?</h3>
+
+Say the model learns something about a letter three back. That knowledge sits in the columns for three back.
+
+When the same letter is four back, other weights read it. They know nothing about it until the text teaches them separately.
+
+<h3>What if the letter we need is more than 8 back?</h3>
+
+Then the model can't see it. Some of our sentences name an animal twice:
+
+${list(`the cat sat on the mat
+and then the cat slept`)}
+
+When the second <em>cat</em> is due, the first one is far more than 8 letters back.
+
+<h3>How badly does it do there?</h3>
+
+The test text has 38 such places. We add up the surprise over the letters of the second name, and it averages 2.42.
+
+Picking one of the ten animals blindly would give 2.30. So the model does no better than that. It can't use what it can't see.
+
+<h3>Why not make the window wider?</h3>
+
+We can, but every added position needs more weights, and each of those sets has to learn on its own.
+
+<h3>Can we count all this on a smaller model?</h3>
+
+Yes. Take a window of 3 letters, 2 numbers for each letter, and 5 numbers in the middle. First, the lists:
+
+${list(`27 letters × 2 = 54 numbers`)}
+
+<h3>How big is the first table?</h3>
+
+The three lists side by side make 3 × 2 = 6 numbers. The table turns those 6 into 5 sums.
+
+${list(`weights: 5 × 6 = 30
+extras:  5`)}
+
+<h3>How big is the second table?</h3>
+
+It turns the 5 numbers into 27 scores.
+
+${list(`weights: 27 × 5 = 135
+extras:  27`)}
+
+<h3>What is the total, and the cost of a guess?</h3>
+
+${list(`numbers:          54 + 35 + 162 = 251
+multiplications:  30 + 135      = 165`)}
+
+<h3>What moves when this small model is nudged?</h3>
+
+In the lists, only the 2 numbers of each letter that is in the window. Both tables move, and every letter uses them.
+
+<h3>What if the same letter fills all three positions?</h3>
+
+It has only one list. So that one list gets all three nudges added together.`)]},
 ];
 
 const READING = [
-  ["https://www.jmlr.org/papers/v3/bengio03a.html", "Bengio and others, A Neural Probabilistic Language Model", "the 2003 paper that set out this design for words, with the reason for it in the first two pages."],
-  ["https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb", "Andrej Karpathy, makemore part 2", "the same kind of window model built step by step on a list of names, in Python."],
-  ["https://web.stanford.edu/~jurafsky/slp3/6.pdf", "Jurafsky and Martin, Neural Networks", "why the bend is needed, then lists and windows for language, with words."],
-  ["https://colah.github.io/posts/2014-07-NLP-RNNs-Representations/", "Chris Olah, Deep learning, NLP and representations", "pictures of word lists learned from real text, where neighbourhoods do appear."]];
+  ["https://www.jmlr.org/papers/v3/bengio03a.html", "Bengio and others, A Neural Probabilistic Language Model", "the 2003 paper that introduced this design for words. The first two pages explain why."],
+  ["https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part2_mlp.ipynb", "Andrej Karpathy, makemore part 2", "builds the same kind of window model step by step in Python, on a list of names."],
+  ["https://web.stanford.edu/~jurafsky/slp3/6.pdf", "Jurafsky and Martin, Neural Networks", "explains why the bend is needed, then uses lists and windows on words."],
+  ["https://colah.github.io/posts/2014-07-NLP-RNNs-Representations/", "Chris Olah, Deep learning, NLP and representations", "has pictures of word lists learned from real text, where groups do appear."]];
 
 /* ---------- the page ---------- */
 const $ = id => document.getElementById(id);
@@ -830,7 +1268,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>What we would like is a model that reads every earlier letter with the same weights, however far back it stands and however long the text, and that decides for itself which of them matter for the guess at hand. Chapter 10 asks which earlier letters matter now. <a href="../chapter-10/">Read chapter 10: Which earlier letters matter now?</a></p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Both problems come from the fixed window. We'd like a model that reads every earlier letter with the same weights, however far back the letter is and however long the text is. We'd also like the model to decide for itself which letters matter for the current guess.</p><p>Chapter 10 asks which earlier letters matter now. <a href="../chapter-10/">Read chapter 10: Which earlier letters matter now?</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time
@@ -5889,7 +6327,7 @@ window.mountIde = mountIde;
 </script>
 <script>
 {
-  const programs = {"ch9_chain":"// One letter number x, three weights, three scores. t is what came.\n#include \u003ccmath>\n#include \u003ccstdio>\n\n// Which power of e gives x? Guess, then correct the guess until it stops moving.\nfloat ln(float x) {\n  float y = 0.0f;\n  for (int i = 0; i \u003c 30; i++) y += x / expf(y) - 1.0f;\n  return y;\n}\n\nfloat chance[3];\n\n// Scores are x times a weight. Returns the surprise at t.\nfloat surprise(float x, float wt, float wn, float ws) {\n  float t = expf(x * wt), n = expf(x * wn), s = expf(x * ws);\n  float total = t + n + s;\n  chance[0] = t / total;\n  chance[1] = n / total;\n  chance[2] = s / total;\n  return -ln(chance[0]);\n}\n\nint main() {\n  float x = 0.5f, d = 0.001f;\n  float now = surprise(x, 1.0f, -1.0f, 0.0f);\n  float miss_t = 1.0f - chance[0];\n  float miss_n = 0.0f - chance[1];\n  float miss_s = 0.0f - chance[2];\n  printf(\"chances %.3f %.3f %.3f, surprise %.4f\\n\", chance[0], chance[1], chance[2], now);\n  printf(\"misses  %.3f %.3f %.3f\\n\", miss_t, miss_n, miss_s);\n\n  float for_x = miss_t * 1.0f + miss_n * -1.0f + miss_s * 0.0f;\n  float tried_x = (now - surprise(x + d, 1.0f, -1.0f, 0.0f)) / d;\n  printf(\"x:  by the rule %.3f, by trying %.3f\\n\", for_x, tried_x);\n\n  float for_wt = miss_t * x;\n  float tried_wt = (now - surprise(x, 1.0f + d, -1.0f, 0.0f)) / d;\n  printf(\"wt: by the rule %.3f, by trying %.3f\\n\", for_wt, tried_wt);\n}\n","ch9_share":"// Letters with two numbers each, a window of two letters, one table of weights.\n// The text shows the model \"ca\" followed by t. Watch \"ra\", which it never saw.\n#include \u003ccmath>\n#include \u003ccstdio>\n\n// letters: 0 is c, 1 is r, 2 is a. Two numbers for each.\nfloat letter[6] = {1.0f, 0.0f,   0.0f, 1.0f,   0.0f, 0.0f};\n// a row for each next letter (t, n, space), four weights in a row:\n// two for the letter two back, two for the letter just before.\nfloat weight[12] = {0, 0, 1, 0,\n                    0, 0, 0, 1,\n                    0, 0, 0, 0};\nfloat in[4];\nfloat chance[3];\n\nvoid predict(int first, int second) {\n  in[0] = letter[first * 2];\n  in[1] = letter[first * 2 + 1];\n  in[2] = letter[second * 2];\n  in[3] = letter[second * 2 + 1];\n  float total = 0.0f;\n  for (int c = 0; c \u003c 3; c++) {\n    float score = 0.0f;\n    for (int k = 0; k \u003c 4; k++) score += weight[c * 4 + k] * in[k];\n    chance[c] = expf(score);\n    total += chance[c];\n  }\n  for (int c = 0; c \u003c 3; c++) chance[c] /= total;\n}\n\nvoid show(const char* when) {\n  printf(\"%s\\n\", when);\n  printf(\"  list of a: %.3f %.3f\\n\", letter[4], letter[5]);\n  predict(0, 2);\n  printf(\"  after ca:  t %.3f  n %.3f  space %.3f\\n\", chance[0], chance[1], chance[2]);\n  predict(1, 2);\n  printf(\"  after ra:  t %.3f  n %.3f  space %.3f\\n\", chance[0], chance[1], chance[2]);\n}\n\nint main() {\n  show(\"before\");\n\n  // One nudge: after c, a came t. Step 1, large so that it can be seen.\n  predict(0, 2);\n  float list_nudge[4] = {0, 0, 0, 0};\n  float table_nudge[12];\n  for (int c = 0; c \u003c 3; c++) {\n    float happened = 0.0f;\n    if (c == 0) happened = 1.0f;      // t came\n    float miss = happened - chance[c];\n    for (int k = 0; k \u003c 4; k++) {\n      list_nudge[k] += miss * weight[c * 4 + k];   // back through the weight\n      table_nudge[c * 4 + k] = miss * in[k];       // back to the weight\n    }\n  }\n  for (int e = 0; e \u003c 2; e++) {\n    letter[0 + e] += list_nudge[e];       // c stood first\n    letter[4 + e] += list_nudge[2 + e];   // a stood second\n  }\n  show(\"the lists have moved\");\n  for (int k = 0; k \u003c 12; k++) weight[k] += table_nudge[k];\n  show(\"the table has moved too\");\n\n  // The counting table: one row for each pair, starting from one of each.\n  int ca[3] = {1, 1, 1}, ra[3] = {1, 1, 1};\n  ca[0] += 1;\n  printf(\"counting, after ca: t %.3f\\n\", ca[0] / (float)(ca[0] + ca[1] + ca[2]));\n  printf(\"counting, after ra: t %.3f\\n\", ra[0] / (float)(ra[0] + ra[1] + ra[2]));\n}\n","ch9_bend":"// Two tables with nothing between them, and then a bend between them.\n#include \u003ccmath>\n#include \u003ccstdio>\n\n// The bend: squeezes any number into the range from -1 to 1.\nfloat bend(float x) {\n  return (expf(x) - expf(-x)) / (expf(x) + expf(-x));\n}\n\nint main() {\n  float x1 = 1.0f, x2 = 2.0f;\n  float h1 = 1 * x1 + 1 * x2;   // first table, rows (1,1) and (0,2)\n  float h2 = 0 * x1 + 2 * x2;\n  printf(\"two tables:  %.0f %.0f\\n\", 2 * h1 + 0 * h2, 1 * h1 - 1 * h2);\n  // one table with rows (2,2) and (1,-1)\n  printf(\"one table:   %.0f %.0f\\n\\n\", 2 * x1 + 2 * x2, 1 * x1 - 1 * x2);\n\n  // a is +1, b is -1. Is the pair two different letters?\n  float first[4] = {1, 1, -1, -1};\n  float second[4] = {1, -1, 1, -1};\n  const char* pair[4] = {\"aa\", \"ab\", \"ba\", \"bb\"};\n  for (int i = 0; i \u003c 4; i++) {\n    float sum = first[i] + second[i];\n    float p = bend(sum + 1);\n    float q = bend(sum - 1);\n    printf(\"%s: hidden %.3f %.3f, difference %.3f\", pair[i], p, q, p - q);\n    if (p - q > 0.9f) printf(\"  different\\n\");\n    else printf(\"  same\\n\");\n  }\n}\n"};
+  const programs = {"ch9_chain":"// One letter number x, three weights, three scores. The next letter was t.\n#include \u003ccmath>\n#include \u003ccstdio>\n\n// Which power of e gives x? Guess, then correct the guess until it stops moving.\nfloat ln(float x) {\n  float y = 0.0f;\n  for (int i = 0; i \u003c 30; i++) y += x / expf(y) - 1.0f;\n  return y;\n}\n\nfloat chance[3];\n\n// Scores are x times a weight. Returns the surprise at t.\nfloat surprise(float x, float wt, float wn, float ws) {\n  float t = expf(x * wt), n = expf(x * wn), s = expf(x * ws);\n  float total = t + n + s;\n  chance[0] = t / total;\n  chance[1] = n / total;\n  chance[2] = s / total;\n  return -ln(chance[0]);\n}\n\nint main() {\n  float x = 0.5f, d = 0.001f;\n  float now = surprise(x, 1.0f, -1.0f, 0.0f);\n  float miss_t = 1.0f - chance[0];\n  float miss_n = 0.0f - chance[1];\n  float miss_s = 0.0f - chance[2];\n  printf(\"chances %.3f %.3f %.3f, surprise %.4f\\n\", chance[0], chance[1], chance[2], now);\n  printf(\"misses  %.3f %.3f %.3f\\n\", miss_t, miss_n, miss_s);\n\n  float for_x = miss_t * 1.0f + miss_n * -1.0f + miss_s * 0.0f;\n  float tried_x = (now - surprise(x + d, 1.0f, -1.0f, 0.0f)) / d;\n  printf(\"x:  by the rule %.3f, by trying %.3f\\n\", for_x, tried_x);\n\n  float for_wt = miss_t * x;\n  float tried_wt = (now - surprise(x, 1.0f + d, -1.0f, 0.0f)) / d;\n  printf(\"wt: by the rule %.3f, by trying %.3f\\n\", for_wt, tried_wt);\n}\n","ch9_share":"// Letters with two numbers each, a window of two letters, one table of weights.\n// The text shows the model \"ca\" followed by t. Watch \"ra\", which it never saw.\n#include \u003ccmath>\n#include \u003ccstdio>\n\n// letters: 0 is c, 1 is r, 2 is a. Two numbers for each.\nfloat letter[6] = {1.0f, 0.0f,   0.0f, 1.0f,   0.0f, 0.0f};\n// a row for each next letter (t, n, space), four weights in a row:\n// two for the letter two back, two for the letter just before.\nfloat weight[12] = {0, 0, 1, 0,\n                    0, 0, 0, 1,\n                    0, 0, 0, 0};\nfloat in[4];\nfloat chance[3];\n\nvoid predict(int first, int second) {\n  in[0] = letter[first * 2];\n  in[1] = letter[first * 2 + 1];\n  in[2] = letter[second * 2];\n  in[3] = letter[second * 2 + 1];\n  float total = 0.0f;\n  for (int c = 0; c \u003c 3; c++) {\n    float score = 0.0f;\n    for (int k = 0; k \u003c 4; k++) score += weight[c * 4 + k] * in[k];\n    chance[c] = expf(score);\n    total += chance[c];\n  }\n  for (int c = 0; c \u003c 3; c++) chance[c] /= total;\n}\n\nvoid show(const char* when) {\n  printf(\"%s\\n\", when);\n  printf(\"  list of a: %.3f %.3f\\n\", letter[4], letter[5]);\n  predict(0, 2);\n  printf(\"  after ca:  t %.3f  n %.3f  space %.3f\\n\", chance[0], chance[1], chance[2]);\n  predict(1, 2);\n  printf(\"  after ra:  t %.3f  n %.3f  space %.3f\\n\", chance[0], chance[1], chance[2]);\n}\n\nint main() {\n  show(\"before\");\n\n  // One nudge: after c, a came t. Step 1, large so you can see it.\n  predict(0, 2);\n  float list_nudge[4] = {0, 0, 0, 0};\n  float table_nudge[12];\n  for (int c = 0; c \u003c 3; c++) {\n    float happened = 0.0f;\n    if (c == 0) happened = 1.0f;      // t came\n    float miss = happened - chance[c];\n    for (int k = 0; k \u003c 4; k++) {\n      list_nudge[k] += miss * weight[c * 4 + k];   // back through the weight\n      table_nudge[c * 4 + k] = miss * in[k];       // back to the weight\n    }\n  }\n  for (int e = 0; e \u003c 2; e++) {\n    letter[0 + e] += list_nudge[e];       // c was first\n    letter[4 + e] += list_nudge[2 + e];   // a was second\n  }\n  show(\"the lists have moved\");\n  for (int k = 0; k \u003c 12; k++) weight[k] += table_nudge[k];\n  show(\"the table has moved too\");\n\n  // The counting table: one row for each pair, starting from one of each.\n  int ca[3] = {1, 1, 1}, ra[3] = {1, 1, 1};\n  ca[0] += 1;\n  printf(\"counting, after ca: t %.3f\\n\", ca[0] / (float)(ca[0] + ca[1] + ca[2]));\n  printf(\"counting, after ra: t %.3f\\n\", ra[0] / (float)(ra[0] + ra[1] + ra[2]));\n}\n","ch9_bend":"// Two tables with nothing between them, then with a bend between them.\n#include \u003ccmath>\n#include \u003ccstdio>\n\n// The bend: squeezes any number into the range from -1 to 1.\nfloat bend(float x) {\n  return (expf(x) - expf(-x)) / (expf(x) + expf(-x));\n}\n\nint main() {\n  float x1 = 1.0f, x2 = 2.0f;\n  float h1 = 1 * x1 + 1 * x2;   // first table, rows (1,1) and (0,2)\n  float h2 = 0 * x1 + 2 * x2;\n  printf(\"two tables:  %.0f %.0f\\n\", 2 * h1 + 0 * h2, 1 * h1 - 1 * h2);\n  // one table with rows (2,2) and (1,-1)\n  printf(\"one table:   %.0f %.0f\\n\\n\", 2 * x1 + 2 * x2, 1 * x1 - 1 * x2);\n\n  // a is +1, b is -1. Is the pair two different letters?\n  float first[4] = {1, 1, -1, -1};\n  float second[4] = {1, -1, 1, -1};\n  const char* pair[4] = {\"aa\", \"ab\", \"ba\", \"bb\"};\n  for (int i = 0; i \u003c 4; i++) {\n    float sum = first[i] + second[i];\n    float p = bend(sum + 1);\n    float q = bend(sum - 1);\n    printf(\"%s: hidden %.3f %.3f, difference %.3f\", pair[i], p, q, p - q);\n    if (p - q > 0.9f) printf(\"  different\\n\");\n    else printf(\"  same\\n\");\n  }\n}\n"};
   for (const el of document.querySelectorAll('[data-program]')) mountIde(el, { file: el.dataset.program + '.cpp', source: programs[el.dataset.program] });
 }
 </script>

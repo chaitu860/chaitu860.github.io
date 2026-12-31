@@ -382,6 +382,7 @@ figcaption{font-style:italic;color:var(--faint);font-size:1rem;line-height:1.55;
 /* listings: code that is shown, not run */
 pre.list{max-width:31rem;margin:.3rem auto 1.4rem;font:.82rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.1rem 0 .1rem 1rem}
 .prose pre.list{margin-left:0}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 .lab{font-family:var(--text);font-style:italic;color:var(--faint);font-size:1.12em}
 td.nw{white-space:nowrap}
 td.tx{font-family:var(--text)}
@@ -522,7 +523,7 @@ function box(F, id, x, y, w, h, color=EXP, extra={}){ F.cell(id, x, y, w, h, "",
 
 /* 1: one number is asked for, a block comes */
 const filmBlock = {n:4, move:k => [900,1500,1200,900][k], pause:k => [1500,900,2200][k] ?? 1100, end:4200,
-caps:["128 bytes of far memory: 32 floats side by side.","Ask for one float. Far memory: about 109 ns.","It does not come alone. The 64 bytes it sits in arrive together.","A neighbour 60 bytes on is already near: only 0.8 ns more.","The other 64 bytes of the 128 follow closely: 12.5 ns more."],
+caps:["128 bytes of far memory: 32 floats side by side.","Ask for one float. Far memory: about 109 ns.","It doesn't come alone. The 64 bytes around it arrive together.","A number 60 bytes further on is already here: only 0.8 ns more.","The other 64 bytes of the 128 come soon after: 12.5 ns more."],
 frame(F, t){
   const per = narrow() ? 8 : 16, cw = narrow() ? Math.min(42, (W-8)/8) : 46, ch = 28;
   const rows = 32 / per, far = 26, near = far + rows*(ch+4) + 62;
@@ -568,7 +569,7 @@ function drawStairs(g, w, h, {p, marks, pl, pr, pt, pb}){
   g.fillStyle = col(FRACC); g.beginPath(); g.arc(end[0], end[1], 4.5, 0, 7); g.fill();
 }
 const filmStairs = {n:4, move:k => [2600,1800,1800,900][k], pause:k => [1500,1200,1500][k] ?? 1100, end:5000,
-caps:["Up: time for one step. Right: size of the region walked in.","Up to 128 KB each step takes about 1.2 ns.","From 256 KB to 8 MB: about 6 ns.","Past 16 MB it climbs again: 73 ns at 32 MB, 107 at 256 MB.","The steps sit where the system says its two stores end."],
+caps:["Up: time for one read. Right: size of the region we jump around in.","Up to 128 KB, each read takes about 1.2 ns.","From 256 KB to 8 MB: about 6 ns.","Past 16 MB it climbs again: 73 ns at 32 MB, 107 at 256 MB.","The jumps are where the system says its two stores end."],
 frame(F, t){
   const w = Math.min(W, 720), h = sz(330,300), top = 30, pl = 34, pr = 14, pt = 16, pb = 30;
   const left = (W-w)/2;
@@ -664,22 +665,22 @@ function toyFrame(F, t, H_){
 }
 const filmRows = {n:16, move:k => k < 5 ? 1300 : 750, pause:k => k < 4 ? 600 : k === 4 ? 900 : 200, end:4200,
 caps:["Along the rows: 0, 1, 2, 3, then 4. Two lines, both empty.",
-"Read 0. It is not near: a trip. All of row 0 comes back.","Read 1. Already in line 1. No trip.","Read 2. Already here.","Read 3. Already here. One trip served four reads.",
+"Read 0. It is not here, so a trip. All of row 0 comes back.","Read 1. Already in line 1. No trip.","Read 2. Already here.","Read 3. Already here. One trip served four reads.",
 "Read 4. A new block: trip number 2.","Read 5 is already here.","So is 6.","And 7.",
-"Read 8. No empty line. Row 0 goes, unused longest, and fully used.","Read 9 is already here.","So is 10.","And 11.",
+"Read 8. No empty line. Row 0 was unused longest, so it goes. We used all of it.","Read 9 is already here.","So is 10.","And 11.",
 "Read 12. Row 1 goes, its four numbers all read.","Read 13 is already here.","So is 14.","16 reads, 4 trips."],
 frame(F, t){ toyFrame(F, t, ALONG); }};
 const filmCols = {n:16, move:k => k < 5 ? 1700 : 800, pause:k => k < 5 ? 900 : 200, end:5500,
 caps:["The same 16 numbers, the same two lines, down the columns: 0, 4, 8, 12, then 1.",
 "Read 0: a trip. Row 0 arrives. We use one of its four numbers.","Read 4: a trip. Row 1 arrives.","Read 8: a trip. Row 0 is thrown out, three numbers never used.","Read 12: a trip. Row 1 is thrown out the same way.",
-"Read 1 is in row 0, which we had. It is gone. Another trip.","Read 5 is in row 1. Gone too. A trip.",
-"Read 9: row 2 was thrown out. A trip.","Read 13: a trip.","Read 2: row 0 again, gone again.","Read 6: a trip.","Read 10: a trip.","Read 14: a trip.","Read 3: a trip.","Read 7: a trip.","Read 11: a trip.",
+"Read 1 is in row 0. We had it, but it is gone. Another trip.","Read 5 is in row 1. Gone too. A trip.",
+"Read 9: row 2 has been thrown out. A trip.","Read 13: a trip.","Read 2: row 0 again, gone again.","Read 6: a trip.","Read 10: a trip.","Read 14: a trip.","Read 3: a trip.","Read 7: a trip.","Read 11: a trip.",
 "16 reads, 16 trips. No block was ever used twice."],
 frame(F, t){ toyFrame(F, t, DOWN); }};
 
 /* 5: two orders of the three loops */
 const filmMul = {n:8, move:k => k === 4 ? 1400 : 900, pause:k => k === 3 ? 2600 : 500, end:4200,
-caps:["Textbook order. Each row drawn here is one block.","k steps on: along the row of a, down the column of b.","Every step down b lands in another block.","And another.","To build one number of c, b gave four blocks for four numbers.",
+caps:["Textbook order. Each row in these tables is one block.","k steps on: along the row of a, down the column of b.","Every step down b lands in another block.","And another.","For one number of c, we fetched 4 blocks of b and used 4 numbers.",
 "Loops swapped: keep one number of a, walk along b and c together.","j steps on. Both stay in the same block.","Still the same block.","Four multiplications again, and b gave one block."],
 frame(F, t){
   const s = sz(34,23), gap = sz(70,26), gw = 4*s;
@@ -721,7 +722,7 @@ frame(F, t){
 
 /* 6: points kept together, or in three rows */
 const filmPoints = {n:4, move:k => [1100,1100,1800,1100][k], pause:k => [1300,2200,1500][k] ?? 1100, end:4200,
-caps:["Four points, x y z together. Drawn with blocks of 4 numbers.","We want only the four x.","They are spread over 3 blocks: 3 trips, carrying 8 numbers we ignore.","The same 12 numbers, kept as three rows.","All four x share one block: 1 trip."],
+caps:["Four points, stored x y z together. Each block here holds 4 numbers.","We want only the four x.","They are in 3 blocks: 3 trips, and 8 numbers we don't need.","The same 12 numbers, kept as three rows.","All four x share one block: 1 trip."],
 frame(F, t){
   const cw = sz(84,62), ch = 36, X = c => W/2 + (c-1.5)*cw + sz(0,20), Y = r => 16 + r*52;
   const lit = step(t,0), count = step(t,1), moveq = step(t,2), one = step(t,3);
@@ -740,111 +741,458 @@ frame(F, t){
 }};
 
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const GROUPS = ["A block at a time","Small stores","Order of the walk","The whole thing"];
 const list = s => `<pre class="list">${s}</pre>`;
 const table = (head, rows) => `<table class="times"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map((c,i) => `<td${i ? "" : ' class="tx"'}>${c}</td>`).join("")}</tr>`).join("")}</table>`;
 
 const PARTS = [
 /* 1 */ {g:0, q:"If one far number takes about 100 ns, why is any loop fast?", body:[
-P(`Chapter 2 left two figures standing side by side: a number that had to come from far memory took about 80 ns to arrive, and one already in the nearest store about 1 ns. (A ns, a nanosecond, is a thousand-millionth of a second.) Chapter 4 then met the same thing from the other side, when its fastest loop slowed from 0.051 to 0.122 ns per element as the rows grew too large to stay near. What we have not asked is how a loop over a large row manages to be fast at all.
+P(`<h3>How long does it take to get one number?</h3>
 
-Take 128 MB of 4-byte numbers, about 33 million of them, and add them up one after another. None of this fits near the processor. If every number had to be fetched from far memory by itself, at about 100 ns each, the loop would need more than 3 seconds. Measured on a recent Mac (Apple M2), it took <strong>0.21 ns per number</strong>, about 7 thousandths of a second in all. That is nearly 500 times faster than our estimate.
+It depends on where the number is. In chapter 2, a number that had to come from far memory took about 80 ns to arrive. A number in the nearest store took about 1 ns.
 
-One might answer this with chapter 4: the processor does not wait for one number before asking for the next, so many journeys can be under way at once. That is true, and it is part of the story, but it is not enough. When the same numbers were read in a scrambled order, where the processor could overlap its requests just as before, each one took 3.9 ns, about 18 times longer. Nothing differs but the order. So when we read in order, most numbers cannot have made the journey alone.`)]},
+(A ns, or nanosecond, is a thousand-millionth of a second.)
 
-/* 2 */ {g:0, q:"Then what came with it?", body:[
-P(`If a number does not travel alone, something travels with it, and we can find out what. Pick a place at random in a large stretch of memory, far from anything used lately, and read the number there. Then, only once it has arrived, read a second number a chosen number of bytes further on. If memory had sent only the first number, the second would need a journey of its own, and the pair would cost about twice as much as one.
+<h3>So what happens if we add up a lot of numbers?</h3>
 
-The first read took 109 ns. The second, taken up to 60 bytes further on, added only 0.8 ns. It had come along.`),
+Say we have 128 MB of 4-byte numbers, and we add them one after another.
+
+${list(`128 MB / 4 bytes = 33 million numbers`)}
+
+That is far too much to sit near the processor, so the numbers have to come from far memory.
+
+<h3>How long should that take?</h3>
+
+Suppose every number is fetched by itself, at about 100 ns each.
+
+${list(`33 million x 100 ns = over 3 seconds`)}
+
+<h3>How long does it really take?</h3>
+
+On a recent Mac (Apple M2), it took <strong>0.21 ns per number</strong>. That is about 7 thousandths of a second for all of them, nearly 500 times faster than our guess.
+
+<h3>Why? Is the processor asking for many numbers at once?</h3>
+
+Yes, it does that. Chapter 4 showed that the processor doesn't wait for one number before it asks for the next, so many requests can be on the way at the same time. That is part of the answer, but not all of it.
+
+<h3>How do we know it's not all of it?</h3>
+
+We read the same numbers again, but in a scrambled order. The processor could still overlap its requests, just as before.
+
+${list(`in order    0.21 ns per number
+scrambled   3.9 ns per number
+            (about 19 times longer)`)}
+
+Only the order changed. <strong>So when we read in order, most numbers can't have travelled from memory on their own.</strong>`)]},
+
+/* 2 */ {g:0, q:"What came along with the number?", body:[
+P(`<h3>If a number doesn't travel alone, what comes with it?</h3>
+
+We can test it. We pick a random place in a large piece of memory, far from anything used lately, and read the number there.
+
+Then, only after it has arrived, we read a second number a little further on.
+
+<h3>What do we expect?</h3>
+
+If memory had sent only the first number, the second one would need its own trip. So the two reads would cost about twice as much as one.
+
+<h3>What do we see?</h3>
+
+${list(`first read                   109 ns
+second, up to 60 bytes on    0.8 ns more`)}
+
+The second number was already there. It had come along with the first one.
+
+The film below shows this. Watch how much arrives when we ask for just one float.`),
 {film:filmBlock},
-P(`So memory does not hand out single numbers. It sends a whole block of neighbouring bytes, and keeps it near the processor in case the neighbours are wanted. Such a block is called a <em>cache line</em>. How long it is depends on the machine. On a recent Mac (Apple M2) the system reports 128 bytes, while on most other processors it is 64. Our test shows both figures at work: the first 64 bytes arrive together, and the other 64 of the 128 cost 12.5 ns more, far less than a journey but not nothing. Why it behaves in these two halves we have not established.
+P(`<h3>So what does memory send?</h3>
 
-Work with 128 bytes. A float is 4 bytes, so 128 / 4 = 32 floats can share one trip. A loop that reads floats in order pays for a trip once and then finds the next 31 waiting. This suggests a different thing to count. From here on, to judge a loop we count its <em>trips</em>, the blocks it has to fetch, and not only the numbers it reads.
+It sends a whole block of bytes that sit next to each other. The processor keeps the block close by, in case you want the neighbours too.
 
-If that is right, then reading numbers that are further apart should cost more per number, because fewer neighbours ride along. Chapter 3 called the distance from one element to the next its <em>stride</em>. Here is one 4-byte number read every so many bytes across 256 MB.`),
-table(["bytes from one read to the next","ns per number read"], [["4","0.45"],["16","0.45"],["64","1.0"],["128","2.7"]]),
-P(`At 4 and at 16 bytes many numbers come with each block, and the time is set by how fast the loop itself can turn, not by memory. At 64 bytes only two of the numbers we read share a 128-byte line, and the time has more than doubled. At 128 bytes every number is in a line of its own and nothing rides along: 2.7 ns, six times what it cost at 4 bytes apart. (These are still far below 109 ns because many trips overlap.) A stride, which looked in chapter 3 like a matter of arithmetic, also decides how many trips a walk costs.`)]},
+This block is called a <em>cache line</em>.
+
+<h3>How big is a cache line?</h3>
+
+It depends on the machine. A recent Mac (Apple M2) reports 128 bytes. Most other processors use 64.
+
+<h3>Why did the film show two halves?</h3>
+
+In our test, the first 64 bytes arrive together. The other 64 of the 128 cost 12.5 ns more, which is far less than a full trip but not nothing. We haven't found out why it works in two halves.
+
+<h3>How many numbers can one trip bring?</h3>
+
+Let's work with 128 bytes. A float is 4 bytes.
+
+${list(`128 / 4 = 32 floats in one trip`)}
+
+So a loop that reads floats in order pays for one trip, and then finds the next 31 already waiting.
+
+<h3>So what should we count?</h3>
+
+We'll call each block we have to fetch a <em>trip</em>. <strong>To judge a loop, count its trips, not only the numbers it reads.</strong>
+
+<h3>What if the numbers we read are further apart?</h3>
+
+Then each block holds fewer of the numbers we want, so each number should cost more. The distance from one read to the next is called the <em>stride</em>, as in chapter 3.
+
+Here we read one 4-byte number every so many bytes, across 256 MB.
+
+${table(["bytes from one read to the next","ns per number read"], [["4","0.45"],["16","0.45"],["64","1.0"],["128","2.7"]])}
+
+<h3>Why are 4 and 16 the same?</h3>
+
+Because in both cases, one block brings many of the numbers we want. The time is set by how fast the loop itself can run, not by memory.
+
+<h3>What happens at 64 bytes?</h3>
+
+Now only two of the numbers we read share one 128-byte line. The time has more than doubled.
+
+<h3>And at 128 bytes?</h3>
+
+Every number we read is in its own line, so nothing useful comes along. It costs 2.7 ns, six times as much as at 4 bytes.
+
+2.7 ns is still far below 109 ns, because many trips overlap. <strong>So the stride also decides how many trips a loop needs.</strong>`)]},
 
 /* 3 */ {g:1, q:"Where are the blocks kept?", body:[
-P(`A block that has arrived has to be put somewhere. It does not fit in the registers, which are few and hold single values or a handful. Between the registers and far memory the processor has small stores of its own, called <em>caches</em>, which hold blocks. There is more than one, and the obvious question is why the nearest is not simply made enormous. The reason is the one chapter 2 gave for having only a few registers: the more places a store has, the longer it takes to pick one out and fetch it. A bigger store is a slower one. So there is a very small, very quick one nearest to the processor, then a larger, slower one, and only then far memory.
+P(`<h3>A block has arrived. Where does the processor put it?</h3>
 
-We can see them from outside. Take a region of memory and walk about in it in random order, with each number read saying where to read next, so that no step can begin before the one before has finished. That measures the waiting time of a single read. Then make the region bigger and do it again. In the chart, each step to the right doubles the size of the region, and each ruled line upwards stands for ten times the time of the line below, so that 1 ns and 107 ns can both be seen.`),
+Not in the registers, because there are only a few of them and they hold single values or a handful. So the processor has small stores of its own, between the registers and far memory. These stores hold blocks, and they are called <em>caches</em>.
+
+<h3>Why not make the nearest cache huge?</h3>
+
+Because a bigger store is a slower store. The more places it has, the longer it takes to find one and fetch it. Chapter 2 gave the same reason for having only a few registers.
+
+So the processor has several levels:
+
+${list(`registers
+nearest store    very small, very quick
+next store       larger, slower
+far memory       huge, slowest`)}
+
+<h3>Can we see these stores from outside?</h3>
+
+Yes, by timing reads. We take a region of memory and jump around in it in random order. Each number we read tells us where to read next.
+
+So a read can't start until the one before it has finished. That way we measure how long one read really takes.
+
+<h3>What do we do with that?</h3>
+
+We make the region bigger and measure again, many times. The film below draws the results as a chart.
+
+Each step to the right doubles the region. Each grid line going up means 10 times more time, so 1 ns and 107 ns both fit on the chart.`),
 {film:filmStairs},
-P(`The line is flat, then jumps, then is flat again. While the region fits in the nearest store (often called L1), every step is found there, about 1.2 ns. Once it is too big for that but fits in the next one (L2), about 6 ns. Beyond that, more and more steps have to go to far memory: 17 ns at 16 MB, 73 ns at 32 MB, 107 ns at 256 MB. The machine was not asked where its stores end in order to draw this line, yet when asked afterwards it reports 128 KB for the nearest store of its fast cores and 16 MB for the next, shared by four of them, which is where the steps are. (At the far right some of the time also goes on working out where an address really is, which is chapter 6's subject.)
+P(`<h3>Why does the line go flat, then jump, then go flat?</h3>
 
-This pays chapter 2's debt. The 1 ns and the 80 ns were two points on this staircase, and the figure for far memory depends on how large a region you roam in.`)]},
+While the region fits in the nearest store (often called L1), every read is found there.
 
-/* 4 */ {g:1, q:"The stores are small. So what has to go?", body:[
-P(`The nearest store holds 128 KB, and a loop over 128 MB brings in a thousand times that. When a new block arrives and there is no free room, some block already there must be thrown out. Which one? A real processor follows a rule wired into its circuits, often something close to "the one unused for longest". Whatever is thrown out costs a new trip if it is wanted again.
+${list(`in nearest store (L1)   about 1.2 ns
+in next store (L2)      about 6 ns`)}
 
-That is easier to watch in a toy with numbers small enough to follow. Suppose a store has only two lines, each holding 4 numbers, and throws out the line unused longest. In far memory is a table of 4 rows and 4 columns, laid row after row as chapter 3 showed, so that each row is exactly one block. We will read all 16 numbers, first along the rows. (A real cache also limits where each block may be put; the toy leaves that out.)`),
+Each time the region gets too big for a store, the time jumps up to the next flat part.
+
+<h3>And when it is too big for both?</h3>
+
+Then more and more reads have to go to far memory.
+
+${list(`16 MB       17 ns
+32 MB       73 ns
+256 MB     107 ns`)}
+
+<h3>Are the jumps really where the stores end?</h3>
+
+Yes. We didn't ask the machine for any sizes to draw this chart. When we asked afterwards, it reported 128 KB for the nearest store of its fast cores, and 16 MB for the next store, which four of those cores share. That is where the jumps are.
+
+At the far right, some of the time is also spent working out where an address really is. Chapter 6 is about that.
+
+<h3>So what was chapter 2's 80 ns?</h3>
+
+It was one point on this chart, and 1 ns was another. <strong>The time for far memory depends on how large a region you jump around in.</strong>`)]},
+
+/* 4 */ {g:1, q:"The stores are small. What gets thrown out?", body:[
+P(`<h3>What happens when a store is full?</h3>
+
+The nearest store holds 128 KB, and a loop over 128 MB brings in a thousand times that much. So when a new block arrives and there is no free room, one of the old blocks has to be thrown out.
+
+<h3>Which block?</h3>
+
+The processor follows a rule built into its circuits. It is often close to "throw out the block that has gone unused the longest".
+
+If you want that block again later, you pay for a new trip.
+
+<h3>Can we watch this happen?</h3>
+
+Yes, with a toy that has very small numbers. Our toy store has only two lines, and each line holds 4 numbers. It throws out the line that was unused the longest.
+
+(A real cache also limits where each block may be put. The toy leaves that out.)
+
+<h3>What do we read?</h3>
+
+Far memory holds a table of 4 rows and 4 columns. It is stored row after row, as in chapter 3, so each row is exactly one block.
+
+${list(`row 0    0  1  2  3     block 0
+row 1    4  5  6  7     block 1
+row 2    8  9 10 11     block 2
+row 3   12 13 14 15     block 3`)}
+
+In the film we read all 16 numbers along the rows. Watch the "trips" counter.`),
 {film:filmRows},
-P(`Every trip brought back four numbers and all four were used before the block had to leave. Sixteen reads cost 4 trips.
+P(`<h3>Why only 4 trips for 16 reads?</h3>
 
-Now read the same 16 numbers down the columns: 0, 4, 8, 12, then 1, 5, 9, 13, and so on. The total is the same, the table is the same, and so it is tempting to expect about 4 trips again. Walk the first few by hand. Reading 0 brings in row 0. Reading 4 is in row 1, another trip, and now both lines are full. Reading 8 is in row 2, so something must go, and the one unused longest is row 0, of which we have used a single number. Reading 12 pushes out row 1 in the same way. Then we go back to the top for number 1. It was in the very first block we fetched, but that block is gone, and fetching it pushes out row 2, which we would want at number 9. Each row is thrown out just before we come back for it. How many trips will the sixteen reads need?`),
+Each trip brought four numbers, and we used all four before the block was thrown out.
+
+<h3>What if we read down the columns?</h3>
+
+It is the same table and the same 16 numbers, just in another order:
+
+${list(`0, 4, 8, 12, then 1, 5, 9, 13, and so on`)}
+
+You might expect about 4 trips again. Let's check.
+
+<h3>What happens at the first two reads?</h3>
+
+Reading 0 brings in row 0. Reading 4 needs row 1, so that is a second trip.
+
+Now both lines are full.
+
+<h3>What happens when we read 8?</h3>
+
+8 is in row 2, so one line has to go. Row 0 has been unused the longest, so row 0 is thrown out. We had used only one of its four numbers.
+
+Reading 12 throws out row 1 in the same way.
+
+<h3>What happens when we come back for 1?</h3>
+
+1 is in row 0, the first block we fetched. Row 0 is gone, so we need another trip. Fetching row 0 again throws out row 2, and we will want row 2 at number 9.
+
+<strong>Each row is thrown out just before we come back to it.</strong> The film shows all 16 reads.`),
 {film:filmCols},
-P(`Sixteen. Every single read is a trip, and three quarters of everything carried is thrown away unused. The store was as large as before and the rule was as sensible as before. Only the order of the walk changed.
+P(`<h3>So how many trips was that?</h3>
 
-The program below is the toy written out. <code>block</code> records which block each of the two lines holds, and <code>used</code> when it was last looked at. Run it, and then try changing what the loops do.`),
+16. Every read was a trip, and three quarters of the numbers we fetched were thrown away unused.
+
+The store was just as large and the rule was just as sensible. <strong>Only the order of the reads changed.</strong>
+
+<h3>Can we run it ourselves?</h3>
+
+Yes, here is the toy as a program. <code>block</code> records which block each of the two lines holds. <code>used</code> records when each line was last looked at.
+
+Run it and look at the trip counts. Then try changing the loops.`),
 {ide:'<div class="ide-slot" data-program="ch5_tiny"></div>'},
-P(`It prints 4 and 16, and also a third walk that goes down the columns two rows at a time and needs 4. We will come back to that one.`)]},
+P(`It prints 4 trips along the rows and 16 down the columns. It also has a third loop, which goes down the columns but only two rows at a time. That one needs 4 trips, and we'll come back to it.`)]},
 
-/* 5 */ {g:2, q:"Does a real table do this?", body:[
-P(`A toy with two lines might exaggerate. So here is the real thing: a table of <code>int</code> numbers, 8192 rows by 8192 columns, added up in the two orders.`),
-list(`// along the rows
+/* 5 */ {g:2, q:"Does a real table do this too?", body:[
+P(`<h3>Our toy had only two lines. Was that unfair?</h3>
+
+It might be. So let's try a real table of <code>int</code> numbers, 8192 rows by 8192 columns. We add up all the numbers, in both orders.
+
+${list(`// along the rows
 for (r = 0; r &lt; N; r++)
   for (c = 0; c &lt; N; c++)
-    s += a[r*N + c];
+    s += a[r*N + c];`)}
 
-// down the columns
+${list(`// down the columns
 for (c = 0; c &lt; N; c++)
   for (r = 0; r &lt; N; r++)
-    s += a[r*N + c];`),
-P(`Both do the same additions. They were built with the compiler's vector instructions switched off, so that each adds one number at a time and the only difference left between them is where in memory they go. On a recent Mac (Apple M2), in ns per number:`),
-table(["table","along rows","down columns"], [["256 × 256","0.41","0.61"],["8192 × 8192","0.31","3.5"]]),
-P(`For the large table the columns cost more than ten times as much. Down a column, each step is 8192 × 4 = 32768 bytes, so every number is in a block of its own, and by the time the walk returns for the neighbouring column those blocks have long been thrown out. For the small table the two are close, 0.41 against 0.61: all of it, 256 KB, fits in the second store, so a block thrown out of the nearest one is not far to fetch. "Down columns is slow" is only true of tables too big to stay near.
+    s += a[r*N + c];`)}
 
-A word on how easily this can be measured wrongly. With float numbers instead, the same large table gives a gap of only about 4 times, because adding floats in order is slow in itself, each addition waiting for the last as in chapter 4, and that slowness hides part of what memory costs.
+Both loops do the same additions. Only the order of the reads is different.
 
-This also settles a question left over from chapter 3, where swapping two strides turned a table on its side without moving a byte. That is still true, and still free to do. But walking along a row of the turned table is walking down a column of the memory underneath. Nothing moved, and yet the walk changed, and with it the number of trips.`)]},
+<h3>Why did we turn off vector instructions?</h3>
 
-/* 6 */ {g:2, q:"Same blocks, same number of trips: is order all?", body:[
-P(`Go back to the walk with one number read from each block, and each step waiting for the last, across 256 MB. Visit the blocks in any order you like: each block is needed once, so the count of trips is the same. It is natural to conclude that the time must be the same too. Walking straight through, one block after the next, took 10 ns a step. Visiting them in random order took 107.
+We built both loops with the compiler's vector instructions switched off. So each loop adds one number at a time, and the only difference left is where in memory it reads.
 
-The count of blocks has not changed, so something else has. The likely main reason is that the processor notices a simple walk, a step of the same length again and again, and asks for the blocks ahead before the program does, so that they are already on their way or waiting. We have not proved that this is the only cause. In particular, a long random walk also pays for finding where each address really is, which is chapter 6. But it does show the limit of our counting. Trips tell you how much has to be carried; the order also decides whether the carrying can be started early.`)]},
+<h3>What did we measure?</h3>
 
-/* 7 */ {g:2, q:"What if we must go down columns?", body:[
-P(`Some work seems to force the bad walk. To multiply two tables <code>a</code> and <code>b</code> into a third, <code>c</code>, each number of <code>c</code> is chapter 4's dot product of one <em>row</em> of <code>a</code> with one <em>column</em> of <code>b</code>. Written as the textbook defines it, that is three loops, one inside another.`),
-list(`// textbook order
+On a recent Mac (Apple M2), in ns per number:
+
+${table(["table","along rows","down columns"], [["256 × 256","0.41","0.61"],["8192 × 8192","0.31","3.5"]])}
+
+For the large table, going down the columns costs more than 10 times as much.
+
+<h3>Why is it so slow?</h3>
+
+Going down a column, each step jumps over one whole row.
+
+${list(`8192 x 4 bytes = 32768 bytes per step`)}
+
+So every number is in a different block. By the time we come back for the next column, those blocks have been thrown out long ago.
+
+<h3>Then why is the small table almost fine?</h3>
+
+The small table is only 256 KB, so all of it fits in the second store. A block thrown out of the nearest store doesn't have far to come back from.
+
+<strong>Going down columns is only slow when the table is too big to stay near.</strong>
+
+<h3>Is this easy to measure wrongly?</h3>
+
+Yes. With float numbers, the same large table shows a gap of only about 4 times. Adding floats in order is slow by itself, because each addition waits for the one before (chapter 4). That slowness hides part of what memory costs.
+
+<h3>What about turning a table by swapping strides?</h3>
+
+In chapter 3, we swapped two strides and the table turned on its side, without moving a byte. That is still true, and it is still free.
+
+But walking along a row of the turned table means walking down a column in memory. Nothing moved, but the order of the reads changed, so the number of trips changed too.`)]},
+
+/* 6 */ {g:2, q:"Same number of trips, so same time?", body:[
+P(`<h3>If two loops need the same trips, do they take the same time?</h3>
+
+Let's test it on 256 MB. We read one number from each block, and each read waits for the one before.
+
+We can visit the blocks in any order. Each block is needed once, so the number of trips is always the same.
+
+<h3>So the time should be the same?</h3>
+
+It isn't:
+
+${list(`one block after the next    10 ns a step
+blocks in random order     107 ns a step`)}
+
+<h3>Why, if the trips are the same?</h3>
+
+The likely main reason is that the processor notices a simple pattern: a step of the same length again and again. So it asks for the next blocks before your program does, and they are already on the way, or waiting.
+
+We haven't proved that this is the only reason. A long random walk also pays for finding where each address really is, which is chapter 6.
+
+<strong>Trips tell you how much has to be carried. The order also decides whether the carrying can start early.</strong>`)]},
+
+/* 7 */ {g:2, q:"What if we have to go down columns?", body:[
+P(`<h3>Is there work where the bad order seems forced on us?</h3>
+
+Yes, multiplying two tables. We multiply <code>a</code> and <code>b</code> to get a third table, <code>c</code>.
+
+<h3>How do we get one number of <code>c</code>?</h3>
+
+We take one row of <code>a</code> and one column of <code>b</code>, and do chapter 4's dot product: multiply them pair by pair and add up the results.
+
+<h3>What does that look like in code?</h3>
+
+It is three loops, one inside another. Here <code>c[i][j]</code> means the number in row <code>i</code>, column <code>j</code>.
+
+${list(`// textbook order
 for (i...) for (j...) for (k...)
-  c[i][j] += a[i][k] * b[k][j];
+  c[i][j] += a[i][k] * b[k][j];`)}
 
-// two loops swapped
+<h3>What is wrong with this order?</h3>
+
+The inner loop changes <code>k</code>, so it goes down a column of <code>b</code>. With tables of 1024 × 1024 floats, 1024 multiplications touch 1024 different blocks of <code>b</code>, one block each.
+
+<h3>Can we change the order?</h3>
+
+Yes. We swap the two inner loops.
+
+${list(`// two loops swapped
 for (i...) for (k...) for (j...)
-  c[i][j] += a[i][k] * b[k][j];`),
-P(`(The listing writes <code>c[i][j]</code> for the number in row <code>i</code>, column <code>j</code>.) In the textbook order the innermost loop goes down a column of <code>b</code>. For tables of 1024 × 1024 floats, that is 1024 multiplications that touch 1024 different blocks of <code>b</code>, one for each. Now swap the two inner loops. The very same multiplications and additions are done, only in another order, but the innermost loop now keeps one number of <code>a</code> and goes along a row of <code>b</code> and a row of <code>c</code>. A row of 1024 floats is 32 blocks of 128 bytes.`),
+  c[i][j] += a[i][k] * b[k][j];`)}
+
+The multiplications and additions are exactly the same, only done in another order.
+
+<h3>What does the inner loop do now?</h3>
+
+It keeps one number of <code>a</code>, and walks along a row of <code>b</code> and a row of <code>c</code>. A row of 1024 floats is only 32 blocks of 128 bytes.
+
+The film shows both orders on small tables. Watch how many blocks of <code>b</code> get touched.`),
 {film:filmMul},
-P(`Measured on a recent Mac (Apple M2): the textbook order took 1.24 s, the swapped order 0.079 s, 16 times faster. Not all of that is memory. The compiler was free to use chapter 4's vector instructions, and the swapped order gives it far more chance to, since neighbouring additions go into different numbers of <code>c</code> and no sum has to be reordered. Without them the swapped order takes 0.34 s.
+P(`<h3>How much faster is the swapped order?</h3>
 
-The toy showed another way out. Its third walk still went down the columns, but only two rows deep before moving to the next column, so both blocks stayed in their lines until all of each had been used: 4 trips in place of 16. Real code does the same by working through small square pieces of the tables, one piece at a time, which is called <em>working in blocks</em>. With pieces of 64 × 64 the textbook order dropped from 1.24 s to 0.82. But the same treatment given to the swapped order made it worse, from 0.079 s to 0.110. The good walk had little left to gain and the extra loops cost something. So count the blocks first, to see what to try, and then measure, to see whether it helped.`)]},
+On a recent Mac (Apple M2):
 
-/* 8 */ {g:3, q:"A million points: together or apart?", body:[
-P(`One problem to finish, which needs most of the chapter. A million points each have an <code>x</code>, a <code>y</code> and a <code>z</code>, all floats. They can be kept point by point, <code>x y z x y z</code> and so on, 12 bytes a point. Or they can be kept as three separate rows: all the <code>x</code>, then all the <code>y</code>, then all the <code>z</code>. A loop wants only the <code>x</code> of every point, say to find the largest. With 128-byte blocks, how many trips does each layout cost?
+${list(`textbook order    1.24 s
+swapped order     0.079 s
+                  (16 times faster)`)}
 
-It is tempting to say that the loop reads a million numbers either way, so it costs the same. But we count blocks, and a block brings whatever lies in it. Kept together, the walk for <code>x</code> strides over 12 bytes at a time and passes through the whole 1,000,000 × 12 = 12,000,000 bytes. That is 12,000,000 / 128 = 93,750 blocks, and two thirds of what they carry is <code>y</code> and <code>z</code> that nobody asked for. Kept apart, the <code>x</code> row is 4,000,000 bytes, and 4,000,000 / 128 = 31,250 blocks. Three times fewer.`),
+<h3>Is all of that because of memory?</h3>
+
+No. The compiler was free to use chapter 4's vector instructions, and the swapped order gives it far more chance to. That is because the additions next to each other go into different numbers of <code>c</code>, so no sum has to be reordered.
+
+Without vector instructions, the swapped order takes 0.34 s.
+
+<h3>Is there another way out?</h3>
+
+Yes, the toy showed one. Its third loop still went down the columns, but only two rows deep before moving to the next column. So both blocks stayed in their lines until we had used all of each, and we got 4 trips instead of 16.
+
+<h3>Does real code do this?</h3>
+
+Yes. It works through small square pieces of the tables, one piece at a time. This is called <em>working in blocks</em>.
+
+With pieces of 64 × 64, the textbook order went from 1.24 s down to 0.82 s.
+
+<h3>So does working in blocks always help?</h3>
+
+No. The swapped order got worse, from 0.079 s to 0.110 s. It was already a good order, so there was little left to gain, and the extra loops cost some time.
+
+<strong>Count the trips to see what to try. Then measure to see if it helped.</strong>`)]},
+
+/* 8 */ {g:3, q:"A million points: store them together or apart?", body:[
+P(`<h3>What is the problem?</h3>
+
+We have a million points. Each point has an <code>x</code>, a <code>y</code> and a <code>z</code>, all floats. We can store them in two ways:
+
+${list(`together   x y z  x y z  x y z ...
+           (12 bytes per point)
+apart      x x x... y y y... z z z...`)}
+
+Now a loop wants only the <code>x</code> of every point, say to find the largest one. With 128-byte blocks, how many trips does each way need?
+
+<h3>The loop reads a million numbers either way. Isn't the cost the same?</h3>
+
+No, because we count blocks, and a block brings whatever is stored in it.
+
+<h3>How many trips when the points are stored together?</h3>
+
+The loop moves 12 bytes at a time, so it passes through all the data.
+
+${list(`1,000,000 x 12 = 12,000,000 bytes
+12,000,000 / 128 = 93,750 blocks`)}
+
+Two thirds of what those blocks carry is <code>y</code> and <code>z</code>, which we didn't ask for.
+
+<h3>And when they are stored apart?</h3>
+
+The loop passes through the <code>x</code> values only.
+
+${list(`1,000,000 x 4 = 4,000,000 bytes
+4,000,000 / 128 = 31,250 blocks`)}
+
+That is three times fewer trips. The film shows the same thing with four points and blocks of 4 numbers.`),
 {film:filmPoints},
-P(`Should points then always be kept apart? Suppose the loop needs all three numbers of each point. Kept together it takes the same 93,750 blocks and uses every byte of them. Kept apart it takes 31,250 blocks from each of three rows, which is 93,750 again. No difference in trips. The layout to choose depends on what is read together.
+P(`<h3>Should we always store points apart, then?</h3>
 
-A graphics processor, or GPU, raises the same question with a twist. What follows comes from NVIDIA's programming guide and was not measured by us. On an NVIDIA GPU, 32 small workers, called threads, carry out the same instruction together, and when they all read at once the hardware joins their reads into as few pieces of 32 bytes as possible. So the neighbour that matters is not the number one worker will want next; it is the number the worker beside it wants now. If thread number <code>i</code> reads <code>x[i]</code> from a separate row, the 32 floats lie in 128 bytes, which is 4 pieces. If each reads the <code>x</code> of a point kept together with its <code>y</code> and <code>z</code>, the same 32 floats are spread over 384 bytes, which is 12 pieces.`)]},
+No. Suppose the loop needs all three numbers of each point.
+
+${list(`together  93,750 blocks, all used
+apart     3 x 31,250 = 93,750 blocks`)}
+
+The trips are the same. <strong>Which way is better depends on what you read together.</strong>
+
+<h3>What about a graphics processor, or GPU?</h3>
+
+A GPU asks the same question, with one difference. This part comes from NVIDIA's programming guide, and we didn't measure it.
+
+On an NVIDIA GPU, 32 small workers called <em>threads</em> run the same instruction together. When they all read at once, the hardware combines their reads into as few pieces of 32 bytes as it can.
+
+<h3>So which neighbour matters on a GPU?</h3>
+
+Not the number that one thread will want next. It is the number that the thread beside it wants right now.
+
+<h3>What does that mean for our points?</h3>
+
+Say thread number <code>i</code> reads the <code>x</code> of point <code>i</code>.
+
+${list(`x stored apart
+  32 floats in 128 bytes = 4 pieces
+x, y, z together
+  32 floats over 384 bytes = 12 pieces`)}
+
+So for this loop, storing <code>x</code> apart is better on the GPU too.`)]},
 ];
 
 const READING = [
   ["https://igoro.com/archive/gallery-of-processor-cache-effects/", "Igor Ostrovsky, Gallery of processor cache effects", "short experiments with pictures, on a machine with 64-byte lines."],
-  ["https://gameprogrammingpatterns.com/data-locality.html", "Robert Nystrom, Data locality", "the same idea applied to arranging a program's data, gently told."],
-  ["https://en.algorithmica.org/hpc/cpu-cache/cache-lines/", "Algorithmica, Cache lines", "careful measurements, and the habit of counting lines."],
-  ["https://lwn.net/Articles/252125/", "Ulrich Drepper, CPU caches", "the long, full account, for when you want every mechanism."]];
-const CLOSING = `Twice this chapter pointed ahead, to the cost of working out where an address really is. Behind that lies an odd question: can two programs running at once own the same address, each with its own number in it? Chapter 6 asks it. <a href="../chapter-6/">Read chapter 6: Can two programs own the same address?</a>`;
+  ["https://gameprogrammingpatterns.com/data-locality.html", "Robert Nystrom, Data locality", "the same idea used to arrange a program's data, explained in an easy way."],
+  ["https://en.algorithmica.org/hpc/cpu-cache/cache-lines/", "Algorithmica, Cache lines", "careful measurements that show how to count lines."],
+  ["https://lwn.net/Articles/252125/", "Ulrich Drepper, CPU caches", "the long, full story, for when you want all the details."]];
+const CLOSING = `Twice in this chapter we mentioned the cost of working out where an address really is. That leads to a strange question: can two programs that run at the same time use the same address, and each find its own number there? Chapter 6 answers it. <a href="../chapter-6/">Read chapter 6: Can two programs own the same address?</a>`;
 
 
 /* ---------- the page ---------- */
@@ -5943,7 +6291,7 @@ window.mountIde = mountIde;
 </script>
 <script>
 {
-  const programs = {"ch5_tiny":"#include \u003ccstdio>\n\nint block[2];     // which block of 4 numbers each line holds, -1: none\nint used[2];      // when it was last used\nint now;\nint trips;        // blocks fetched from far memory\n\nvoid start() {\n  for (int i = 0; i \u003c 2; i++) { block[i] = -1; used[i] = 0; }\n  now = 0;\n  trips = 0;\n}\n\nvoid look(int place) {\n  int b = place / 4;\n  now = now + 1;\n  for (int i = 0; i \u003c 2; i++) {\n    if (block[i] == b) { used[i] = now; return; }   // already here\n  }\n  int old = 0;\n  if (used[1] \u003c used[0]) old = 1;                   // longest unused goes\n  block[old] = b;\n  used[old] = now;\n  trips = trips + 1;\n}\n\nint main() {\n  start();\n  for (int r = 0; r \u003c 4; r++)\n    for (int c = 0; c \u003c 4; c++) look(r * 4 + c);\n  std::printf(\"along the rows:   %d trips\\n\", trips);\n\n  start();\n  for (int c = 0; c \u003c 4; c++)\n    for (int r = 0; r \u003c 4; r++) look(r * 4 + c);\n  std::printf(\"down the columns: %d trips\\n\", trips);\n\n  start();\n  for (int half = 0; half \u003c 4; half = half + 2)\n    for (int c = 0; c \u003c 4; c++)\n      for (int r = half; r \u003c half + 2; r++) look(r * 4 + c);\n  std::printf(\"two rows at once: %d trips\\n\", trips);\n}\n"};
+  const programs = {"ch5_tiny":"#include \u003ccstdio>\n\nint block[2];     // which block of 4 numbers each line holds, -1: none\nint used[2];      // when it was last used\nint now;\nint trips;        // blocks fetched from far memory\n\nvoid start() {\n  for (int i = 0; i \u003c 2; i++) { block[i] = -1; used[i] = 0; }\n  now = 0;\n  trips = 0;\n}\n\nvoid look(int place) {\n  int b = place / 4;\n  now = now + 1;\n  for (int i = 0; i \u003c 2; i++) {\n    if (block[i] == b) { used[i] = now; return; }   // already here\n  }\n  int old = 0;\n  if (used[1] \u003c used[0]) old = 1;                   // throw out the one unused longest\n  block[old] = b;\n  used[old] = now;\n  trips = trips + 1;\n}\n\nint main() {\n  start();\n  for (int r = 0; r \u003c 4; r++)\n    for (int c = 0; c \u003c 4; c++) look(r * 4 + c);\n  std::printf(\"along the rows:   %d trips\\n\", trips);\n\n  start();\n  for (int c = 0; c \u003c 4; c++)\n    for (int r = 0; r \u003c 4; r++) look(r * 4 + c);\n  std::printf(\"down the columns: %d trips\\n\", trips);\n\n  start();\n  for (int half = 0; half \u003c 4; half = half + 2)\n    for (int c = 0; c \u003c 4; c++)\n      for (int r = half; r \u003c half + 2; r++) look(r * 4 + c);\n  std::printf(\"two rows at once: %d trips\\n\", trips);\n}\n"};
   for (const el of document.querySelectorAll('[data-program]')) mountIde(el, { file: el.dataset.program + '.cpp', source: programs[el.dataset.program] });
 }
 </script>

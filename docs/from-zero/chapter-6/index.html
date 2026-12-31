@@ -325,6 +325,7 @@ h1 code{font-size:.92em}
 .film .c{white-space:nowrap}
 p{max-width:31em;margin-bottom:1.05rem}
 strong{font-weight:400;border-bottom:2px solid var(--frac)}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 em{font-style:italic}
 ul{padding-left:1.1rem}
 li{margin-bottom:.7rem;overflow-wrap:anywhere}
@@ -550,7 +551,7 @@ function table(F, id, x, y, title, rows, {lw=74, vw=76, rh=30}={}){
 
 /* 1: could the number be a place in the chips? */
 const filmSame = {n:4, move:k => [1100,1100,900,1300][k], pause:k => [900,1100,1900][k] ?? 1100, end:3800,
-caps:["Suppose 0x300000000 were the number of one place in the chips.","A writes 111 there.","B writes 222 at the same number, so over the 111.","A reads and should find 222. On the real run it found 111.","So there are two places, and one number led to both."],
+caps:["Suppose 0x300000000 meant one fixed place in the memory chips.","A writes 111 there.","B writes 222 to the same address, so 222 replaces 111.","Then A should read 222. But on the real Mac, A read 111.","So there are two places, and the same number leads to both."],
 frame(F, t){
   const s = k => step(t,k), w1 = s(0), w2 = s(1), read = s(2), split = s(3);
   const AX = W*.25, BX = W*.75, pw = sz(190,150), top = 44;
@@ -575,7 +576,7 @@ frame(F, t){
 
 /* 2: an address cut in two */
 const filmSplit = {n:3, move:k => [1500,1200,1600][k], pause:k => [1500,1900][k] ?? 1100, end:4200,
-caps:["The address of x on one run, in hex.","The same number as switches: 33 of them are enough here.","Cut off the last 14. They say where inside a page of 16384 bytes.","In front: page 0x5bf05. Behind: offset 0x29ec, which is 10732."],
+caps:["The address of x on one run, in hex.","The same number as switches: 33 of them are enough here.","Cut off the last 14. They say where you are inside a 16384-byte page.","In front: page 0x5bf05. Behind: offset 0x29ec, which is 10732."],
 frame(F, t){
   const open = step(t,0), cut = step(t,1), fold = step(t,2);
   const bits = (0x16fc169ec).toString(2);                 // 33 switches
@@ -745,7 +746,7 @@ frame(F, t){
 
 /* 8: blocks handed out from one pool */
 const filmPool = {n:6, move:k => [1800,1800,1800,1500,1500,1200][k], pause:k => [900,900,900,900,1200][k] ?? 1100, end:5000,
-caps:["One pool of 6 blocks. In this toy a block holds the notes for 4 words.","A's first 4 words fill a block. A's table notes: its block 0 is slot 0.","B starts. It takes the next free block, slot 1.","A's 5th word needs more room: slot 2. No need to sit beside slot 0.","B reaches 6 words and takes slot 3.","A reaches 10 words and takes slot 4.","Each wastes only the end of its last block. Slot 5 is still free."],
+caps:["One pool of 6 blocks. In this toy a block holds the notes for 4 words.","A's first 4 words fill a block. A's table notes: its block 0 is slot 0.","B starts. It takes the next free block, slot 1.","A's 5th word needs more room: slot 2. No need to sit beside slot 0.","B reaches 6 words and takes slot 3.","A reaches 10 words and takes slot 4.","Each one wastes only the end of its last block. Slot 5 is still free."],
 frame(F, t){
   const AX = sz(W/2 - 190, W*.25), BX = sz(W/2 + 190, W*.75), TY = 74, RH = 30;
   const got = k => clamp((t-k)*2.5) >= 1;
@@ -775,7 +776,7 @@ frame(F, t){
 
 /* 9: the five lines, three turns */
 const filmLoop = {n:8, move:k => [1100,1100,1100,900,900,1900,1900,1700][k], pause:k => [1500,1500,1500,1400,1100,1600,2200][k] ?? 1100, end:5000,
-caps:["Before the first turn. a holds 1, 2, 3, 4 and b holds 5, 6, 7, 8.","Load the float x0 points at into s1, and move x0 on 4 bytes.","The same for b: into s2, and x1 moves on.","One rounding: s0 becomes 1 × 5 + 0 = 5.","One fewer left: x8 goes from 4 to 3.","Not zero, so back to the top. Turn 2 leaves 17 in s0.","Turn 3 leaves 38. x0 has moved 12 bytes: …9cc.","And 38 + 4 × 8 will be 70, after the last turn.","x0 is an address like any other: its page is looked up, its offset kept."],
+caps:["Before the first turn. a holds 1, 2, 3, 4 and b holds 5, 6, 7, 8.","Load the float x0 points at into s1, and move x0 on 4 bytes.","The same for b: into s2, and x1 moves on.","One rounding: s0 becomes 1 × 5 + 0 = 5.","One fewer left: x8 goes from 4 to 3.","Not zero, so back to the top. Turn 2 leaves 17 in s0.","Turn 3 leaves 38. x0 has moved 12 bytes: …9cc.","After the last turn, s0 will be 38 + 4 × 8 = 70.","x0 is an address like any other: its page is looked up, its offset kept."],
 frame(F, t){
   const lines = ["ldr   s1, [x0], #4","ldr   s2, [x1], #4","fmadd s0, s1, s2, s0","subs  x8, x8, #1","b.ne  to the top"];
   const s = k => step(t,k);
@@ -824,15 +825,42 @@ frame(F, t){
 
 
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const GROUPS = ["One address, twice","The table","Empty entries","Price and use","A real loop"];
 const list = s => `<pre class="list">${s}</pre>`;
 
 const PARTS = [
 /* 1 */ {g:0, q:"Can two programs own the same address?", body:[
-P(`Since chapter 2 an address has been the number of a place in memory, and every picture since has rested on that. It suggests a simple rule. There is one memory in the machine, its places are numbered, and so a number such as <code>0x300000000</code> picks out one of them. If two programs running side by side both use that number, they must be touching the same place.
+P(`<h3>What is an address, as far as we know?</h3>
 
-That can be tried. The program below asks the system for memory at exactly this address, writes there a number given to it when it was started, waits two seconds, and then reads it back. (<code>mmap</code> is the request for memory; its long list of settings can be passed over.) Two copies were started together on a recent Mac (Apple M2), one told 111 and the other 222, so that for those two seconds both were alive and both had written. The editor on this page cannot run it, so here is the program and, below it, what the two copies printed.`),
+Since chapter 2, we've said that an address is the number of a place in memory.
+
+<pre class="list">int x = 10;
+address of x:  &amp;x  =  0x16fc169ec</pre>
+
+<h3>So what if two programs use the same number?</h3>
+
+There's only one memory in the machine. So if two programs both use the number <code>0x300000000</code>, you'd expect them to be using the same place.
+
+<pre class="list">program A ─┐
+           ├─&gt; 0x300000000   one place?
+program B ─┘</pre>
+
+<h3>Can we test that?</h3>
+
+Yes. We write a small program that asks the system for memory at exactly <code>0x300000000</code>. The request is called <code>mmap</code>, and you can skip its long list of settings.
+
+<h3>What does the program do with that memory?</h3>
+
+It writes a number there, waits two seconds, and reads the number back. You give it the number when you start it.
+
+<h3>How do we make the two programs overlap?</h3>
+
+We start two copies together, one with 111 and the other with 222. During the two-second wait, both copies are running and both have already written.
+
+<h3>What happened?</h3>
+
+The editor on this page can't run this program. So here is the program, and below it is what the two copies printed on a recent Mac (Apple M2). Look at the address and the number in each output line.`),
 list(`#include &lt;cstdio&gt;
 #include &lt;cstdlib&gt;
 #include &lt;sys/mman.h&gt;
@@ -847,105 +875,587 @@ int main(int, char** argv){
 list(`<span class="lab">output of the two copies</span>
 at 0x300000000 I find 111
 at 0x300000000 I find 222`),
-P(`Both were given the address they asked for, and each found its own number there. Follow the simple rule and this cannot happen. Whichever copy wrote second would have written over the first, and both would have read the same thing.`),
+P(`Both copies got the address they asked for. And each copy read back its own number.
+
+<h3>Why is that strange?</h3>
+
+If there were only one place, the second write would replace the first one. Then both copies would read the same number. They didn't.
+
+The short film below shows what we expected, and then what really happened.`),
 {film:filmSame},
-P(`So an address cannot be the number of a place in the chips. It is something that belongs to one program, and has to be turned into a real place before the memory can be reached. It has to be admitted that every address in the earlier chapters was of this kind: the <code>&amp;x</code> of chapter 2, the <code>a + i</code> of chapter 3, the distances between floats and between lines. None of them told us where in the chips anything sat. What was said about distances is still true, but only inside a certain stretch of memory, and the next part finds out how long that stretch is.`)]},
+P(`<strong>So an address is not the number of a place in the memory chips.</strong>
+
+<h3>Then what is it?</h3>
+
+It's a number that belongs to one program. It has to be turned into a real place before the memory can be reached.
+
+<h3>Was that true in the earlier chapters too?</h3>
+
+Yes, we have to admit that. The <code>&amp;x</code> of chapter 2 and the <code>a + i</code> of chapter 3 were this kind of address. So were the distances between floats and between cache lines.
+
+<h3>So was all of that wrong?</h3>
+
+No. What we said about distances is still true, but only inside a certain stretch of memory. None of those addresses told us where in the chips something was. Next we'll find out how long that stretch is.`)]},
 
 /* 2 */ {g:1, q:"Then who turns one into the other?", body:[
-P(`If the number a program uses is not the number of the real place, something must hold the pairing between the two, and consult it at every read and every write. The one that consults it is the processor itself. It looks each address up in a table, and the operating system (the program that runs all the other programs) is what writes that table.
+P(`<h3>What do we need, to turn a program's address into a real place?</h3>
 
-What should a line of the table cover? The most obvious answer is one byte: for every address, the real place of that byte. Count what that costs. A line has to hold a place number, which is itself several bytes long. A table with a line for every byte would therefore be several times larger than the memory it describes, before anything had been stored in that memory.
+We need a table that pairs the two up. You give it the program's address, and it gives you the real place.
 
-So one line has to serve many bytes. Memory is cut into equal blocks called <em>pages</em>, and the table records only where each block has been put. Bytes that are neighbours inside a page stay neighbours in the real memory, so one line is enough for all of them. On a recent Mac a page is 16384 bytes; on most other computers it is 4096. An 8 GB machine holds 524,288 pages of 16384 bytes, so at 8 bytes a line a table for all of it takes 4 MB. That is affordable. (A real table is built in layers, so that the long stretches of addresses a program never uses take no room in it.)
+<pre class="list">program's address  ─&gt;  [ table ]  ─&gt;  real place</pre>
 
-An address then falls into two parts: which page it is in, and how far into the page, called the <em>offset</em>. No division is needed to find them. 16384 is 2<sup>14</sup>, so the last 14 switches of an address count from 0 to 16383, which is exactly the offset, and everything in front of them is the page number. The offset is never translated. Only the front part is looked up.
+<h3>Who reads this table?</h3>
 
-Work it once with the address of a variable, as a program printed it: <code>0x16fc169ec</code>. A hex digit is four switches, so the last three digits, <code>9ec</code>, are 12 of the 14. The other two are the last two of the digit before them, 6, which is 0110, so they are 10. The offset is 10 followed by the 12 switches of <code>9ec</code>, which makes <code class="f">0x29ec</code>, or 10732. Take that away from the address, leaving <code>0x16fc14000</code>, and count how many pages of <code>0x4000</code> bytes (16384) that is: the page number is <code class="e">0x5bf05</code>.`),
+The processor does, at every read and every write. The operating system is the one that fills the table in. That's the program that runs all the other programs.
+
+<h3>Should the table have one entry for every byte?</h3>
+
+That's the first idea you'd try. But each entry has to hold a place number, and that number takes several bytes by itself.
+
+<pre class="list">1 byte of memory  ─&gt;  an entry of several bytes</pre>
+
+So the table would be several times bigger than the memory it describes. That can't work.
+
+<h3>Then what should one entry cover?</h3>
+
+A whole block of bytes. We cut memory into equal blocks, and the table only records where each block was put. These blocks are called <em>pages</em>.
+
+<h3>Is one entry really enough for all the bytes in a page?</h3>
+
+Yes, because bytes that are next to each other in a page stay next to each other in real memory. If you know where the page starts, you know where every byte in it is.
+
+<h3>How big is a page?</h3>
+
+It's 16384 bytes on a recent Mac. On most other computers it's 4096.
+
+<h3>How big is the table now?</h3>
+
+Take an 8 GB machine with 16384-byte pages, and say one entry takes 8 bytes.
+
+<pre class="list">8 GB ÷ 16384 bytes   =  524,288 pages
+524,288 × 8 bytes    =  4 MB of table</pre>
+
+4 MB is affordable. A real table is also built in layers, so that the long ranges of addresses a program never uses take no room in it.
+
+<h3>How does the processor find the page for an address?</h3>
+
+It splits the address into two parts: which page, and how far into that page. The "how far" part is called the <em>offset</em>.
+
+<pre class="list">address  =  [ page number ][ offset ]</pre>
+
+<h3>Does it have to divide to get those parts?</h3>
+
+No. 16384 is 2<sup>14</sup>, so the last 14 switches of an address count from 0 to 16383. Those 14 switches are the offset, and everything in front of them is the page number.
+
+<strong>Only the page number is looked up. The offset is never translated.</strong>
+
+<h3>Can we do one by hand?</h3>
+
+Yes. A program printed the address of a variable as <code>0x16fc169ec</code>. One hex digit is four switches, so the last three digits, <code>9ec</code>, give us 12 switches.
+
+<h3>Where are the other 2 switches of the offset?</h3>
+
+They're in the digit just before <code>9ec</code>, which is 6. In switches, 6 is 0110, and its last two switches are 10.
+
+<pre class="list">offset = 10  1001 1110 1100
+       = <span class="f">0x29ec</span>  =  10732</pre>
+
+<h3>And the page number?</h3>
+
+Take the offset away, and you get the address where the page starts. Then count how many pages of <code>0x4000</code> bytes (that's 16384) fit below it.
+
+<pre class="list">0x16fc169ec − 0x29ec  =  0x16fc14000
+0x16fc14000 ÷ 0x4000  =  <span class="e">0x5bf05</span></pre>
+
+The film below does the same split with the switches. Watch the last 14 get cut off.`),
 {film:filmSplit},
-P(`On a second run the same program printed a different address, <code>0x16d6c69ec</code>. Its offset was 10732 again. This also answers the question left open above. The stretch within which neighbouring addresses are certainly neighbouring places is one page. Two addresses on either side of a page's edge look like neighbours to the program, and their two pages may be far apart in the chips. A line of the kind chapter 5 described never straddles such an edge, so what was said about lines is untouched.`)]},
+P(`So one address gave us two numbers: which page, and where in the page.
+
+<h3>What if we run the same program again?</h3>
+
+It printed a different address, <code>0x16d6c69ec</code>. But the offset was 10732 again.
+
+<h3>Now, how long is that stretch we were asking about?</h3>
+
+It's one page. Inside a page, neighbouring addresses are certainly neighbouring places.
+
+<h3>What about two neighbouring addresses at the edge of a page?</h3>
+
+They look like neighbours to the program. But they're in two different pages, and those two pages may be far apart in the chips.
+
+<h3>Does that break what chapter 5 said about cache lines?</h3>
+
+No, because a cache line never crosses the edge of a page. So what we said about lines still holds.`)]},
 
 /* 3 */ {g:1, q:"Whose table is it?", body:[
-P(`A table turns a page number into a real location, which is called a <em>slot</em> here: a page-sized stretch of the memory chips. Now, how could the two copies we started with both use <code>0x300000000</code> and reach different places? One table cannot do it, because it has one line for that page and the line can name only one slot. But nothing says there is only one table. Give every program a table of its own.
+P(`<h3>What does the table give back?</h3>
 
-To watch it happen, shrink everything. In the toy below a page holds 16 numbers and not 16384 bytes, the real memory is an array of 64 numbers, that is 4 slots, and two arrays are the tables of programs A and B. <code>-1</code> in a table means that no slot has been given yet. Both programs use address 37. Since 16 is 2<sup>4</sup>, the last 4 switches are the offset: 37 is two whole pages of 16 and 5 more, so <span class="e">page 2</span>, <span class="f">offset 5</span>.`),
+It takes a page number and gives back a real location. That location is a page-sized piece of the memory chips, and we'll call it a <em>slot</em>.
+
+<pre class="list">page number  ─&gt;  [ table ]  ─&gt;  slot number</pre>
+
+<h3>So how did both copies use <code>0x300000000</code> and reach different places?</h3>
+
+One table can't do that. It has only one entry for that page, and the entry can name only one slot.
+
+<h3>Who says there has to be only one table?</h3>
+
+Nobody. <strong>Every program gets a table of its own.</strong>
+
+<h3>Can we watch that happen?</h3>
+
+Yes, if we make everything tiny. In our toy, a page holds 16 numbers, not 16384 bytes.
+
+<h3>What's the memory in the toy?</h3>
+
+It's an array of 64 numbers, so it has 4 slots. Two more arrays are the tables of programs A and B.
+
+<h3>What does <code>-1</code> in a table mean?</h3>
+
+It means this page doesn't have a slot yet.
+
+<h3>Which address do A and B use?</h3>
+
+Both use 37. A page holds 16 numbers, so 37 is two full pages and 5 more.
+
+<pre class="list">37  =  2 × 16  +  5
+<span class="e">page 2</span>, <span class="f">offset 5</span></pre>
+
+Since 16 is 2<sup>4</sup>, the offset is just the last 4 switches of 37.
+
+In the film below, the same number 37 goes through two different tables. Watch which slot each one ends up in.`),
 {film:filmTwo},
-P(`Look at what stayed the same and what changed. The offset went straight through: place 5 in one slot and place 5 in the other. The page number went into a table, and which table decided the slot. The program below is that toy. Its function <code>find</code> is handed a table by pointer, as chapter 3 showed, and does what the processor does: cut the address, look up the page, put slot and offset back together.`),
+P(`<h3>What stayed the same?</h3>
+
+The offset went straight through. It was place 5 in one slot and place 5 in the other.
+
+<h3>What changed?</h3>
+
+The slot. The page number was looked up in a table, and the choice of table decided the slot.
+
+<h3>Can we run it?</h3>
+
+Yes, the program below is that toy. Its function <code>find</code> gets a table by pointer, like in chapter 3.
+
+<h3>What does <code>find</code> do?</h3>
+
+It does what the processor does. It splits the address, looks up the page, and puts the slot and the offset back together.
+
+<pre class="list">place = slot × 16 + offset</pre>
+
+Run it, and look at the real place printed at the end of the last two lines.`),
 {ide:'<div class="ide-slot" data-program="ch6_table"></div>'},
-P(`This is what happened to our two copies. Each copy had its own table, and the two tables held different slots on the line for the page at <code>0x300000000</code>. So the answer to this chapter's question is yes, two programs can own the same address, because what they own is the same number and not the same place.
+P(`A read from place 5 and B read from place 21, even though both used address 37.
 
-It also explains something we have relied on without saying so. Could B, by guessing the right number, read A's 111? Whatever number B uses is looked up in B's table. It can reach only the slots that are written there, and B cannot write its own table. Unless the system deliberately enters A's slot in B's table, there is no number B can say that means it.`)]},
+<h3>Is this what happened with our two real copies?</h3>
 
-/* 4 */ {g:2, q:"What if a line of the table is empty?", body:[
-P(`In the toy, a page had no slot until it was first used. That was not only to keep the program short. It suggests that a system could promise memory without handing any over: note that these addresses now belong to the program, and leave their lines empty.
+Yes. Each copy had its own table. For the page at <code>0x300000000</code>, the two tables named two different slots.
 
-It can be checked by measuring. A program on a recent Mac asked for 1 GB, and then asked the system how much memory it was actually occupying: 1.3 MB, the same as before it asked. Then it wrote one byte into each page of the first 200 MB, and the figure became 201.3 MB. The processor, meeting an empty line, cannot complete the write. It stops the program for a moment and calls on the system, which finds a free slot, enters it in the table and lets the write go ahead. This interruption is called a <em>page fault</em>, and the program counted 12,800 of them. That is not a round number by accident: 200 MB divided by 16 KB is exactly 12,800, one fault for each page. It then wrote to the same bytes a second time, and there were no faults at all.`),
+<strong>So two programs can own the same address: they own the same number, not the same place.</strong>
+
+<h3>Could B guess the right number and read A's 111?</h3>
+
+No. Whatever number B uses is looked up in B's table, so B can reach only the slots written there.
+
+<h3>Can't B just change its own table?</h3>
+
+No, B can't write its own table. Unless the system puts A's slot into B's table on purpose, there's no number B can use that reaches it.
+
+We've been relying on this all along without saying so.`)]},
+
+/* 4 */ {g:2, q:"What if an entry in the table is empty?", body:[
+P(`<h3>When did the toy give a page its slot?</h3>
+
+Only when the page was first used. Until then, the entry was empty.
+
+<h3>Could a real system do the same?</h3>
+
+It could promise you memory without handing any over. It would note that these addresses are now yours, and leave their entries empty.
+
+<h3>Can we check whether that really happens?</h3>
+
+Yes, by measuring. A program on a recent Mac asked for 1 GB, and then asked the system how much memory it was actually using.
+
+<pre class="list">before asking for 1 GB:   1.3 MB in use
+after asking for 1 GB:    1.3 MB in use</pre>
+
+Asking didn't use any more memory.
+
+<h3>When does the memory show up, then?</h3>
+
+When the program writes to it. The program wrote one byte into each page of the first 200 MB.
+
+<pre class="list">after writing:   201.3 MB in use</pre>
+
+<h3>How can a write work if the entry is empty?</h3>
+
+It can't, not right away. The processor stops the program for a moment and calls the system. The system finds a free slot, puts it in the table, and then lets the write go ahead.
+
+This interruption is called a <em>page fault</em>.
+
+<h3>How many page faults did the program get?</h3>
+
+It counted 12,800. That's exactly one fault for each page.
+
+<pre class="list">200 MB ÷ 16 KB  =  12,800 pages</pre>
+
+<h3>What if it writes to the same bytes again?</h3>
+
+Then there were no faults at all, because the entries were already filled.
+
+The film below shows this with 4 pages. Watch the last step, where the program uses a page it never asked for.`),
 {film:filmEmpty},
-P(`The word "fault" sounds like something went wrong, and here nothing did. These faults were how the memory arrived, and the program could not tell they had happened except by the time they took.
+P(`<h3>Doesn't "fault" mean something went wrong?</h3>
 
-The same interruption does also serve for real mistakes. Suppose the address is in a page that was never promised. The processor again finds no slot and again calls the system, which this time has nothing to give, and ends the program. That is the far reach past the end of a row from chapter 3, where the program was stopped on the spot. You may have seen it as the words <code>segmentation fault</code>. A nearer reach past the end lands in a page the program does own, the table has a perfectly good line for it, and nothing stops it. The table knows about pages. It knows nothing about where your row ends.`)]},
+It sounds like that, but here nothing was wrong. These faults were simply how the memory arrived. The program couldn't even tell they happened, except that they took some time.
+
+<h3>And the last step of the film?</h3>
+
+That one is a real mistake: the address is in a page that was never promised. The processor finds no slot and calls the system, as before. But this time the system has nothing to give, so it ends the program.
+
+<h3>Have we seen this before?</h3>
+
+Yes, in chapter 3, when we reached far past the end of a row and the program was stopped on the spot. You may have seen it as <code>segmentation fault</code>.
+
+<h3>Then why does reaching just a little past the end not stop the program?</h3>
+
+Because that address is usually still in a page your program owns. The table has a perfectly good entry for it, so nothing stops you.
+
+<strong>The table knows about pages. It knows nothing about where your row ends.</strong>`)]},
 
 /* 5 */ {g:2, q:"What if everybody asks for what was promised?", body:[
-P(`If a promise costs next to nothing, how large can it be? On a machine with 8 GB of memory, a program asked for 16 GB, then 100 GB, then 1000 GB, without touching any of it, and each time it was given. How much may be promised is a rule each system sets for itself. Linux, going by its documentation (we did not run this there), refuses by default a request that is obviously too large.
+P(`<h3>If a promise costs almost nothing, how big can it be?</h3>
 
-The promises are harmless while they stay untouched. Trouble begins when the pages actually written add up to more than the memory holds, and a new fault finds no free slot. The system then makes room. It takes a page that has not been used for a while and either squeezes it to take up less space or writes it out to disk, and marks its line so that the next use of it will fault and bring it back. A Mac does both.
+We tried it on a machine with 8 GB of memory. A program asked for more and more, and never touched any of it.
 
-This keeps programs running, but it is not extra memory. It is a place for pages to wait, and fetching one back is far slower than reading memory. If the pages in demand do not fit, the machine can spend most of its time moving them out and back again, and everything crawls. We did not push our own machine into that state, so there are no numbers here for how slow it gets.
+<pre class="list">asked for   16 GB  →  given
+asked for  100 GB  →  given
+asked for 1000 GB  →  given</pre>
 
-This is worth remembering when a model is loaded. That a request for memory succeeded says very little about whether there is room for what will be put there.`)]},
+<h3>Is it like this on every system?</h3>
+
+No, each system sets its own rule for how much it will promise. Linux's documentation says that by default it refuses a request that is obviously too large. We didn't run this on Linux.
+
+<h3>When do these promises become a problem?</h3>
+
+Not while you leave them untouched. The trouble starts when the pages you've actually written add up to more than the memory can hold. Then a new fault finds no free slot.
+
+<h3>What does the system do then?</h3>
+
+It makes room. It picks a page that hasn't been used for a while, and either squeezes it to take less space or writes it out to disk. A Mac does both.
+
+<h3>How does the system get that page back?</h3>
+
+It marks the page's entry. So the next time you use the page, you get a fault, and the system brings the page back.
+
+<h3>So is this like having extra memory?</h3>
+
+No. It's only a place where pages can wait, and getting one back is far slower than reading memory.
+
+<h3>What if the pages you need don't all fit?</h3>
+
+The machine can spend most of its time moving pages out and back again, and everything crawls. We didn't push our own machine that far, so we have no numbers for how slow it gets.
+
+<strong>A successful request for memory tells you very little about whether there's room for what you'll put there.</strong>
+
+Keep that in mind when you load a model.`)]},
 
 /* 6 */ {g:2, q:"Could a page's first contents come from a file?", body:[
-P(`An empty line makes the system fetch a slot at the first use. It can fetch contents at the same moment. A page that was squeezed or written out comes back that way. So why not let a line say "the contents of this page are at such a place in that file"? Then a whole file could be given a stretch of addresses at once, without a byte of it being read, and each page would be read when the program first touched it. This is called <em>mapping</em> the file, and <code>mmap</code>, which we have already used, does it.`),
+P(`<h3>What happens at the first use of an empty entry?</h3>
+
+The system fetches a slot. It can fill that slot with contents at the same moment. That's how a page that was squeezed or written out comes back.
+
+<h3>So could the contents come from a file?</h3>
+
+Yes. The entry can say where in the file this page's contents are.
+
+<pre class="list">entry for page 2:  "get it from the file"</pre>
+
+<h3>What does that let us do?</h3>
+
+We can give a whole file a range of addresses at once, without reading a single byte of it. Each page is read only when the program first touches it.
+
+This is called <em>mapping</em> the file. The <code>mmap</code> we used earlier does it.
+
+The film below shows a file with 4 pages. Watch which pages are actually read.`),
 {film:filmFile},
-P(`Measured on a recent Mac with a file of 100 MB: mapping it took under 1 ms. Touching every one of its pages then took 326 ms when the file had to come from the disk, and 3 to 6 ms when the system still had it in memory from earlier. In both cases there was a fault for nearly every page, but in the second the fault only had to fill in a line of the table. The delay has not been removed; it has been moved to the first use, and it is small only if the file is already there.
+P(`Only the pages the program touched were read.
 
-A model's weights are a large file of numbers that are only read, and this is often how they are loaded. It came with a surprise. When the program llama.cpp switched to mapping its files in 2023, the change was announced as loading far faster and using half as much memory, and people watching their memory meters saw the program's share drop sharply. Had the weights stopped needing memory? Others checked, and found that they were all still there. They were being counted as the system's cache of the file and no longer as the program's own.
+<h3>How fast is this on a real file?</h3>
 
-The same can be seen with our 100 MB file. After every page had been touched through the mapping, the system counted 101 MB of it as resident, which means present in memory and in use by the program, while its figure for the program's own memory stayed at 0.9 MB. When the program then read the file the ordinary way, into memory of its own, that figure rose to 101 MB, and there were now two copies, one in the cache and one in the program. Sparing that second copy is a real saving, and so is letting several programs share the first. But each byte that is used still has to be in memory while it is used. Mapping does not make a model any smaller.`)]},
+We measured a 100 MB file on a recent Mac. Mapping it took under 1 ms.
+
+<h3>But what about reading the pages?</h3>
+
+Then we touched every page of the file.
+
+<pre class="list">file had to come from disk:       326 ms
+system still had it in memory:    3 to 6 ms</pre>
+
+<h3>Were there page faults in both cases?</h3>
+
+Yes, nearly one for every page. But when the file was already in memory, the fault only had to fill in the table entry.
+
+<strong>Mapping doesn't remove the delay. It moves it to the first use.</strong>
+
+And the delay is small only if the file is already in memory.
+
+<h3>Why does this matter for a model?</h3>
+
+A model's weights are a big file of numbers that are only read. They're often loaded this way.
+
+<h3>Did anything surprising happen when people did that?</h3>
+
+Yes. In 2023 the program llama.cpp switched to mapping its files. The change was announced as loading far faster and using half as much memory.
+
+People watching their memory meters saw the program's share drop sharply.
+
+<h3>Had the weights stopped needing memory?</h3>
+
+No. Others checked and found that the weights were all still in memory. The meter now counted them as the system's cache of the file, not as the program's own memory.
+
+<h3>Can we see the same thing with our 100 MB file?</h3>
+
+Yes. After we touched every page through the mapping, the system reported two numbers.
+
+<pre class="list">resident:               101 MB
+program's own memory:   0.9 MB</pre>
+
+"Resident" means it's in memory and the program is using it.
+
+<h3>What if we read the file the ordinary way instead?</h3>
+
+The program reads it into memory of its own. Its own figure rose to 101 MB. Now there were two copies, one in the file cache and one in the program.
+
+<h3>So what does mapping actually save?</h3>
+
+It saves that second copy. Several programs can also share the first one. Both are real savings.
+
+<strong>But every byte you use still has to be in memory while you use it. Mapping doesn't make a model smaller.</strong>`)]},
 
 /* 7 */ {g:3, q:"But the table is in memory too. Is every read now two?", body:[
-P(`The table has been spoken of as if it cost nothing to consult. But it can run to megabytes, far too much to keep inside the processor, so it lives out in memory with everything else. Then to read one float the processor would first have to read the table to learn where the float is: two trips to memory at least, and chapter 5 showed what a trip costs.
+P(`<h3>Where is the table kept?</h3>
 
-That would be so, if each answer were thrown away after use. But programs mostly use the same page many times in a row: a page of 16384 bytes holds 4096 floats, and a loop walking a row stays in it for a long while. So the processor keeps the most recent translations close at hand, in a small store called the <em>TLB</em>. It keeps translations only, not the contents of the pages.`),
+We've talked as if reading the table were free. But the table can be megabytes, far too big to keep inside the processor. So it lives in memory with everything else.
+
+<h3>So does reading one float take two trips to memory?</h3>
+
+At least two, if the processor threw each answer away after using it. First it reads the table to find out where the float is, then it reads the float. Chapter 5 showed what a trip costs.
+
+<h3>Why not keep the answer?</h3>
+
+That's what the processor does, because programs mostly use the same page many times in a row. A 16384-byte page holds 4096 floats, so a loop walking along a row stays in one page for a long while.
+
+<h3>Where does the processor keep these answers?</h3>
+
+In a small store inside it, called the <em>TLB</em>. It keeps the recent translations only, not what's inside the pages.
+
+<pre class="list">TLB:  page number  →  slot number</pre>
+
+The film below does 8 reads inside one page, then 8 reads in 8 different pages. Count the trips to the table.`),
 {film:filmTlb},
-P(`If this is right, then two programs that read exactly the same amount of data should differ in speed according to how many pages the data is spread over. A program read 128-byte lines in a shuffled order, each line holding the address of the next so that no read could start before the last had finished. Once the lines were packed closely together, and once each line was put in a page of its own. These are the times for one read on a recent Mac (Apple M2).
+P(`Same number of reads, but one trip in the first case and eight in the second.
+
+<h3>Can we see this in real timings?</h3>
+
+We should. Two programs that read the same amount of data should run at different speeds if the data is spread over a different number of pages.
+
+<h3>How did we test it?</h3>
+
+A program read 128-byte cache lines in a shuffled order. Each line held the address of the next one, so no read could start before the one before it had finished.
+
+<h3>What did we change between the two runs?</h3>
+
+Only where the lines were. In one run they were packed close together. In the other, each line was in a page of its own.
+
+These are the times for one read on a recent Mac (Apple M2).
 
 <table><tr><th>lines read</th><th>packed</th><th>one in each page</th></tr><tr><td>256</td><td>0.9 ns</td><td>0.9 ns</td></tr><tr><td>4096</td><td>5.4 to 5.8 ns</td><td>16.5 to 16.7 ns</td></tr></table>
 
-With few lines there is no difference. With 4096 lines, the same lines and the same bytes, spreading them out made each read about three times slower. The test is not a perfectly clean one, since a much used table also takes up room in the cache that the data could have had. But the lesson for a program is the one chapter 5 gave, one size up: things used together should be kept together, in the same line if possible and otherwise in the same page.`)]},
+<h3>What do the numbers say?</h3>
+
+With few lines, there's no difference. With 4096 lines, spreading them out made each read about three times slower. The lines were the same and the bytes were the same.
+
+<h3>Is all of that the TLB?</h3>
+
+The test isn't perfectly clean. A table that's used a lot also takes up room in the cache that the data could have had.
+
+<h3>What should your program do about it?</h3>
+
+<strong>Keep things that are used together close together: in the same cache line if you can, otherwise in the same page.</strong>
+
+That's chapter 5's lesson again, one size up.`)]},
 
 /* 8 */ {g:3, q:"Can a language model use the same idea?", body:[
-P(`While a model writes an answer it keeps notes on every word so far, and the notes grow with each new word (chapter 12 shows what they are). A server answers many conversations at once, and all their notes must fit in the memory of the GPU, the processor that does the arithmetic. How much room should a new conversation get? Nobody knows how long it will be.
+P(`<h3>What does a model have to remember while it answers?</h3>
 
-The obvious answer is to be safe and reserve room for the longest answer allowed. It is safe, and suppose the longest allowed is 2000 words and a conversation stops at 300: then 1700 places in every 2000 were held and never used, while other people waited for room. The authors of a serving program called vLLM report that systems before theirs wasted 60% to 80% of this memory, through such reservations and the gaps left between them.
+It keeps notes on every word so far, and the notes grow with each new word. Chapter 12 shows what these notes are.
 
-Reserving nothing and finding more room when needed sounds better, but if the notes must lie in one unbroken stretch, the space after them may already be taken, and everything would have to be moved. This chapter has already met the way out. The notes need only <em>look</em> unbroken. Cut the room into small equal blocks, hand them out one at a time as they are needed, wherever one is free, and keep for each conversation a table that says where its first block is, where its second is, and so on.`),
+<h3>Where do the notes go?</h3>
+
+In the memory of the GPU, the processor that does the arithmetic. A server answers many conversations at once, so all their notes have to fit there.
+
+<h3>How much room should a new conversation get?</h3>
+
+That's the hard part: nobody knows how long the conversation will be.
+
+<h3>Why not reserve room for the longest answer allowed?</h3>
+
+It's safe, but it wastes a lot. Say the limit is 2000 words and a conversation stops at 300.
+
+<pre class="list">reserved   2000 places
+used        300 places
+wasted     1700 places</pre>
+
+Meanwhile other people are waiting for room.
+
+<h3>Did this really happen?</h3>
+
+The authors of a serving program called vLLM report that earlier systems wasted 60% to 80% of this memory. The waste came from such reservations and from the gaps left between them.
+
+<h3>Then why not reserve nothing, and find more room when needed?</h3>
+
+That works badly if the notes must be in one unbroken piece. The space right after them may already be taken, and then you'd have to move everything.
+
+<h3>Do the notes really have to be in one piece?</h3>
+
+No, they only need to <em>look</em> like one piece. You've already seen how to do that in this chapter.
+
+<h3>How?</h3>
+
+Cut the room into small equal blocks. Give a conversation one block at a time, wherever one is free.
+
+<h3>How does a conversation find its blocks again?</h3>
+
+It has its own table, which says where its first block is, where its second is, and so on.
+
+<pre class="list">A's table:  block 0 → slot 0
+            block 1 → slot 2</pre>
+
+In the film below, two conversations grow and take blocks from one shared pool.`),
 {film:filmPool},
-P(`This is the page table over again, and the authors say so: blocks are like pages, the words are like bytes, and conversations are like programs. They report that the waste fell to under 4%. It cannot fall to nothing, because the last block of each conversation is usually partly empty.
+P(`A's blocks didn't have to sit next to each other, because A's table remembered where each one was.
 
-One thing should not be mixed up. vLLM does not use the computer's page table for this, and no page faults are involved. It borrows the idea. The tables are its own, and its own code reads them to find each block. An idea that was built to share one memory between programs turns out to share one memory between conversations.`)]},
+<h3>Is this the page table again?</h3>
+
+Yes, and the authors say so. Blocks are like pages, words are like bytes, and conversations are like programs.
+
+<h3>How much waste is left?</h3>
+
+They report that it fell to under 4%. It can't fall to zero, because the last block of each conversation is usually partly empty.
+
+<h3>Does vLLM use the computer's page table for this?</h3>
+
+No, and no page faults are involved. It only borrows the idea. The tables are vLLM's own, and its own code reads them to find each block.
+
+<strong>An idea built to share memory between programs also works for sharing memory between conversations.</strong>`)]},
 
 /* 9 */ {g:4, q:"Can you now read what the compiler wrote?", body:[
-P(`One thing is left to do with all of this. Chapter 4 multiplied two rows pair by pair and added up the products. Leaving out the printing, the function was this.`),
+P(`<h3>Which code are we going to read?</h3>
+
+The dot product from chapter 4: multiply two rows pair by pair, and add up the results. Here it is without the printing.`),
 list(`float dot(const float* a, const float* b, int n) {
   float sum = 0.0f;
   for (int i = 0; i &lt; n; i++) sum += a[i] * b[i];
   return sum;
 }`),
-P(`The compiler turns it into instructions for the processor, and we can read them. Built plainly, one turn of the loop takes 19 instructions, and 10 of them fetch something from memory and 2 put something back. It fetches <code>i</code> and <code>n</code> to compare them; it fetches the address <code>a</code>, then <code>i</code> again, then <code>a[i]</code>; the same for <code>b</code>; it fetches <code>sum</code>, does one multiply-and-add, and puts <code>sum</code> back; then it fetches <code>i</code> once more, adds 1 and puts it back. Nothing is kept from one line to the next if it can be put away in the frame.
+P(`<h3>What does the processor actually run?</h3>
 
-Now ask for a fast build. The one shown here uses <code>-O2</code> with two further switches, <code>-fno-vectorize</code> and <code>-fno-unroll-loops</code>, which stop it from handling several numbers at once and from writing several turns out side by side. This is the whole of its loop on an Apple M2.`),
+Not this text. The compiler turns it into small instructions for the processor, and we can read them.
+
+<h3>What do you get from a plain build?</h3>
+
+One turn of the loop takes 19 instructions. 10 of them fetch something from memory, and 2 put something back.
+
+<h3>What is it fetching all the time?</h3>
+
+To check whether to stop, it fetches <code>i</code> and <code>n</code>.
+
+<pre class="list">fetch i, fetch n, compare</pre>
+
+<h3>And to do the multiply?</h3>
+
+It fetches the address <code>a</code>, then <code>i</code> again, then <code>a[i]</code>. It does the same for <code>b</code>.
+
+<h3>And to add to the sum?</h3>
+
+It fetches <code>sum</code>, does one multiply-and-add, and puts <code>sum</code> back. Then it fetches <code>i</code> once more, adds 1, and puts it back.
+
+<h3>Why so much fetching?</h3>
+
+Because a plain build keeps every variable in the stack frame. It doesn't hold on to a value from one line of your code to the next.
+
+<h3>What if we ask for a fast build?</h3>
+
+We used <code>-O2</code> with two more options, <code>-fno-vectorize</code> and <code>-fno-unroll-loops</code>. The first stops it handling several numbers at once, and the second stops it writing several turns of the loop side by side.
+
+This is the whole loop on an Apple M2. It's only five lines, and we'll go through them one at a time.`),
 list(`ldr   s1, [x0], #4     ; load the float at x0, then move x0 on by 4
 ldr   s2, [x1], #4     ; the same for x1
 fmadd s0, s1, s2, s0   ; s0 = s1 × s2 + s0
 subs  x8, x8, #1       ; one fewer left
 b.ne  LBB0_2           ; if that was not zero, go to the top`),
-P(`Take them in turn. <code>ldr</code> loads from memory into a register, the small store inside the processor that chapter 2 introduced. The square brackets mean "at the address held in", which is chapter 3's pointer, and x0 starts as <code>a</code>. The <code>#4</code> after the bracket moves the pointer on afterwards by the 4 bytes that chapter 1 found in a float. Because the floats lie side by side, most of these loads find their float already brought near, in the same line as the one before (chapter 5). <code>fmadd</code> is chapter 4's multiply and add with a single rounding, and since each one needs the <code>s0</code> left by the one before, they wait for one another just as they did there. The last two lines count down and jump back.
+P(`<h3>What does <code>ldr s1</code> do?</h3>
 
-Where did <code>i</code> go? It had two jobs, finding <code>a[i]</code> and knowing when to stop. Pointers that move do the first and a count that falls does the second, so <code>i</code> is not needed, and by the "as if" of chapter 2 it need not exist. And what is in x0 after three turns? It has moved three floats, 12 bytes, so if <code>a</code> began at <code>0x16b3729c0</code>, x0 holds <code>0x16b3729cc</code>, the sum worked in chapter 3.`),
+<code>ldr</code> loads from memory into a register. A register is the small store inside the processor that we met in chapter 2.
+
+<h3>What does <code>[x0]</code> mean?</h3>
+
+It means "at the address held in x0". That's chapter 3's pointer, and x0 starts out as <code>a</code>.
+
+<h3>And the <code>#4</code> after it?</h3>
+
+After the load, x0 moves on by 4 bytes. A float is 4 bytes, as we saw in chapter 1, so x0 now points at the next float.
+
+<h3>Are these loads slow?</h3>
+
+Most of them aren't. The floats sit side by side, so usually the next float is already nearby, in the same cache line as the last one (chapter 5).
+
+The second line, <code>ldr s2</code>, does the same for <code>b</code> with x1.
+
+<h3>What does <code>fmadd</code> do?</h3>
+
+It's chapter 4's multiply and add with a single rounding.
+
+<pre class="list">s0 = s1 × s2 + s0</pre>
+
+<h3>Can the processor do several of these at once here?</h3>
+
+No. Each <code>fmadd</code> needs the <code>s0</code> from the one before, so they wait for one another, just like in chapter 4.
+
+<h3>And the last two lines?</h3>
+
+<code>subs</code> takes 1 off a count of how many turns are left. <code>b.ne</code> jumps back to the top if the count isn't zero yet.
+
+<h3>Where did <code>i</code> go?</h3>
+
+<code>i</code> had two jobs: finding <code>a[i]</code>, and knowing when to stop. The moving pointers do the first job now, and the falling count does the second.
+
+So <code>i</code> isn't needed. By the "as if" rule of chapter 2, it doesn't have to exist at all.
+
+<h3>What's in x0 after three turns?</h3>
+
+x0 has moved past three floats, which is 12 bytes. Say <code>a</code> started at <code>0x16b3729c0</code>.
+
+<pre class="list">0x16b3729c0 + 12  =  0x16b3729cc</pre>
+
+That's the same sum we worked out in chapter 3.
+
+The film below runs the loop on two rows of four floats. In it, <code>b</code> starts at <code>…9d0</code>, right after <code>a</code>.`),
 {film:filmLoop},
-P(`In the picture <code>b</code> is supposed to start at <code>…9d0</code>, right after <code>a</code>. The last step of the picture is the one this chapter added. Each address in x0 and x1, and the address of each instruction itself, is cut in two and looked up on the way to memory, nearly always in the translations the processor has kept.
+P(`<h3>What did this chapter add to that picture?</h3>
 
-Five lines, and there is nothing in them that you have not met: switches that make a float, an address held in a register, one rounding, a chain that must wait, a line brought near, a table between the number and the place. You can now read a real machine loop. That completes Part 1.`)]},
+The last step of the film. The addresses in x0 and x1, and the address of each instruction too, are program addresses.
+
+<h3>So what happens to them?</h3>
+
+Each one is split into page number and offset, and the page number is looked up on the way to memory. Nearly always, the processor already has that translation saved.
+
+<h3>Is there anything in the five lines you haven't met?</h3>
+
+No. There are switches that make a float, an address held in a register, one rounding, a chain that has to wait, a cache line brought nearby, and a table between the number and the place.
+
+<strong>You can now read a real machine loop.</strong> That completes Part 1.`)]},
 ];
 
 const READING = [
@@ -991,7 +1501,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>That is the last chapter of Part 1. Part 2 begins with a question that needs none of this machinery at first: what letter comes next? Chapter 7 is about that. <a href="../chapter-7/">Read chapter 7: Guess the next letter</a></p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>That is the last chapter of Part 1. Part 2 starts with a question that doesn't need any of this at first: what letter comes next? Chapter 7 is about that. <a href="../chapter-7/">Read chapter 7: Guess the next letter</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time

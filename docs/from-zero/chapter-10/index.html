@@ -316,6 +316,7 @@ nav{position:sticky;top:0;z-index:10;background:var(--ground);display:flex;gap:1
 
 main{padding:0 1rem 40vh}
 .prose{max-width:31rem;margin:0 auto}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 h1{font-size:2.2rem;font-weight:600;line-height:1.22;max-width:31rem;margin:.5rem auto 0;text-wrap:balance}
 .up{max-width:31rem;margin:2.4rem auto 0;font-size:.95rem}
 h2{font-size:1.6rem;font-weight:700;line-height:1.25;margin:4.8rem 0 1.1rem;text-wrap:balance}
@@ -522,7 +523,7 @@ const pill = (F, id, x, y, w, h, text, extra={}) => chip(F, id, x, y, w, h, text
 
 /* 1: a plain average cannot tell ab from ba */
 const filmAverage = {n:5, move:k => [1000,1000,900,1300,1200][k], pause:k => [900,1100,1800,900][k] ?? 1100, end:3600,
-caps:["The word “ab”. Each letter brings its two numbers.","Add them, place by place: (1, 1).","Two letters, so divide by 2.","Now the word “ba”. The two letters change places.","Add and halve again.","The same result. The average cannot say which letter came first."],
+caps:["The word “ab”. Each letter brings its two numbers.","Add them, number by number: (1, 1).","Two letters, so divide by 2.","Now the word “ba”. The two letters change places.","Add and halve again.","Same result. The average can’t tell us which letter came first."],
 frame(F, t){
   const s = k => step(t,k), add = s(0), half = s(1), swap = s(2), again = s(3), end = s(4);
   const w = sz(150,112), xa = W/2 - sz(130,82), xb = W/2 + sz(130,82), y = 64;
@@ -546,7 +547,7 @@ frame(F, t){
 
 /* 2: the places are averaged too */
 const filmPlace = {n:5, move:k => [1200,1200,1100,1600,1200][k], pause:k => [1200,1400,1600,1400][k] ?? 1100, end:4200,
-caps:["Give the 1st and 2nd place numbers of their own.","In “ab”, a is added to the 1st place and b to the 2nd.","Add the two sums and halve: (0.625, 0.5625).","Now “ba”. The letters change places. The place numbers stay.","Added up, it is the same four lists as before.","So the same average: (0.625, 0.5625)."],
+caps:["Give the 1st and 2nd place numbers of their own.","In “ab”, a is added to the 1st place and b to the 2nd.","Add the two sums and halve: (0.625, 0.5625).","Now “ba”. The letters change places. The place numbers stay.","The sum has the same four lists as before.","So the same average: (0.625, 0.5625)."],
 frame(F, t){
   const s = k => step(t,k), put = s(0), avg = s(1), swap = s(2), sum2 = s(3), res = s(4);
   const col = sz(230,170), X = i => W/2 + (i-.5)*col, w = sz(176,150);
@@ -569,7 +570,7 @@ frame(F, t){
 
 /* 3: the query goes along the keys */
 const filmAttend = {n:8, move:k => [1100,1100,1100,1200,1400,1500,3000,1200][k], pause:k => [1700,1700,1700,1600,2200,1900,1600][k] ?? 1100, end:5200,
-caps:["c is the letter asking. Its query is (2, 1). Each of a, b and c has a key.","The query meets a’s key: 2×1 + 1×1 = 3.","It meets b’s key: 2×0 + 1×1 = 1.","It meets c’s own key: 2×1 + 1×2 = 4.","Each match is divided by √2.","Softmax turns the three scores into shares that add to 1.","Each letter hands over its value, cut down to its share.","The pieces are added one by one. This is the result for c: (1.62, 0.69).","c has gathered most from c, some from a, very little from b."],
+caps:["c is asking. Its query is (2, 1). a, b and c each have a key.","Query with a’s key: 2×1 + 1×1 = 3.","Query with b’s key: 2×0 + 1×1 = 1.","Query with c’s own key: 2×1 + 1×2 = 4.","Each match is divided by √2.","Softmax turns the three scores into shares that add to 1.","Each letter’s value is multiplied by its share.","We add the pieces one by one. The result for c is (1.62, 0.69).","c took most from c, some from a, very little from b."],
 frame(F, t){
   const s = k => step(t,k), col = sz(220,116), X = i => W/2 + (i-1)*col, w = sz(160,106);
   const div = s(3), soft = s(4), cut = s(5), add = s(6), end = s(7);
@@ -606,7 +607,7 @@ frame(F, t){
 
 /* 4: longer lists, larger dot products */
 const filmScale = {n:4, move:k => [1300,1700,1500,1600][k], pause:k => [2000,2600,1800][k] ?? 1100, end:4400,
-caps:["2 numbers per key. Dot products 3, 1, 4, divided by √2, give these shares.","With 32 numbers, dot products are typically 4 times as large: 12, 4, 16.","Put straight into softmax, c takes nearly everything.","Divide by √32 first: the scores are 2.12, 0.71, 2.83 again.","And the shares are back."],
+caps:["2 numbers per key. Dot products 3, 1, 4, divided by √2, give these shares.","With 32 numbers, dot products are typically 4 times as large: 12, 4, 16.","If they go straight into softmax, c gets nearly all.","Divide by √32 first, and the scores are 2.12, 0.71, 2.83 again.","And the shares are back."],
 frame(F, t){
   const s = k => step(t,k), grow = s(0), raw = s(1), div = s(2), back = s(3);
   const col = sz(200,108), X = i => W/2 + (i-1)*col, base = 252, tall = 146;
@@ -630,7 +631,7 @@ frame(F, t){
 
 /* 5: nobody looks ahead */
 const filmAhead = {n:5, move:k => [1500,900,900,1100,1700][k], pause:k => [1700,1200,1400,2000][k] ?? 1100, end:4600,
-caps:["Each row is one letter asking, each column one letter being looked at.","A letter may not look at what comes after it. Those places are closed.","a has only itself to look at.","b finds the keys of a and b matching equally.","c gets the shares we worked out by hand.","A fourth letter arrives. It adds a row and a column, and no earlier number moves."],
+caps:["Each row is one letter asking, each column one letter being looked at.","A letter may not look at what comes after it. Those places are closed.","a has only itself to look at.","For b, the keys of a and b match equally.","c gets the shares we worked out by hand.","A fourth letter adds a row and a column. No earlier number changes."],
 frame(F, t){
   const s = k => step(t,k), shut = s(0), grow = s(4);
   const cw = sz(104,62), ch = sz(50,44), x0 = W/2 - 2*cw + sz(30,30), X = c => x0 + c*cw + cw/2 - sz(0,0), Y = r => 62 + r*(ch+4);
@@ -653,63 +654,335 @@ frame(F, t){
 }};
 
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const list = s => `<pre class="list">${s}</pre>`;
 const GROUPS = ["Any length","Unequal shares","By hand","The two rules"];
 
 const PARTS = [
 {g:0, q:"Can the window have any length?", body:[
-P(`Chapter 9 ended with a model that looks at a window of the last few letters. Each letter is a short list of numbers, the lists are put side by side, and a table of weights turns that long list into scores. The trouble is that every weight belongs to one distance. What was learned about a letter three back is not known four back, and the window has the length it was built with. We would like something that works the same way on three letters or on three hundred.
+P(`<h3>Where did chapter 9 stop?</h3>
 
-The simplest thing that does is an average. Add the lists of all the letters so far, place by place, and divide by how many there are. However long the text is, out comes one list of the same size, and the rest of the model never needs to know the length.
+Chapter 9 gave us a model that looks at the last few letters. We call those letters its window.
 
-To see what it keeps and what it loses, make the lists as small as they can usefully be, two numbers, and pick them ourselves: a is (1, 0), b is (0, 1) and c is (1, 1). Then take the two words “ab” and “ba”.`),
+<h3>What does the model do with the window?</h3>
+
+Each letter is a short list of numbers. The model puts the lists side by side, and a table of weights turns the long list into scores.
+
+<pre class="list">[letter 3 back][letter 2 back][letter 1 back]
+              table of weights
+                   scores</pre>
+
+<h3>What is wrong with that?</h3>
+
+Every weight belongs to one distance. So whatever the model learned about a letter three back, it doesn't know four back.
+
+The window also has a fixed length, the one it was built with. We want something that works the same way on three letters or on three hundred.
+
+<h3>What is the simplest thing that works for any length?</h3>
+
+An average. We add the lists of all the letters so far, number by number, and divide by how many letters there are.
+
+<pre class="list">(1, 0) and (0, 1)
+add:          (1, 1)
+divide by 2:  (0.5, 0.5)</pre>
+
+<strong>However long the text is, we get one list of the same size.</strong> So the rest of the model never needs to know the length.
+
+<h3>Do we lose anything?</h3>
+
+To find out, we make the lists as small as is still useful: two numbers each. We pick the numbers ourselves.
+
+<pre class="list">a = (1, 0)
+b = (0, 1)
+c = (1, 1)</pre>
+
+The film below averages the word “ab” and then the word “ba”. Watch whether the two results differ.`),
 {film:filmAverage},
-P(`Both come out as (0.5, 0.5). That is no accident of these numbers. Adding does not care about order, so any two texts made of the same letters have the same average. To a model that sees only the average, “no” and “on” are one thing, and so are “the cat sat” and every shuffling of its letters. An average has bought us any length at the price of the order.`)]},
+P(`The two results don't differ. Both words come out as (0.5, 0.5).
+
+<h3>Is that just bad luck with these numbers?</h3>
+
+No, because adding doesn't care about order. So any two texts made of the same letters get the same average.
+
+<h3>Why does that matter?</h3>
+
+A model that sees only the average can't tell “no” from “on”. It also can't tell “the cat sat” from any shuffling of its letters.
+
+<strong>An average works for any length, but it loses the order.</strong>`)]},
 
 {g:0, q:"Could each letter carry its place with it?", body:[
-P(`The cure that suggests itself is to write the order into the numbers. Give the first place a list of its own, the second place another, and add to each letter the list of the place it stands in. An a in first place and an a in second place are then different lists. Take (0, 0) for the first place, (0.25, 0.125) for the second and (0.5, 0.25) for the third.
+P(`<h3>Can we put the order into the numbers?</h3>
 
-Surely “ab” and “ba” must now differ, since all four letter lists that go into them differ. Work it through. In “ab” the two lists are (1, 0) and (0.25, 1.125), and their average is (0.625, 0.5625). In “ba” they are (0, 1) and (1.25, 0.125), neither of which appeared before, and their average is (0.625, 0.5625).`),
+Let's try. We give the first place its own list, the second place another list, and so on.
+
+<pre class="list">1st place = (0, 0)
+2nd place = (0.25, 0.125)
+3rd place = (0.5, 0.25)</pre>
+
+<h3>What do we do with the list of a place?</h3>
+
+We add it to the letter that stands there. So an a in first place and an a in second place now have different lists.
+
+<pre class="list">a in 1st place: (1, 0) + (0, 0)      = (1, 0)
+a in 2nd place: (1, 0) + (0.25, 0.125)
+              = (1.25, 0.125)</pre>
+
+<h3>What happens to “ab” now?</h3>
+
+The b stands in second place, so it becomes (0.25, 1.125). Then we average as before.
+
+<pre class="list">a:        (1, 0)
+b:        (0.25, 1.125)
+average:  (0.625, 0.5625)</pre>
+
+<h3>And “ba”?</h3>
+
+Now b is first and a is second. Both lists are new, and neither appeared in “ab”.
+
+<pre class="list">b:        (0, 1)
+a:        (1.25, 0.125)
+average:  (0.625, 0.5625)</pre>
+
+The average is the same again. The film shows both sums, and you can watch the place numbers stay where they are while the letters swap.`),
 {film:filmPlace},
-P(`Written out as one long sum, the reason is plain. “ab” adds a, the first place, b and the second place. “ba” adds b, the first place, a and the second place. These are the same four things in another order, so the places are averaged along with everything else and take no notice of which letter stood on them. Other numbers for the places would not help, because nothing in that argument used them.`),
+P(`<h3>Why is the average still the same?</h3>
+
+Write each average as one long sum, before dividing by 2.
+
+<pre class="list">“ab”: a + 1st place + b + 2nd place
+“ba”: b + 1st place + a + 2nd place</pre>
+
+These are the same four lists in a different order. So the places get averaged along with everything else, and nothing records which letter stood where.
+
+<h3>Would other numbers for the places help?</h3>
+
+No. We never used the actual numbers to show that the two sums are equal.
+
+The program below runs both cases. Look for the same pair of numbers on the “ab” line and the “ba” line, without places and with them.`),
 {ide:'<div class="ide-slot" data-program="ch10_average"></div>'}]},
 
 {g:1, q:"What if some letters counted for more?", body:[
-P(`Look at what made that argument work. In the average, every letter counts the same, one share in two. So each list can be moved anywhere in the sum without changing it. Suppose instead that each letter had a share of its own, large or small, with the shares adding up to 1, and we added up every list multiplied by its share. That is a <em>weighted average</em>. It still gives one list whatever the length, and a letter with share 0.9 now matters far more than one with share 0.01.
+P(`<h3>What made the sum so easy to reorder?</h3>
 
-Where should the shares come from? We could fix one for each distance back, but then each distance has its own number again, and we are where chapter 9 left us. The shares have to come from the letters themselves, worked out afresh in every text.
+In an average, every letter counts the same. With two letters, each one gets a share of one half. So you can swap the two lists and nothing changes.
 
-So let the letter we are standing on ask for what it is looking for. It does so with a short list of numbers called its <em>query</em>. Every letter up to it, itself included, offers a second short list saying what it has, called its <em>key</em>. How well a query and a key match is measured by the thing chapter 4 spent its time on, the dot product: multiply place by place and add. A large result means the two lists point the same way.
+<h3>What if the shares were not equal?</h3>
 
-A match can be any number, negative ones too, while shares must be positive and add up to 1. Chapter 8 met exactly this need and answered it with softmax: raise <em>e</em> to each score and divide by the total. So softmax turns the matches into shares.
+Each letter gets its own share, large or small, and the shares add up to 1. We multiply each list by its share and then add.
 
-The query and the key of a letter are not new things to be stored. Both are made from the letter’s own list (letter plus place) by multiplying it with a small table of weights, one table for queries and another for keys, as in chapter 9. The same two tables serve every letter at every distance. That is what the window of chapter 9 could not do.`)]},
+<pre class="list">a = (1, 0), share 0.9
+b = (0, 1), share 0.1
+0.9 × a + 0.1 × b = (0.9, 0.1)</pre>
 
-{g:1, q:"Why not hand over the key?", body:[
-P(`We now have shares, and the thing to be averaged. The obvious thing to average is the keys, since we have just made them. The design makes a third list instead, from a third table of weights, and calls it the <em>value</em>. The shares are worked out from queries and keys, and what they are applied to is the values.
+This is called a <em>weighted average</em>. It still gives one list for any length, but now a letter with share 0.9 matters far more than a letter with share 0.01.
 
-The reason is that a key has a job already: to be found by the queries that should find it. What a letter ought to pass on once found can be something quite different. A word in a library’s catalogue helps you find the book, and what you carry home is the book. If one list did both jobs, every change that made a letter easier to find would also change what it delivers. With two tables, each can be adjusted without disturbing the other. A model with the key handed over would still run; it would only be less free in what it could learn.`)]},
+<h3>Where should the shares come from?</h3>
+
+We could fix one share for each distance back. But then every distance has its own number again, and that is the problem we had in chapter 9.
+
+So the shares have to come from the letters themselves. We work them out fresh in every text.
+
+<h3>How can a letter decide which letters matter to it?</h3>
+
+Take the letter we are standing on. It gets a short list of numbers that says what it is looking for. This list is called its <em>query</em>.
+
+<h3>What does the query get compared with?</h3>
+
+Every letter up to this one, including itself, gets a second short list that says what it has. This list is called its <em>key</em>.
+
+<h3>How do we compare a query with a key?</h3>
+
+With the dot product from chapter 4: multiply number by number, then add.
+
+<pre class="list">query (2, 1), key (1, 1)
+2×1 + 1×1 = 3</pre>
+
+A large result means the two lists point the same way. We call this result the match.
+
+<h3>Can we use the matches as shares?</h3>
+
+Not directly. A match can be any number, even a negative one, but shares must be positive and add up to 1.
+
+<h3>How do we turn matches into shares?</h3>
+
+With softmax from chapter 8. We raise <em>e</em> to each score and divide by the total.
+
+<pre class="list">scores:      0         1
+e^score:     1         2.718
+total:       3.718
+shares:      0.269     0.731</pre>
+
+<strong>The query and the keys give the matches, and softmax turns the matches into shares.</strong>
+
+<h3>Where do a letter’s query and key come from?</h3>
+
+We don't store them as new things. We make both from the letter’s own list (letter plus place), by multiplying it with a small table of weights, as in chapter 9.
+
+<pre class="list">letter’s list × query table = query
+letter’s list × key table   = key</pre>
+
+The same two tables serve every letter at every distance. The window of chapter 9 couldn't do that.`)]},
+
+{g:1, q:"Why not average the keys?", body:[
+P(`<h3>We have the shares. What do we average with them?</h3>
+
+The keys would be the obvious choice, because we have just made them.
+
+<h3>Is that what the design does?</h3>
+
+No. It makes a third list for each letter, from a third table of weights. This list is called the <em>value</em>.
+
+<pre class="list">queries and keys  →  shares
+shares and values →  result</pre>
+
+<h3>Why a third list?</h3>
+
+Because a key already has a job: the right queries should match it. What a letter should pass on after it is matched can be something quite different.
+
+Think of a library. A word in the catalogue helps you find the book, but what you carry home is the book.
+
+<h3>What goes wrong if one list does both jobs?</h3>
+
+Every change that makes a letter easier to find would also change what the letter passes on. With two tables, training can adjust one without disturbing the other.
+
+A model that used the key as the value would still run. It would only be less free in what it could learn.`)]},
 
 {g:2, q:"Can you work one through by hand?", body:[
-P(`Take the word “abc” and stand on the c. To keep the arithmetic light, leave the places out for a moment. Here are the three tables, chosen by hand. Each row of a table makes one number of the answer, by a dot product with the letter’s two numbers.
+P(`<h3>What example do we use?</h3>
+
+The word “abc”, and we stand on the c. To keep the sums small, we leave the places out for now.
+
+<h3>What tables do we use?</h3>
+
+Three tables that we chose by hand: Wq makes queries, Wk makes keys and Wv makes values.
 
 <table><tr><th>table</th><th>its two rows</th><th>what it does to (x, y)</th></tr><tr><td>Wq</td><td class="nw">(2, 0) (0, 1)</td><td>(2x, y)</td></tr><tr><td>Wk</td><td class="nw">(1, 0) (1, 1)</td><td>(x, x + y)</td></tr><tr><td>Wv</td><td class="nw">(1, 1) (0, 1)</td><td>(x + y, y)</td></tr></table>
 
-The c is (1, 1), so its query is (2, 1). The keys of a, b and c are (1, 1), (0, 1) and (1, 2), and their values are (1, 0), (1, 1) and (2, 1). Now the query goes along the keys.
+<h3>How does a table turn one list into another?</h3>
 
-<table><tr><th>letter</th><th>query · key</th><th>÷ √2</th><th>share</th><th>share × value</th></tr><tr><td>a</td><td>3</td><td>2.121</td><td>0.306</td><td class="nw">(0.306, 0)</td></tr><tr><td>b</td><td>1</td><td>0.707</td><td>0.074</td><td class="nw">(0.074, 0.074)</td></tr><tr><td>c</td><td>4</td><td>2.828</td><td>0.620</td><td class="nw">(1.240, 0.620)</td></tr></table>
+Each row of the table makes one number, by a dot product with the letter’s two numbers. Here is the c, which is (1, 1), going through Wq.
 
-The last column adds up to (1.620, 0.694). That list is what the c now knows about itself and what came before it. The division by √2 is a step whose reason comes a little further on; 2 is the number of numbers in a key.`),
+<pre class="list">row (2, 0):  2×1 + 0×1 = 2
+row (0, 1):  0×1 + 1×1 = 1
+query of c = (2, 1)</pre>
+
+<h3>What are the keys?</h3>
+
+We put a, b and c through Wk in the same way.
+
+<pre class="list">key of a = (1, 1)
+key of b = (0, 1)
+key of c = (1, 2)</pre>
+
+<h3>And the values?</h3>
+
+The same three letters go through Wv.
+
+<pre class="list">value of a = (1, 0)
+value of b = (1, 1)
+value of c = (2, 1)</pre>
+
+<h3>How well does the query of c match each key?</h3>
+
+We take the dot product of (2, 1) with each key.
+
+<pre class="list">a:  2×1 + 1×1 = 3
+b:  2×0 + 1×1 = 1
+c:  2×1 + 1×2 = 4</pre>
+
+<h3>Do these matches go straight into softmax?</h3>
+
+First we divide each one by √2, because there are 2 numbers in a key. Why we do that is the next part of this chapter.
+
+<pre class="list">a:  3 / √2 = 2.121
+b:  1 / √2 = 0.707
+c:  4 / √2 = 2.828</pre>
+
+<h3>What shares does softmax give?</h3>
+
+First it raises <em>e</em> to each score.
+
+<pre class="list">a:  e^2.121 =  8.34
+b:  e^0.707 =  2.03
+c:  e^2.828 = 16.92
+total         27.29</pre>
+
+Then it divides each one by the total.
+
+<pre class="list">a:   8.34 / 27.29 = 0.306
+b:   2.03 / 27.29 = 0.074
+c:  16.92 / 27.29 = 0.620</pre>
+
+<h3>What do we do with the shares?</h3>
+
+We multiply each letter’s value by its share, and add the three pieces.
+
+<pre class="list">a:  0.306 × (1, 0) = (0.306, 0)
+b:  0.074 × (1, 1) = (0.074, 0.074)
+c:  0.620 × (2, 1) = (1.240, 0.620)
+sum:                 (1.620, 0.694)</pre>
+
+The list (1.620, 0.694) is what the c now knows about itself and the letters before it. The film goes through the same steps, one at a time.`),
 {film:filmAttend},
-P(`The whole operation is called <em>attention</em>: the letter that asks attends to each letter in proportion to its share. In C++ it is a few loops. The program below does it for “abc” and then for “bac”, first without the places and then with them.`),
-{ide:'<div class="ide-slot" data-program="ch10_attend"></div>'},
-P(`The first lines are the table above, digit for digit. Now read “bac”. It was a different word, and yet the result is again (1.6200, 0.6943). One might have hoped that unequal shares alone would restore the order. They do not. The c asks the same question in both words, and a and b offer the same keys and values wherever they stand, so each gets the same share as before and the sum is merely written in another order.
+P(`So the c took most of its result from itself, some from a and very little from b.
 
-With the places added, the a in first place and the a in second place have different keys and different values, and the two words part: (2.6059, 1.1634) for “abc” and (2.5341, 1.0822) for “bac”. So both are needed. Places without unequal shares are averaged away, and unequal shares without places cannot tell where a letter stood. (The shares with places are far more lopsided, 0.914 for c. With numbers picked by hand there is nothing to read into that.)`)]},
+<h3>What is this whole operation called?</h3>
+
+It is called <em>attention</em>. The letter that asks “attends” to each letter in proportion to that letter’s share.
+
+<h3>What does it look like in code?</h3>
+
+It is a few loops. The program below runs “abc” and then “bac”, first without the places and then with them. Compare the four result lines.`),
+{ide:'<div class="ide-slot" data-program="ch10_attend"></div>'},
+P(`The first lines of the output are the same numbers we worked out by hand.
+
+<h3>Without places, what does “bac” give?</h3>
+
+(1.6200, 0.6943), the same result as “abc”, although it is a different word.
+
+<h3>Didn't unequal shares fix the order problem?</h3>
+
+No. In both words the last letter is c, so the query is the same. Without places, a and b have the same keys and values wherever they stand.
+
+So each letter gets the same share as before, and we only add the same pieces in another order.
+
+<h3>What changes when we add the places?</h3>
+
+Now an a in first place and an a in second place have different keys and different values. So the two words get different results.
+
+<pre class="list">“abc”:  (2.6059, 1.1634)
+“bac”:  (2.5341, 1.0822)</pre>
+
+<strong>We need both: places and unequal shares.</strong> With equal shares the places get averaged away, and without places the shares can't tell where a letter stood.
+
+<h3>Why is the share of c now 0.914?</h3>
+
+With places, the shares are far more uneven. We picked these numbers by hand, so this tells us nothing about real models.`)]},
 
 {g:3, q:"Why divide by the square root?", body:[
-P(`A dot product adds one term for every number in the key. With 2 numbers per key the matches were 3, 1 and 4. A real model uses many more, 32 in the one we build next and 64 in the paper that introduced this design, and more terms make larger sums. How much larger? Not 16 times for 16 times as many numbers, because terms of both signs partly cancel. A small program can measure it, with lists of +1 and −1 picked at random. Here is its heart, where <code>sign()</code> gives +1 or −1, with the output recorded from a real compiler (it takes more steps than the page’s own will run): `),
+P(`<h3>What happens to a dot product when the key gets longer?</h3>
+
+A dot product adds one term for every number in the key. So a longer key means more terms.
+
+<h3>How long are keys in real models?</h3>
+
+Our keys have 2 numbers, and the matches were 3, 1 and 4. The model we build in the next chapter uses 32 numbers, and the paper that introduced this design uses 64.
+
+<h3>Do 16 times as many numbers make the dot product 16 times as large?</h3>
+
+No, because some terms are positive and some are negative, and they partly cancel.
+
+<pre class="list">+1  −1  +1  +1  =  2</pre>
+
+<h3>Then how much larger does it get?</h3>
+
+We can measure it. We fill two lists with +1 and −1 picked at random, and take their dot product.
+
+<h3>What do we mean by its typical size?</h3>
+
+One try can be large or small, so we try 500 times. We square each result, average the squares, and take the square root.
+
+Here is the main part of the program. <code>sign()</code> gives +1 or −1. The output was recorded from a real compiler, because the program takes more steps than the page’s own compiler will run.`),
 list(`// The typical size of a dot product of two lists of d such numbers.
 float typical(int d) {
   float squares = 0;
@@ -727,36 +1000,151 @@ numbers per key, typical size of a dot product
   8   2.82
   32   5.55
   128   11.55`),
-P(`The sizes stay close to the square roots of 2, 8, 32 and 128, which are 1.41, 2.83, 5.66 and 11.31.
+P(`<h3>What do these numbers look like?</h3>
 
-So going from 2 numbers to 32 should make the matches about 4 times as large, 12, 4 and 16 in our example. Softmax raises <em>e</em> to them, and differences that were mild become enormous.`),
+They stay close to the square roots of the key sizes.
+
+<pre class="list">numbers   measured   square root
+2         1.42       1.41
+8         2.82       2.83
+32        5.55       5.66
+128       11.55      11.31</pre>
+
+<h3>What does that mean for our example?</h3>
+
+Going from 2 numbers to 32 should make the matches about 4 times as large. So 3, 1 and 4 become about 12, 4 and 16.
+
+<h3>Why are large matches a problem?</h3>
+
+Softmax raises <em>e</em> to them, so mild differences become huge ones. The film shows the shares before and after the matches grow, and then what dividing does.`),
 {film:filmScale},
-P(`One share is now 0.982 and the others are next to nothing. That is bad for learning more than for the answer. A share that is stuck near 1 or near 0 hardly moves when a score is nudged a little, so the nudges of chapter 8 have almost nothing to work with. Dividing by the square root of the key size brings the scores back to the size they would have with a short key, however long the key is. It is not the key size itself that we divide by, since that would shrink them too far and make all the shares nearly equal.`),
+P(`<h3>What did the large matches do?</h3>
+
+The share of c became 0.982, and the other two shares became almost nothing.
+
+<h3>Why is that bad?</h3>
+
+It hurts learning even more than it hurts the answer. A share stuck near 1 or near 0 hardly moves when we nudge a score a little. So the nudges of chapter 8 have almost nothing to work with.
+
+<h3>How does dividing fix it?</h3>
+
+We divide by the square root of the key size. That brings the scores back to about the size they would have with a short key, however long the key is.
+
+<h3>Why not divide by the key size itself?</h3>
+
+That would shrink the scores too far, and all the shares would become nearly equal.
+
+The program below prints the shares with and without dividing, for 2 and for 32 numbers. Look at the line where the 32 numbers are left as they are.`),
 {ide:'<div class="ide-slot" data-program="ch10_scale"></div>'}]},
 
 {g:3, q:"May a letter look at the ones after it?", body:[
-P(`We stood on the last letter, so there was nothing after it. A model in training is given whole lines of text, and there every position has to guess its next letter, all of them at once. It would be easy to let the a of “abc” look at the b and c as well. More information can only help, one might think.
+P(`<h3>Why didn't this come up before?</h3>
 
-It would help far too much. The job at the a is to guess what follows it. A model that may look there has the answer in front of it, learns to copy it, and is then useless for writing, because when it writes, the next letter does not exist yet. So the rule is that each letter attends only to itself and the letters before it. In the arithmetic, a forbidden match is replaced by minus infinity before softmax, since <em>e</em> raised to that is 0. The program leaves those letters out, which comes to the same.`),
+We stood on the last letter, so there was nothing after it.
+
+<h3>Where does it come up?</h3>
+
+In training. The model gets whole lines of text, and every position has to guess its next letter, all at the same time.
+
+<pre class="list">text:   a    b    c
+at a, guess what comes next  (b)
+at b, guess what comes next  (c)</pre>
+
+<h3>Why not let the a look at b and c too? Isn't more information better?</h3>
+
+No, because the job at the a is to guess what comes after it. If the a can look ahead, the answer is right in front of it.
+
+The model would learn to copy that answer. Then it would be useless for writing, because when it writes, the next letter doesn't exist yet.
+
+<strong>So each letter attends only to itself and the letters before it.</strong>
+
+<h3>How do we block a letter in the arithmetic?</h3>
+
+Before softmax, we replace its match with minus infinity. <em>e</em> raised to minus infinity is 0, so its share is 0.
+
+The program simply leaves those letters out, which gives the same result. The film shows the whole table of shares: one row for each letter that asks.`),
 {film:filmAhead},
-P(`The table has a shape worth keeping in mind: everything above the diagonal is closed. It also means that when a letter is added at the end, nothing worked out for the earlier letters can change. Chapter 12 will get a great deal out of that one fact.`),
+P(`<h3>What shape did the table have?</h3>
+
+Everything above the diagonal is closed.
+
+<pre class="list">        a      b      c
+a    1.000    0      0
+b    0.500  0.500    0
+c    0.306  0.074  0.620</pre>
+
+<h3>What happens when a new letter is added at the end?</h3>
+
+Nothing we worked out for the earlier letters changes, because no earlier letter can look at the new one. Chapter 12 makes great use of this fact.
+
+The program below prints two tables. The first follows the rule, and the second lets every letter see everything. Compare the row for a.`),
 {ide:'<div class="ide-slot" data-program="ch10_ahead"></div>'},
-P(`The second table in the output is what the rule forbids: there the a would take 0.446 of its result from a c that, while writing, has not been written.`)]},
+P(`In the second table, the a takes a share of 0.446 from the c. While the model is writing, that c has not been written yet. So the rule forbids this table.`)]},
 
-{g:3, q:"Which of these numbers were chosen?", body:[
-P(`In our example, all of them: the two numbers of each letter, the numbers of the places, the three tables, and the decision to use two numbers at all. They were picked to keep the arithmetic short. They mean nothing, and “c gathers little from b” says nothing about the letters b and c.
+{g:3, q:"Where do the numbers come from in a real model?", body:[
+P(`<h3>Which numbers in our example did we choose?</h3>
 
-In a real model they are learned, by the nudging of chapter 8. The one in the next chapter has 32 numbers per letter and learns the letter lists, the place lists and all three tables. Nobody tells it what a query should ask for or what a key should offer; a table ends up as whatever lowers the surprise. The procedure is the fixed part. One limit remains, too. The shares work for any number of letters, but there has to be a list for every place, so a model with 128 such lists can see at most 128 letters.
+All of them: the numbers of each letter, the numbers of the places, the three tables, and even the choice of two numbers.
 
-Here is a word we have not worked, and it needs nearly everything above. Take “cab”, leave the places out, and stand on the b. Its query is (0, 1). The keys of c, a and b are (1, 2), (1, 1) and (0, 1), so the matches are 2, 1 and 1, and after dividing by √2 the scores are 1.414, 0.707 and 0.707. Softmax gives the shares 0.503, 0.248 and 0.248. The values are (2, 1), (1, 0) and (1, 1), and taking each in its share and adding gives (1.50, 0.75). Nothing after the b took part, because there is nothing there, and had there been, it would not have been allowed to.
+We picked them to keep the sums short. They mean nothing. “c takes very little from b” says nothing about the real letters b and c.
 
-The paper writes all of this, for every letter at once, on one line: softmax(QKᵀ / √d) V, where Q, K and V hold the queries, keys and values as rows and d is the size of a key.`)]},
+<h3>So where do a real model’s numbers come from?</h3>
+
+They are learned, by the nudging of chapter 8. The model in the next chapter has 32 numbers per letter, and it learns the letter lists, the place lists and all three tables.
+
+<h3>Does anyone tell it what a query should ask for?</h3>
+
+No, and no one tells it what a key should offer. A table ends up as whatever makes the surprise smaller. Only the procedure is fixed.
+
+<h3>Is there still a limit on length?</h3>
+
+Yes, one. The shares work for any number of letters, but every place needs its own list. So a model with 128 place lists can see at most 128 letters.
+
+<h3>Can we do one more word from start to finish?</h3>
+
+Let's take “cab”, leave the places out, and stand on the b. The b is (0, 1), and Wq gives it this query.
+
+<pre class="list">query of b = (0, 1)</pre>
+
+<h3>How well does the query match the three keys?</h3>
+
+<pre class="list">letter  key     match   / √2
+c       (1, 2)  2       1.414
+a       (1, 1)  1       0.707
+b       (0, 1)  1       0.707</pre>
+
+<h3>What shares does softmax give?</h3>
+
+<pre class="list">c:  0.503
+a:  0.248
+b:  0.248</pre>
+
+<h3>What is the result?</h3>
+
+We take each value in its share and add.
+
+<pre class="list">0.503 × (2, 1)
++ 0.248 × (1, 0)
++ 0.248 × (1, 1)
+= (1.50, 0.75)</pre>
+
+<h3>What about letters after the b?</h3>
+
+There are none here. If there were, the b would not be allowed to look at them.
+
+<h3>Is there a short way to write all of this?</h3>
+
+The paper writes it on one line, for every letter at once.
+
+<pre class="list">softmax(QKᵀ / √d) V</pre>
+
+Q, K and V hold all the queries, keys and values as rows, and d is the size of a key.`)]},
 ];
 
 const READING = [
-  ["https://arxiv.org/abs/1706.03762", "Vaswani and others, Attention Is All You Need", "the 2017 paper. Section 3.2 covers this chapter in about a page, with the reason for the square root."],
-  ["https://www.3blue1brown.com/lessons/attention", "3Blue1Brown, Attention in transformers", "the same ideas with words instead of letters, in pictures of the lists as arrows."],
-  ["https://jalammar.github.io/illustrated-transformer/", "Jay Alammar, The Illustrated Transformer", "queries, keys and values drawn step by step, and then the parts this chapter has not reached."]];
+  ["https://arxiv.org/abs/1706.03762", "Vaswani and others, Attention Is All You Need", "the 2017 paper. Section 3.2 covers this chapter in about a page, and says why we divide by the square root."],
+  ["https://www.3blue1brown.com/lessons/attention", "3Blue1Brown, Attention in transformers", "the same ideas with words instead of letters. It draws the lists as arrows."],
+  ["https://jalammar.github.io/illustrated-transformer/", "Jay Alammar, The Illustrated Transformer", "draws queries, keys and values step by step, then covers parts we have not reached yet."]];
 
 /* ---------- the page ---------- */
 const $ = id => document.getElementById(id);
@@ -795,7 +1183,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>We now have the main parts: letters as lists, attention to gather what came before, and softmax with its nudges to learn from mistakes. What is still missing is the whole they make, and what it writes. Chapter 11 puts the parts together into a model that writes. <a href="../chapter-11/">Read chapter 11: What does the whole machine do for one letter?</a></p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>We now have the main parts. Letters are lists of numbers, attention collects information from earlier letters, and softmax with its nudges lets the model learn from mistakes. We still haven’t seen the parts working together, or what the model writes. Chapter 11 puts them together into a model that writes. <a href="../chapter-11/">Read chapter 11: What does the whole machine do for one letter?</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time
@@ -5854,7 +6242,7 @@ window.mountIde = mountIde;
 </script>
 <script>
 {
-  const programs = {"ch10_average":"#include \u003ccstdio>\n\n// Two numbers for each letter: a, b, c.\nfloat letter[6] = {1, 0,   0, 1,   1, 1};\n// Two numbers for each place: 1st, 2nd, 3rd.\nfloat place[6] = {0, 0,   0.25f, 0.125f,   0.5f, 0.25f};\n\nvoid average(const char* word, int n, int with_place) {\n  float sum[2] = {0, 0};\n  for (int t = 0; t \u003c n; t++)\n    for (int i = 0; i \u003c 2; i++) {\n      sum[i] += letter[(word[t] - 'a') * 2 + i];\n      if (with_place) sum[i] += place[t * 2 + i];\n    }\n  printf(\"  %c%c -> (%.4f, %.4f)\\n\", word[0], word[1], sum[0] / n, sum[1] / n);\n}\n\nint main() {\n  printf(\"letters only:\\n\");\n  average(\"ab\", 2, 0);\n  average(\"ba\", 2, 0);\n  printf(\"place added to each letter:\\n\");\n  average(\"ab\", 2, 1);\n  average(\"ba\", 2, 1);\n}\n","ch10_attend":"#include \u003ccmath>\n#include \u003ccstdio>\n\n// Two numbers for each letter (a, b, c) and for each place (1st, 2nd, 3rd).\nfloat letter[6] = {1, 0,   0, 1,   1, 1};\nfloat place[6] = {0, 0,   0.25f, 0.125f,   0.5f, 0.25f};\n\n// Three tables of 2 x 2 weights, one row after the other.\nfloat Wq[4] = {2, 0,   0, 1};   // makes the query\nfloat Wk[4] = {1, 0,   1, 1};   // makes a key\nfloat Wv[4] = {1, 1,   0, 1};   // makes a value\n\n// out = W times in: two dot products.\nvoid times(const float* W, const float* in, float* out) {\n  for (int i = 0; i \u003c 2; i++) out[i] = W[i * 2] * in[0] + W[i * 2 + 1] * in[1];\n}\n\n// The softmax of chapter 8.\nvoid softmax(const float* score, float* share, int n) {\n  float total = 0;\n  for (int t = 0; t \u003c n; t++) { share[t] = expf(score[t]); total += share[t]; }\n  for (int t = 0; t \u003c n; t++) share[t] /= total;\n}\n\n// The last letter of the word asks. Every letter up to it offers and hands over.\nvoid attend(const char* word, int with_place) {\n  float x[6], query[2], key[6], value[6], score[3], share[3];\n  float result[2] = {0, 0};\n  int n = 3;\n  for (int t = 0; t \u003c n; t++) {\n    for (int i = 0; i \u003c 2; i++) {\n      x[t * 2 + i] = letter[(word[t] - 'a') * 2 + i];\n      if (with_place) x[t * 2 + i] += place[t * 2 + i];\n    }\n    times(Wk, &x[t * 2], &key[t * 2]);\n    times(Wv, &x[t * 2], &value[t * 2]);\n  }\n  times(Wq, &x[(n - 1) * 2], query);\n\n  for (int t = 0; t \u003c n; t++)\n    score[t] = (query[0] * key[t * 2] + query[1] * key[t * 2 + 1]) / sqrtf(2.0f);\n  softmax(score, share, n);\n  for (int t = 0; t \u003c n; t++)\n    for (int i = 0; i \u003c 2; i++) result[i] += share[t] * value[t * 2 + i];\n\n  printf(\"%s  query (%.2f, %.2f)\\n\", word, query[0], query[1]);\n  for (int t = 0; t \u003c n; t++)\n    printf(\"  %c: key (%.2f, %.2f) value (%.2f, %.2f) score %.3f share %.3f\\n\",\n           word[t], key[t * 2], key[t * 2 + 1], value[t * 2], value[t * 2 + 1],\n           score[t], share[t]);\n  printf(\"  result (%.4f, %.4f)\\n\", result[0], result[1]);\n}\n\nint main() {\n  printf(\"letters only\\n\");\n  attend(\"abc\", 0);\n  attend(\"bac\", 0);\n  printf(\"\\nplace added to each letter\\n\");\n  attend(\"abc\", 1);\n  attend(\"bac\", 1);\n}\n","ch10_scale":"#include \u003ccmath>\n#include \u003ccstdio>\n\nvoid shares(float grown, float divide_by) {\n  float dot[3] = {3, 1, 4};  // the three dot products of the example\n  float share[3], total = 0;\n  for (int t = 0; t \u003c 3; t++) {\n    share[t] = expf(dot[t] * grown / divide_by);\n    total += share[t];\n  }\n  for (int t = 0; t \u003c 3; t++) printf(\"  %.4f\", share[t] / total);\n  printf(\"\\n\");\n}\n\nint main() {\n  int d[2] = {2, 32};\n  for (int n = 0; n \u003c 2; n++) {\n    float grown = sqrtf(d[n] / 2.0f);   // dot products this much larger\n    printf(\"with %d numbers per key, shares of a, b, c\\n\", d[n]);\n    printf(\"  as they are:       \");\n    shares(grown, 1);\n    printf(\"  divided by root %d:\", d[n]);\n    shares(grown, sqrtf(d[n]));\n  }\n}\n","ch10_ahead":"#include \u003ccmath>\n#include \u003ccstdio>\n\n// Keys and queries of the letters a, b, c, worked out above.\nfloat query[6] = {2, 0,   0, 1,   2, 1};\nfloat key[6]   = {1, 1,   0, 1,   1, 2};\n\nvoid softmax(const float* score, float* share, int n) {\n  float total = 0;\n  for (int t = 0; t \u003c n; t++) { share[t] = expf(score[t]); total += share[t]; }\n  for (int t = 0; t \u003c n; t++) share[t] /= total;\n}\n\n// Every letter asks in turn, and sees only the first `seen` keys.\nvoid table(int look_ahead) {\n  printf(\"            a      b      c\\n\");\n  for (int asks = 0; asks \u003c 3; asks++) {\n    int seen = asks + 1;\n    if (look_ahead) seen = 3;\n    float score[3], share[3] = {0, 0, 0};\n    for (int t = 0; t \u003c seen; t++)\n      score[t] = (query[asks * 2] * key[t * 2] +\n                  query[asks * 2 + 1] * key[t * 2 + 1]) / sqrtf(2.0f);\n    softmax(score, share, seen);\n    printf(\"  %c asks\", 'a' + asks);\n    for (int t = 0; t \u003c 3; t++) printf(\"  %.3f\", share[t]);\n    printf(\"\\n\");\n  }\n}\n\nint main() {\n  printf(\"no letter looks ahead:\\n\");\n  table(0);\n  printf(\"every letter sees everything:\\n\");\n  table(1);\n}\n"};
+  const programs = {"ch10_average":"#include \u003ccstdio>\n\n// Two numbers for each letter: a, b, c.\nfloat letter[6] = {1, 0,   0, 1,   1, 1};\n// Two numbers for each place: 1st, 2nd, 3rd.\nfloat place[6] = {0, 0,   0.25f, 0.125f,   0.5f, 0.25f};\n\nvoid average(const char* word, int n, int with_place) {\n  float sum[2] = {0, 0};\n  for (int t = 0; t \u003c n; t++)\n    for (int i = 0; i \u003c 2; i++) {\n      sum[i] += letter[(word[t] - 'a') * 2 + i];\n      if (with_place) sum[i] += place[t * 2 + i];\n    }\n  printf(\"  %c%c -> (%.4f, %.4f)\\n\", word[0], word[1], sum[0] / n, sum[1] / n);\n}\n\nint main() {\n  printf(\"letters only:\\n\");\n  average(\"ab\", 2, 0);\n  average(\"ba\", 2, 0);\n  printf(\"place added to each letter:\\n\");\n  average(\"ab\", 2, 1);\n  average(\"ba\", 2, 1);\n}\n","ch10_attend":"#include \u003ccmath>\n#include \u003ccstdio>\n\n// Two numbers for each letter (a, b, c) and for each place (1st, 2nd, 3rd).\nfloat letter[6] = {1, 0,   0, 1,   1, 1};\nfloat place[6] = {0, 0,   0.25f, 0.125f,   0.5f, 0.25f};\n\n// Three tables of 2 x 2 weights, one row after the other.\nfloat Wq[4] = {2, 0,   0, 1};   // makes the query\nfloat Wk[4] = {1, 0,   1, 1};   // makes a key\nfloat Wv[4] = {1, 1,   0, 1};   // makes a value\n\n// out = W times in: two dot products.\nvoid times(const float* W, const float* in, float* out) {\n  for (int i = 0; i \u003c 2; i++) out[i] = W[i * 2] * in[0] + W[i * 2 + 1] * in[1];\n}\n\n// The softmax of chapter 8.\nvoid softmax(const float* score, float* share, int n) {\n  float total = 0;\n  for (int t = 0; t \u003c n; t++) { share[t] = expf(score[t]); total += share[t]; }\n  for (int t = 0; t \u003c n; t++) share[t] /= total;\n}\n\n// The last letter of the word asks. Every letter up to it gives its key and value.\nvoid attend(const char* word, int with_place) {\n  float x[6], query[2], key[6], value[6], score[3], share[3];\n  float result[2] = {0, 0};\n  int n = 3;\n  for (int t = 0; t \u003c n; t++) {\n    for (int i = 0; i \u003c 2; i++) {\n      x[t * 2 + i] = letter[(word[t] - 'a') * 2 + i];\n      if (with_place) x[t * 2 + i] += place[t * 2 + i];\n    }\n    times(Wk, &x[t * 2], &key[t * 2]);\n    times(Wv, &x[t * 2], &value[t * 2]);\n  }\n  times(Wq, &x[(n - 1) * 2], query);\n\n  for (int t = 0; t \u003c n; t++)\n    score[t] = (query[0] * key[t * 2] + query[1] * key[t * 2 + 1]) / sqrtf(2.0f);\n  softmax(score, share, n);\n  for (int t = 0; t \u003c n; t++)\n    for (int i = 0; i \u003c 2; i++) result[i] += share[t] * value[t * 2 + i];\n\n  printf(\"%s  query (%.2f, %.2f)\\n\", word, query[0], query[1]);\n  for (int t = 0; t \u003c n; t++)\n    printf(\"  %c: key (%.2f, %.2f) value (%.2f, %.2f) score %.3f share %.3f\\n\",\n           word[t], key[t * 2], key[t * 2 + 1], value[t * 2], value[t * 2 + 1],\n           score[t], share[t]);\n  printf(\"  result (%.4f, %.4f)\\n\", result[0], result[1]);\n}\n\nint main() {\n  printf(\"letters only\\n\");\n  attend(\"abc\", 0);\n  attend(\"bac\", 0);\n  printf(\"\\nplace added to each letter\\n\");\n  attend(\"abc\", 1);\n  attend(\"bac\", 1);\n}\n","ch10_scale":"#include \u003ccmath>\n#include \u003ccstdio>\n\nvoid shares(float grown, float divide_by) {\n  float dot[3] = {3, 1, 4};  // the three dot products of the example\n  float share[3], total = 0;\n  for (int t = 0; t \u003c 3; t++) {\n    share[t] = expf(dot[t] * grown / divide_by);\n    total += share[t];\n  }\n  for (int t = 0; t \u003c 3; t++) printf(\"  %.4f\", share[t] / total);\n  printf(\"\\n\");\n}\n\nint main() {\n  int d[2] = {2, 32};\n  for (int n = 0; n \u003c 2; n++) {\n    float grown = sqrtf(d[n] / 2.0f);   // dot products this much larger\n    printf(\"with %d numbers per key, shares of a, b, c\\n\", d[n]);\n    printf(\"  as they are:       \");\n    shares(grown, 1);\n    printf(\"  divided by root %d:\", d[n]);\n    shares(grown, sqrtf(d[n]));\n  }\n}\n","ch10_ahead":"#include \u003ccmath>\n#include \u003ccstdio>\n\n// Keys and queries of the letters a, b, c, worked out above.\nfloat query[6] = {2, 0,   0, 1,   2, 1};\nfloat key[6]   = {1, 1,   0, 1,   1, 2};\n\nvoid softmax(const float* score, float* share, int n) {\n  float total = 0;\n  for (int t = 0; t \u003c n; t++) { share[t] = expf(score[t]); total += share[t]; }\n  for (int t = 0; t \u003c n; t++) share[t] /= total;\n}\n\n// Every letter asks in turn, and sees only the first `seen` keys.\nvoid table(int look_ahead) {\n  printf(\"            a      b      c\\n\");\n  for (int asks = 0; asks \u003c 3; asks++) {\n    int seen = asks + 1;\n    if (look_ahead) seen = 3;\n    float score[3], share[3] = {0, 0, 0};\n    for (int t = 0; t \u003c seen; t++)\n      score[t] = (query[asks * 2] * key[t * 2] +\n                  query[asks * 2 + 1] * key[t * 2 + 1]) / sqrtf(2.0f);\n    softmax(score, share, seen);\n    printf(\"  %c asks\", 'a' + asks);\n    for (int t = 0; t \u003c 3; t++) printf(\"  %.3f\", share[t]);\n    printf(\"\\n\");\n  }\n}\n\nint main() {\n  printf(\"no letter looks ahead:\\n\");\n  table(0);\n  printf(\"every letter sees everything:\\n\");\n  table(1);\n}\n"};
   for (const el of document.querySelectorAll('[data-program]')) mountIde(el, { file: el.dataset.program + '.cpp', source: programs[el.dataset.program] });
 }
 </script>

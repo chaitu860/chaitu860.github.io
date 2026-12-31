@@ -379,6 +379,7 @@ figcaption{font-style:italic;color:var(--faint);font-size:1rem;line-height:1.55;
   td,th{padding-right:.6rem}
 }
 .film{isolation:isolate}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 /* listings: code that is shown, not run */
 pre.list{max-width:31rem;margin:.3rem auto 1.4rem;font:.82rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.1rem 0 .1rem 1rem}
 .prose pre.list{margin-left:0}
@@ -531,7 +532,7 @@ function letters(F, S, mark){
 
 /* 1: count what follows t, then divide */
 const filmCount = {n:6, move:k => k < 4 ? 950 : 1200, pause:k => [450,450,450,1300,1500][k] ?? 1100, end:3400,
-caps:["Every t in the sentence. The last one has nothing after it.","The letter after the first t is h. Put it on the h pile.","After the t of cat comes a space.","After the t of sat, a space again.","After the t of the, an h. Four letters in all.","Divide each pile by the four: that is its share.","The shares are chances. Laid end to end they make exactly 1."],
+caps:["Here is every t in the sentence. Nothing comes after the last one.","After the first t comes h. So h gets 1.","After the t of cat comes a space.","After the t of sat comes a space again.","After the t of the comes h. That makes four letters.","Now divide each count by 4. The result is that letter’s share.","The shares are chances. Put end to end, they make exactly 1."],
 frame(F, t){
   const S = sentence(), s = k => step(t,k);
   letters(F, S, i => TEXT[i] === "t");
@@ -568,17 +569,17 @@ const followers = q => { const o = []; for (let i = 0; i < TEXT.length - 1; i++)
 const filmWrite = {n:17,
 move:k => [800,650,650,650,700,800,750, 2400,700,850,750, 1200,700,650, 1200,700,650][k] ?? 700,
 pause:k => [150,150,150,450,350,700,300, 300,450,700,300, 150,500,150, 150,500][k] ?? 300, end:3000,
-caps:["The question: what comes after t? Read the text, one pair at a time.",
-"t then h: one for h.","t then space: one for space.","t then space again.","t then h. The text is finished.",
-"Divide by the total, 4. Each letter gets a share of the line from 0 to 1.",
-"Draw a number from 0 to 1. It is 0.123, inside the share of space.",
-"So write a space. Now the space is the question.",
-"Read the text again, counting what follows a space.",
-"Five letters, one time each: a fifth of the line each.",
-"The draw is 0.622, which falls in the share of s.",
-"Write s. What comes after s?",
-"Only a ever followed s.","a takes the whole line, so any draw gives a.","Write a. What comes after a?",
-"Only t ever followed a, three times.","The draw gives t.","It has written “t sat”, one question at a time."],
+caps:["What comes after t? We read the text two letters at a time.",
+"t then h, so h gets one.","t then space, so space gets one.","t then space again.","t then h. That’s the end of the text.",
+"Divide by the total, 4. Each letter gets its share of the line from 0 to 1.",
+"Pick a number from 0 to 1. It’s 0.123, which lands on space.",
+"So we write a space. Now we ask about the space.",
+"Read the text again. This time, count what comes after a space.",
+"Five letters, once each, so each gets a fifth of the line.",
+"The number is 0.622, which lands on s.",
+"We write s. What comes after s?",
+"Only a ever came after s.","a has the whole line, so any number gives a.","We write a. What comes after a?",
+"Only t ever came after a, three times.","So the number gives t.","The program has written “t sat”, one question at a time."],
 frame(F, t){
   const s = k => step(t,k);
   // which round, and where in it
@@ -664,7 +665,7 @@ frame(F, t){
 
 /* 3: a second letter tells the two kinds of t apart */
 const filmTwo = {n:5, move:1100, pause:k => [1500,900,900,1100][k] ?? 1100, end:3600,
-caps:["With one letter of memory, all these t’s are the same question.","Widen the memory to two letters. Now they differ: space t, and at.","The t of the second “the” has a space before it. An h followed.","The t of cat has an a before it. A space followed.","So did a space after the t of sat.","Two questions now, and each has only one answer. (The first t has no letter before it, and the last none after.)"],
+caps:["If we remember one letter, all these t’s look the same.","Now remember two letters: “space t” and “at” are different.","The second “the” has a space before its t. Then came h.","The t of cat has an a before it. Then came a space.","The t of sat did the same: a space came next.","Two questions, one answer each. (First t: nothing before. Last t: nothing after.)"],
 frame(F, t){
   const S = sentence(), s = k => step(t,k), grow = s(0);
   letters(F, S, i => TEXT[i] === "t");
@@ -720,7 +721,7 @@ function drawRows(g, w, h, {grow, lit, used}){
   }
 }
 const filmGrow = {n:4, move:k => k === 0 ? 1600 : 1400, pause:k => [1200,2000,2200][k] ?? 1100, end:4200,
-caps:["One letter back: the table has 27 rows. Each square is one row.","Two letters back: each of those becomes 27, which makes 729 rows.","The 154 that the 40,000 letters ever reached are filled in.","Three letters back: 27 whole squares like that one, 19,683 rows, 363 of them reached.","Ten letters back. The text can reach a few thousand rows out of 206 million million."],
+caps:["Look back one letter: 27 rows. Each small square is one row.","Look back two letters: each row splits into 27. That’s 729 rows.","The 40,000 letters only ever reached these 154 rows.","Three letters back: 27 squares like that one. 19,683 rows, 363 reached.","Ten letters back: a few thousand rows reached, out of 206 million million."],
 frame(F, t){
   const s = k => step(t,k), grow = s(0), lit = s(1), three = s(2), ten = s(3);
   const side = sz(324, 324), top = 66;
@@ -747,83 +748,311 @@ frame(F, t){
   }
 }};
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const GROUPS = ["Counting","Writing","One letter is not enough","Where counting stops"];
 const list = s => `<pre class="list">${s}</pre>`;
 
 const PARTS = [
 /* 1 */ {g:0, q:"What could come after a t?", body:[
-P(`So far the numbers in our programs have been handed to us. The second part of this series builds something that has to find its own: a small program that writes. We start with the smallest version of the task. Here is all the text it has ever seen:`),
-list(`the cat sat on the mat`),
-P(`Someone writes a <code>t</code> and asks what comes next. Nothing about spelling or cats is available to the program, only that line. What could it honestly answer? It can look for every <code>t</code> in the line and see what stood after it. There are five. The last one ends the text, so nothing stands after it. The other four are each followed by something, and collecting those is all the work there is.`),
+P(`Until now, we typed the numbers into our programs ourselves. In the second part of this series we build a program that has to find its own numbers. It’s a small program that writes.
+
+<h3>What is the smallest version of that job?</h3>
+
+We give the program one short line of text:
+
+<pre class="list">the cat sat on the mat</pre>
+
+This line is all the program has ever seen.
+
+<h3>Now someone writes a <code>t</code>. What comes next?</h3>
+
+The program knows nothing about spelling or cats. It only has that one line. So what can it do? It can find every <code>t</code> in the line and look at the letter after it.
+
+<h3>How many <code>t</code>’s are there?</h3>
+
+There are five. The last <code>t</code> ends the line, so nothing comes after it. That leaves four:
+
+<pre class="list">the  →  after t: h
+cat  →  after t: space
+sat  →  after t: space
+the  →  after t: h</pre>
+
+In the film below, watch the letter after each <code>t</code> drop into a pile.`),
 {film:filmCount},
-P(`A space came after <code>t</code> twice, and <code>h</code> came twice. No other letter ever did. These are <em>counts</em>, and a count on its own is hard to compare: twice is a lot among four and hardly anything among four thousand. Dividing each count by the total removes that difficulty. 2 ÷ 4 is 0.5 for the space and 0.5 for <code>h</code>, and every other letter gets 0 ÷ 4, which is 0.
+P(`The film showed two piles. A space came after <code>t</code> 2 times, and <code>h</code> came 2 times. No other letter ever did. These numbers are called <em>counts</em>.
 
-Numbers made this way are never below 0, and together they always add up to exactly 1, because the counts add up to the total we divided by. We will call them <em>chances</em> (the usual word is probabilities). A chance of 0.5 says that in the text we counted, half the time.
+<h3>Is 2 a lot?</h3>
 
-The program is the loop you would expect. <code>count</code> is an array with one place for each character, and the character itself serves as the index, since a <code>char</code> is a small number.`),
+It depends on the total. 2 out of 4 is a lot, but 2 out of 4,000 is very little. So we divide each count by the total:
+
+<pre class="list">space:         2 ÷ 4 = 0.5
+h:             2 ÷ 4 = 0.5
+any other one: 0 ÷ 4 = 0</pre>
+
+<h3>What’s special about these new numbers?</h3>
+
+None of them is below 0. Together they always add up to exactly 1, because the counts add up to the total we divided by.
+
+We’ll call these numbers <em>chances</em> (the usual word is probabilities). A chance of 0.5 means that in the text we counted, it happened half the time.
+
+<h3>How does a program count this?</h3>
+
+It keeps an array called <code>count</code>, with one place for each character. A <code>char</code> is a small number, so we can use the character itself as the index:
+
+<pre class="list">if (text[i] == 't') {
+  count[text[i + 1]]++;
+  total++;
+}</pre>
+
+So if the next letter is <code>h</code>, the count for <code>h</code> goes up by one.
+
+Run the program below. You should see the same two letters, space and <code>h</code>, each with chance 0.50.`),
 {ide:'<div class="ide-slot" data-program="ch7_count"></div>'}]},
 
 /* 2 */ {g:1, q:"Two answers are possible. Which one do you write?", body:[
-P(`Suppose we want more than a list of chances: we want text. The obvious rule is to write whichever letter has the largest chance. Here that fails at once, because space and <code>h</code> are tied, so say that a tie goes to the one that comes first in the alphabet, with the space before <code>a</code>. Follow the rule. After <code>t</code> comes a space. After a space, five different letters each happened once (<code>c</code>, <code>m</code>, <code>o</code>, <code>s</code>, <code>t</code>), so the tie goes to <code>c</code>. After <code>c</code> only <code>a</code> was ever seen, after <code>a</code> only <code>t</code>, and after <code>t</code> we write a space again. The program writes <code>t cat cat cat cat</code> and will do so for ever. The <code>s</code>, the <code>m</code> and the <code>h</code> are in the table and can never come out.
+P(`We have chances now. But we want the program to write text, so it has to pick one letter.
 
-So the chances should be used as chances. Give each letter a stretch of the line from 0 to 1 that is as long as its chance, one after another. Then draw a number somewhere from 0 to 1, and write the letter in whose stretch it lands. A letter with chance 0.5 owns half the line and is written about half the time; one with chance 0 owns nothing and is never written. The drawing is done by a few lines that scramble a number into a new one on every call, the same ones in the same order each time the program starts, so a run can be repeated.
+<h3>Why not always pick the biggest chance?</h3>
 
-Then comes the step that turns a guess into writing. The letter just written is now the last letter, so it becomes the next question, and the same count, divide and draw answers it.`),
+Let’s try it. Here the space and <code>h</code> are tied at 0.5. So we make a rule for ties: the one that comes first in the alphabet wins, and the space comes before <code>a</code>. So after <code>t</code> we write a space.
+
+<h3>What comes after a space?</h3>
+
+Five letters came after a space, once each: <code>c</code>, <code>m</code>, <code>o</code>, <code>s</code> and <code>t</code>. It’s a tie again, so <code>c</code> wins.
+
+<h3>And after that?</h3>
+
+<pre class="list">after c, only a was ever seen
+after a, only t
+after t, the space wins again</pre>
+
+So we’re back where we started. The program writes <code>t cat cat cat cat</code> and goes on for ever. The <code>s</code>, the <code>m</code> and the <code>h</code> are in the table, but they can never come out.
+
+<h3>So what should we do with the chances?</h3>
+
+We should use them as chances. Take a line from 0 to 1, and give each letter a piece as long as its chance. After <code>t</code>, it looks like this:
+
+<pre class="list">0              0.5              1
+|---- space ----|------ h -------|</pre>
+
+Then pick a number somewhere from 0 to 1. Whichever piece the number lands in, we write that letter.
+
+<h3>Why is this better?</h3>
+
+A letter with chance 0.5 owns half the line, so it gets written about half the time. A letter with chance 0 owns nothing, so it never gets written.
+
+<h3>Where does the number come from?</h3>
+
+A few lines of code scramble a number into a new one on every call. They give the same numbers in the same order each time the program starts. So we can repeat a run.
+
+<h3>We wrote one letter. What now?</h3>
+
+The letter we just wrote is now the last letter. So it becomes the next question, and we count, divide and pick again. This loop is what turns guessing into writing.
+
+In the film below, the program starts from <code>t</code> and writes three more letters this way.`),
 {film:filmWrite},
-P(`The program below does exactly this for sixty letters. Its table holds every question at once: 27 rows, one for each letter that might have come last (26 letters and the space), and in each row 27 counts, one for each letter that might follow. It is chapter 3's table laid out in one long row, so the count for “<code>b</code> after <code>a</code>” sits at <code>a × 27 + b</code>.
+P(`So the film showed one small loop: ask about the last letter, count, divide, pick, write. The program below runs that loop sixty times.
 
-In the draw it takes one shortcut. In place of dividing every count by the total, it multiplies the drawn number by the total, and then walks along the counts until it has passed that point. The shares are the same, only measured in counts.`),
+<h3>Where does it keep the counts for every question?</h3>
+
+It needs one row for each letter that might have come last: 26 letters and the space, so 27 rows. Each row holds 27 counts, one for each letter that might come next.
+
+<h3>How is that stored?</h3>
+
+It’s the table from chapter 3, laid out in one long row. The space is number 0, <code>a</code> is 1, <code>b</code> is 2, and so on. So the count for “<code>b</code> after <code>a</code>” sits at <code>a × 27 + b</code>:
+
+<pre class="list">1 × 27 + 2 = 29</pre>
+
+<h3>Does the program divide every count by the total?</h3>
+
+No, it takes a shortcut. It multiplies the picked number by the total instead. Say we’re after <code>t</code>, the total is 4, and the number is 0.6:
+
+<pre class="list">0.6 × 4 = 2.4
+space has 2:  2.4 is past it, 0.4 left
+h has 2:      0.4 is inside, write h</pre>
+
+The letters in between have 0 counts, so they are skipped. The shares are the same as before, only measured in counts.
+
+Run it and read the two lines it writes. Look for the word <code>sathe</code>.`),
 {ide:'<div class="ide-slot" data-program="ch7_write"></div>'},
-P(`Nobody typed <code>sathe</code>. Each pair of neighbouring letters in it was seen in the original line, but the whole was never there.`)]},
+P(`<h3>Where did <code>sathe</code> come from?</h3>
+
+Nobody typed it. The program saw each pair of neighbouring letters in our line (<code>sa</code>, <code>at</code>, <code>th</code>, <code>he</code>). But it never saw the whole word.`)]},
 
 /* 3 */ {g:1, q:"Is this really a language model?", body:[
-P(`It is. A <em>language model</em> is something that, given the text so far, gives a chance to each thing that could come next. Ours looks at only the last letter of the text so far, and its knowledge is a table of counts, but it answers that question, and by answering it again and again it writes.
+P(`Yes, it is. Look at what our program does: you give it the text so far, and it gives a chance to each thing that could come next. Anything that does this is called a <em>language model</em>.
 
-The idea is older than the computers it now runs on. In 1948 Claude Shannon, founding the theory of information, built exactly such approximations to English, with an alphabet of 26 letters and a space. He did not have a program. For the one-letter case he opened a book at random, picked a letter, opened it elsewhere, read until he met that letter again, and wrote down the one that followed it, then went looking for that one. His sample begins <code>ON IE ANTSOUTINYS ARE T INCTORE</code>.
+<h3>But ours is so small. Does it still count?</h3>
 
-A longer text gives a richer table. The writing below came from counts of 40,006 letters of little sentences such as <em>the girl gave the dog milk</em>, put together by a small program from a few sentence patterns, so it says nothing about real English. The method is the one you just ran, too large for the editor here, which cannot read files. This output was recorded from a build with a real compiler on a recent Mac (Apple M2).`),
-list(`boke me fid trid ox the theroome ban
+It does. Ours looks at only the last letter, and all it knows is a table of counts. But it answers that same question, and by answering it again and again, it writes.
+
+<h3>Is this a new idea?</h3>
+
+No, it’s older than the computers it now runs on. In 1948, Claude Shannon was founding the theory of information. He built exactly this kind of imitation of English, using 26 letters and a space.
+
+<h3>How did he do it without a program?</h3>
+
+He used a book. For the one-letter case, he opened it at random and picked a letter. Then he opened it somewhere else, read until he met that letter again, and wrote down the letter after it. Then he went looking for that new letter.
+
+His sample begins like this:
+
+<pre class="list">ON IE ANTSOUTINYS ARE T INCTORE</pre>
+
+<h3>What happens if our program reads a longer text?</h3>
+
+The table gets richer. We made counts from 40,006 letters of little sentences such as <em>the girl gave the dog milk</em>. A small program put those sentences together from a few sentence patterns, so they tell us nothing about real English.
+
+The method is the one you just ran. This version is too large for the editor here, which can’t read files. So the output below was recorded from a build with a real compiler on a recent Mac (Apple M2).
+
+<pre class="list">boke me fid trid ox the theroome ban
 traigoy thed the ptathe wle fo gilee
 brare thed athe jun ond an fr t d the
 then hendoonthedorl goven cavepig
 satathe tackeraren tox biepthedonde
-wathe heded boan c`),
-P(`It is nonsense, and yet it is not random. The pieces are short, <code>the</code> turns up again and again, and most neighbours are neighbours that the text really had. The models behind chat assistants such as ChatGPT are asked this same question, what comes next, about pieces of words where ours asks about single letters. They have read vastly more text and they look much further back, and further training then shapes them into assistants. What they cannot be is a table of counts, and the rest of this chapter is about why.`)]},
+wathe heded boan c</pre>
+
+<h3>Isn’t that just nonsense?</h3>
+
+It is nonsense, but it isn’t random. The pieces are short, <code>the</code> shows up again and again, and most letters sit next to letters they really sat next to in the text.
+
+<h3>What does this have to do with ChatGPT?</h3>
+
+The models behind chat assistants such as ChatGPT are asked the same question: what comes next? They ask it about pieces of words, where ours asks about single letters. They have read vastly more text, they look much further back, and more training then turns them into assistants.
+
+<strong>But they can’t be a table of counts, and the rest of this chapter is about why.</strong>`)]},
 
 /* 4 */ {g:2, q:"Which t is this?", body:[
-P(`Look again at what the small program wrote: <code>cathe</code>. After <code>cat</code> it went on with an <code>h</code>, as if the word were <code>the</code>. The counting was done correctly. The trouble is that the program had only the letter <code>t</code> to go on, and the <code>t</code> of <em>cat</em> and the <code>t</code> of <em>the</em> are the same letter. Their followers went into the same row, and the chances are a blend of two situations that we can tell apart at a glance.
+P(`Look again at what the small program wrote: <code>cathe</code>. After <code>cat</code>, it went on with an <code>h</code>, as if the word were <code>the</code>.
 
-What would the program need in order to tell them apart? Only the letter before. Count what follows each <em>pair</em> of letters, and “space, t” gets one row while “a, t” gets another.`),
+<h3>Did it count wrong?</h3>
+
+No, the counting was correct. The problem is that the program only had the letter <code>t</code> to go on. The <code>t</code> of <em>cat</em> and the <code>t</code> of <em>the</em> are the same letter.
+
+<h3>Why does that matter?</h3>
+
+Because the letters after both of them went into the same row. So the chances are a mix of two situations, even though we can tell those situations apart at a glance.
+
+<h3>What would the program need to tell them apart?</h3>
+
+Only the letter before. We count what comes after each <em>pair</em> of letters:
+
+<pre class="list">"space, t"  →  its own row
+"a, t"      →  its own row</pre>
+
+In the film below, watch the letters after each <code>t</code> go into two separate rows.`),
 {film:filmTwo},
+P(`The film showed that with two letters, each row has only one answer. The program below does this count.
+
+In its output, look at the first two lines. The lines after them are for the next section.`),
 {ide:'<div class="ide-slot" data-program="ch7_two"></div>'},
-P(`After <code>at</code> comes a space, both times. After “space, t” comes an <code>h</code>; it was counted once, because the first <code>the</code> begins the text and has no space before it. (The last two parts of the output are for the next section.) On the longer text, the same writing with two letters of memory gives this, again recorded from a real compiler:`),
-list(`the the fox ran and the dog rander
+P(`After <code>at</code> comes a space, both times. After “space, t” comes an <code>h</code>.
+
+<h3>Why is that <code>h</code> counted only once? There are two <code>the</code>’s.</h3>
+
+Because the first <code>the</code> starts the text. It has no space before it.
+
+<h3>What does writing look like with two letters?</h3>
+
+Here is the same longer text, with the program remembering two letters. This is again recorded from a real compiler:
+
+<pre class="list">the the fox ran and the dog rander
 then home the then the dowl jumped the
 cat the gat tooked the younder my gave
 gave dog cow home hid gir the milker
 the dog the the the way the carme gave
-pig ran the`),
-P(`Nearly every word is now a word, or close to one. One more letter of memory did all of that.`)]},
+pig ran the</pre>
+
+<strong>Nearly every word is now a word, or close to one.</strong> One more letter of memory did all of that.`)]},
 
 /* 5 */ {g:3, q:"Then why not look back ten letters?", body:[
-P(`If two letters are so much better than one, ten ought to be splendid. Count the rows the table needs. Looking back one letter there is a row for each of the 27 letters. Looking back two, each of those 27 splits into 27, one for each letter that could stand before it: 27 × 27 = 729. For three, each of the 729 splits again: 729 × 27 = 19,683. Every extra letter multiplies the table by 27, and ten letters need 27 multiplied by itself ten times, which is 205,891,132,094,649, about 206 million million rows.
+P(`If two letters are so much better than one, ten should be great. So let’s count how many rows the table would need.
 
-At the same time the text does not grow at all. In 40,006 letters there is room for at most 40,006 different stretches, however large the table is.`),
+<h3>How many rows for one letter, and for two?</h3>
+
+For one letter, there is a row for each of the 27. For two, each of those rows splits into 27, one for each letter that could come before it:
+
+<pre class="list">1 letter:   27 rows
+2 letters:  27 × 27  = 729 rows
+3 letters:  729 × 27 = 19,683 rows</pre>
+
+So every extra letter multiplies the table by 27.
+
+<h3>And for ten letters?</h3>
+
+We multiply 27 by itself ten times:
+
+<pre class="list">205,891,132,094,649 rows</pre>
+
+That is about 206 million million.
+
+<h3>Does the text grow too?</h3>
+
+No, the text stays the same size. 40,006 letters have room for at most 40,006 different stretches, however large the table is.
+
+In the film below, the table grows while the text doesn’t. The filled squares are rows the text actually reached.`),
 {film:filmGrow},
-P(`Of 729 two-letter rows the text reached 154. Of 14,348,907 five-letter rows it reached 976, and of the ten-letter rows 4,487. Our made-up sentences repeat themselves far more than real writing does, but real writing would not rescue the table: it too can fill at most one row for each letter read.
+P(`So the table grows very fast, and almost all of it stays empty. Here is how many rows the text reached:
 
-An empty row is not a small chance. Ask the small program what follows <code>og</code>. The pair never occurred, every count in its row is 0, the total is 0, and 0 ÷ 0 is not a number. One could repair this by pretending that every letter had been seen a tiny number of times in every row (the textbooks call it smoothing). Then an empty row gives all 27 letters the same chance, which is to say that it knows nothing. One could also fall back on a shorter row whenever the longer one is empty or has seen very little, and this is a better repair than it sounds. We tried it on the made-up sentences, looking up to twelve letters back, keeping only the rows that occur, and leaning on the shorter rows wherever a long one was thin. Counting then predicts new sentences of the same kind almost as well as the best model later in this series. On text that repeats itself this much, counting is hard to beat.
+<pre class="list">letters back   rows reached
+2              154 of 729
+5              976 of 14,348,907
+10             4,487</pre>
 
-It works because nearly everything that comes next has been seen before, letter for letter. Real writing is far more varied, and the longer the stretch, the more often it is new. Would more text help? To see each ten-letter row even once would take at least 206 million million letters, about 206 terabytes at a byte each, and seeing a row once says very little about what usually follows. The table itself, with 27 counts of 4 bytes in every row, would need over 22,000 terabytes.
+<h3>Is that only because our sentences are made up?</h3>
 
-But the real trouble is not the size. To the table, two rows have nothing to do with each other. Having counted a great deal about what follows “the ca” tells it nothing about “the do”. We would like something far smaller than the table, in which what is learned in one place can be used in another. But counting is the only way we have of finding good numbers. A count goes up by one when something happens, and it has no way of adjusting a number that several rows share.`)]},
+Our made-up sentences do repeat far more than real writing does. But real writing wouldn’t save the table either. It too can fill at most one row for each letter read.
+
+<h3>What happens at an empty row?</h3>
+
+Ask the small program what comes after <code>og</code>. That pair never occurred, so every count in its row is 0, and the total is 0:
+
+<pre class="list">0 ÷ 0  →  not a number</pre>
+
+<strong>So an empty row doesn’t mean a small chance. It gives no answer at all.</strong>
+
+<h3>Can we patch that?</h3>
+
+One patch is to pretend that every letter was seen a tiny number of times in every row (textbooks call this smoothing). Then an empty row gives all 27 letters the same chance. That means the row knows nothing.
+
+<h3>Is there a better patch?</h3>
+
+Yes. When the longer row is empty, or has seen very little, we use a shorter row. This works better than it sounds.
+
+<h3>How well does it work?</h3>
+
+We tried it on the made-up sentences. We looked up to twelve letters back, kept only the rows that occur, and leaned on the shorter rows wherever a long one had little in it. Then counting predicted new sentences of the same kind almost as well as the best model later in this series.
+
+<strong>On text that repeats itself this much, counting is hard to beat.</strong>
+
+<h3>Why does it work so well there?</h3>
+
+Because nearly everything that comes next has been seen before, letter for letter. Real writing is far more varied. And the longer the stretch you look at, the more often it is new.
+
+<h3>Would more text fix that?</h3>
+
+To see each ten-letter row even once, you’d need at least 206 million million letters. At one byte each, that is about 206 terabytes. And seeing a row once says very little about what usually comes next.
+
+<h3>How big would the table itself be?</h3>
+
+Every row has 27 counts of 4 bytes each. All the rows together would need over 22,000 terabytes.
+
+<h3>So is size the real problem?</h3>
+
+No. The real problem is that two rows have nothing to do with each other. Say the program has counted a lot about what comes after “the ca”. That tells it nothing about “the do”.
+
+<h3>What would we like instead?</h3>
+
+We’d like something far smaller than the table, where what is learned in one place can be used in another.
+
+<h3>Why can’t counting do that?</h3>
+
+A count goes up by one when something happens. Counting has no way to adjust a number that several rows share. And so far, <strong>counting is the only way we have of finding good numbers.</strong>`)]},
 ];
 
 const READING = [
-  ["https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf", "Claude Shannon, A Mathematical Theory of Communication", "sections 2 and 3 build English out of counts, letter by letter and then word by word."],
-  ["https://web.stanford.edu/~jurafsky/slp3/3.pdf", "Jurafsky and Martin, N-gram language models", "the same counting done with words, with sampling and with what to do about zeros."],
-  ["https://github.com/karpathy/nn-zero-to-hero", "Andrej Karpathy, Neural Networks: Zero to Hero", "lecture 2 counts pairs of letters in a list of names, then learns the same table without counting. It uses Python."]];
+  ["https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf", "Claude Shannon, A Mathematical Theory of Communication", "in sections 2 and 3 he builds English from counts, first with letters and then with words."],
+  ["https://web.stanford.edu/~jurafsky/slp3/3.pdf", "Jurafsky and Martin, N-gram language models", "the same counting with words. It also covers picking at random and what to do about zeros."],
+  ["https://github.com/karpathy/nn-zero-to-hero", "Andrej Karpathy, Neural Networks: Zero to Hero", "lecture 2 counts pairs of letters in a list of names. Then it learns the same table without counting. It uses Python."]];
 /* ---------- the page ---------- */
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -861,7 +1090,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Chapter 8 asks how to improve numbers without counting: how a program can start with numbers that are no good, see what really came next, and change them so that it does better. <a href="../chapter-8/">Read chapter 8: How do you learn what you cannot count?</a></p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>So can we improve numbers without counting? In chapter 8, a program starts with bad numbers, sees what really came next, and changes the numbers so that it does better. <a href="../chapter-8/">Read chapter 8: How do you learn what you cannot count?</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time
@@ -5919,7 +6148,7 @@ window.mountIde = mountIde;
 </script>
 <script>
 {
-  const programs = {"ch7_count":"#include \u003ccstdio>\n\nint main() {\n  const char* text = \"the cat sat on the mat\";\n  int count[128] = {};\n  int total = 0;\n\n  // At every t, count the letter that comes straight after it.\n  for (int i = 0; text[i + 1] != '\\0'; i++) {\n    if (text[i] == 't') {\n      count[text[i + 1]]++;\n      total++;\n    }\n  }\n\n  for (int c = 0; c \u003c 128; c++) {\n    if (count[c] > 0) {\n      float chance = (float)count[c] / total;\n      printf(\"t then '%c': %d of %d, chance %.2f\\n\",\n             c, count[c], total, chance);\n    }\n  }\n}\n","ch7_write":"#include \u003ccstdio>\n\nunsigned state = 2024;\n\n// a new number from 0 up to just under 1, different on every call\nfloat random_number() {\n  state = state ^ (state \u003c\u003c 13);\n  state = state ^ (state >> 17);\n  state = state ^ (state \u003c\u003c 5);\n  return (state >> 8) / 16777216.0f;\n}\n\n// 27 letters: 0 is the space, 1 to 26 are a to z\nint number(char c) {\n  if (c == ' ') return 0;\n  return c - 'a' + 1;\n}\n\nint count[729];  // 27 rows of 27: the row is the last letter\n\nint main() {\n  const char* text = \"the cat sat on the mat\";\n  for (int i = 0; text[i + 1] != '\\0'; i++)\n    count[number(text[i]) * 27 + number(text[i + 1])]++;\n\n  int last = number('t');\n  printf(\"t\");\n  for (int i = 0; i \u003c 60; i++) {\n    int total = 0;\n    for (int c = 0; c \u003c 27; c++) total += count[last * 27 + c];\n\n    // draw: pick a point among the counts, and see whose share it fell in\n    float point = random_number() * total;\n    int next = 0;\n    while (point >= count[last * 27 + next]) {\n      point -= count[last * 27 + next];\n      next++;\n    }\n\n    if (next == 0) printf(\" \");\n    else printf(\"%c\", 'a' + next - 1);\n    if (i % 30 == 29) printf(\"\\n\");  // a new line now and then\n    last = next;  // the letter drawn is the next question\n  }\n  printf(\"\\n\");\n}\n","ch7_two":"#include \u003ccstdio>\n\nint main() {\n  const char* text = \"the cat sat on the mat\";\n  int after_at[128] = {};\n  int after_space_t[128] = {};\n  int after_og = 0;\n\n  // The same count, now looking at two letters instead of one.\n  for (int i = 0; text[i + 2] != '\\0'; i++) {\n    if (text[i] == 'a' && text[i + 1] == 't') after_at[text[i + 2]]++;\n    if (text[i] == ' ' && text[i + 1] == 't') after_space_t[text[i + 2]]++;\n    if (text[i] == 'o' && text[i + 1] == 'g') after_og++;\n  }\n\n  for (int c = 0; c \u003c 128; c++) {\n    if (after_at[c] > 0)\n      printf(\"after \\\"at\\\" comes '%c': %d times\\n\", c, after_at[c]);\n    if (after_space_t[c] > 0)\n      printf(\"after \\\" t\\\" comes '%c': %d times\\n\", c, after_space_t[c]);\n  }\n  printf(\"after \\\"og\\\": %d counts in all\\n\", after_og);\n\n  // Looking back: one table row for every possible stretch.\n  double rows = 1;\n  for (int letters = 1; letters \u003c= 10; letters++) {\n    rows *= 27;\n    printf(\"%2d letters: %.0f rows\\n\", letters, rows);\n  }\n}\n"};
+  const programs = {"ch7_count":"#include \u003ccstdio>\n\nint main() {\n  const char* text = \"the cat sat on the mat\";\n  int count[128] = {};\n  int total = 0;\n\n  // At every t, count the letter that comes straight after it.\n  for (int i = 0; text[i + 1] != '\\0'; i++) {\n    if (text[i] == 't') {\n      count[text[i + 1]]++;\n      total++;\n    }\n  }\n\n  for (int c = 0; c \u003c 128; c++) {\n    if (count[c] > 0) {\n      float chance = (float)count[c] / total;\n      printf(\"t then '%c': %d of %d, chance %.2f\\n\",\n             c, count[c], total, chance);\n    }\n  }\n}\n","ch7_write":"#include \u003ccstdio>\n\nunsigned state = 2024;\n\n// a new number from 0 up to just under 1, different on every call\nfloat random_number() {\n  state = state ^ (state \u003c\u003c 13);\n  state = state ^ (state >> 17);\n  state = state ^ (state \u003c\u003c 5);\n  return (state >> 8) / 16777216.0f;\n}\n\n// 27 letters: 0 is the space, 1 to 26 are a to z\nint number(char c) {\n  if (c == ' ') return 0;\n  return c - 'a' + 1;\n}\n\nint count[729];  // 27 rows of 27, one row per last letter\n\nint main() {\n  const char* text = \"the cat sat on the mat\";\n  for (int i = 0; text[i + 1] != '\\0'; i++)\n    count[number(text[i]) * 27 + number(text[i + 1])]++;\n\n  int last = number('t');\n  printf(\"t\");\n  for (int i = 0; i \u003c 60; i++) {\n    int total = 0;\n    for (int c = 0; c \u003c 27; c++) total += count[last * 27 + c];\n\n    // draw: pick a random point in the counts and find whose share it is in\n    float point = random_number() * total;\n    int next = 0;\n    while (point >= count[last * 27 + next]) {\n      point -= count[last * 27 + next];\n      next++;\n    }\n\n    if (next == 0) printf(\" \");\n    else printf(\"%c\", 'a' + next - 1);\n    if (i % 30 == 29) printf(\"\\n\");  // a new line now and then\n    last = next;  // next, ask what follows this letter\n  }\n  printf(\"\\n\");\n}\n","ch7_two":"#include \u003ccstdio>\n\nint main() {\n  const char* text = \"the cat sat on the mat\";\n  int after_at[128] = {};\n  int after_space_t[128] = {};\n  int after_og = 0;\n\n  // The same count, now looking at two letters instead of one.\n  for (int i = 0; text[i + 2] != '\\0'; i++) {\n    if (text[i] == 'a' && text[i + 1] == 't') after_at[text[i + 2]]++;\n    if (text[i] == ' ' && text[i + 1] == 't') after_space_t[text[i + 2]]++;\n    if (text[i] == 'o' && text[i + 1] == 'g') after_og++;\n  }\n\n  for (int c = 0; c \u003c 128; c++) {\n    if (after_at[c] > 0)\n      printf(\"after \\\"at\\\" comes '%c': %d times\\n\", c, after_at[c]);\n    if (after_space_t[c] > 0)\n      printf(\"after \\\" t\\\" comes '%c': %d times\\n\", c, after_space_t[c]);\n  }\n  printf(\"after \\\"og\\\": %d counts in all\\n\", after_og);\n\n  // Looking back: one table row for every possible stretch.\n  double rows = 1;\n  for (int letters = 1; letters \u003c= 10; letters++) {\n    rows *= 27;\n    printf(\"%2d letters: %.0f rows\\n\", letters, rows);\n  }\n}\n"};
   for (const el of document.querySelectorAll('[data-program]')) mountIde(el, { file: el.dataset.program + '.cpp', source: programs[el.dataset.program] });
 }
 </script>

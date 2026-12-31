@@ -18,6 +18,13 @@ hide:
     </a>
   </li>
   <li>
+    <a href="experiments/cache-hit-answers/">
+      <span class="series-list__name">Cache test</span>
+      <span class="series-list__desc">Does reusing the KV cache make the answers worse? A small vLLM experiment on two models, with what it shows and what it does not. 1 article.</span>
+      <span class="series-list__state">Ready</span>
+    </a>
+  </li>
+  <li>
     <a href="lmcache/">
       <span class="series-list__name">LMCache</span>
       <span class="series-list__desc">How LMCache stores and reuses the KV cache of LLM prompts, from first principles to the system design. 9 articles.</span>

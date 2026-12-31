@@ -324,6 +324,9 @@ h2::before{content:"";display:block;width:3.2rem;border-top:3px solid var(--ink)
 h1 code{font-size:.92em}
 .film .c{white-space:nowrap}
 p{max-width:31em;margin-bottom:1.05rem}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
+pre.list{max-width:31rem;margin:.3rem auto 1.4rem;font:.82rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.1rem 0 .1rem 1rem}
+.prose pre.list{margin-left:0}
 strong{font-weight:400;border-bottom:2px solid var(--frac)}
 em{font-style:italic}
 ul{padding-left:1.1rem}
@@ -376,6 +379,7 @@ figcaption{font-style:italic;color:var(--faint);font-size:1rem;line-height:1.55;
   figure{margin-left:-8px;margin-right:-8px}
   .film{height:var(--hp)}
   figcaption{padding:0 10px}
+  pre.list{font-size:14px;padding-left:0}
   td,th{padding-right:.6rem}
 }
 </style>
@@ -576,7 +580,7 @@ function marker(F, y, x0, x1){
 
 const S = [
 /* 1 */ {g:0, h:300, hp:290, n:4, pause:900,
-caps:["Memory holds 3 and 4. Nothing in it can multiply.","The processor fetches the 3.","Then it fetches the 4.","Its multiplying circuit makes 12.","The 12 is put back into memory, as c."],
+caps:["Memory holds 3 and 4. It can't multiply them.","The processor fetches the 3.","Then it fetches the 4.","Its multiplying circuit makes 12.","The 12 is put back into memory, as c."],
 frame(F, t){
   const xs = [-1,0,1].map(k => W/2 + k*sz(210,118)), my = 240, top = 86, cw = sz(130,96), ch = sz(52,44);
   area(F, "cpu", W/2, 78, sz(560, W-12), 124);
@@ -594,7 +598,7 @@ frame(F, t){
 }},
 
 /* 2 */ {g:0, h:330, hp:330, n:4, pause:1000, move:k => [1500,900,900,1600][k],
-caps:["One multiplying circuit. Memory is very large.","A number has to come all the way to it.","It waits in a place right next to the circuit.","From far memory: about 80 ns.","From the nearest store: about 1 ns."],
+caps:["One multiplying circuit. Memory is very large.","So a number has to come to the circuit.","It waits in a place right next to the circuit.","From far memory: about 80 ns.","From the nearest store: about 1 ns."],
 frame(F, t){
   const cols = narrow() ? 14 : 30, rows = 5, c = Math.min((W-20)/cols, 24), x0 = W/2 - (cols-1)*c/2, y0 = 150;
   for (let r=0;r<rows;r++) for (let k=0;k<cols;k++) F.rect(`m${r}-${k}`, x0 + k*c, y0 + r*c, c-3, c-3, PAPER, {bd:LIGHT, bw:1});
@@ -633,7 +637,7 @@ frame(F, t){
 }},
 
 /* 3 */ {g:1, h:520, hp:520, n:9, move:k => k % 2 ? 1000 : (k === 6 ? 900 : 600), pause:k => k % 2 ? 1100 : 250,
-caps:["a is 3.0, b is 4.0. The work is four steps.","Step 1. The processor reads the instruction at …4b4.","a's four bytes are copied into register s0.","Step 2. The address moves on by 4, to …4b8.","b's four bytes are copied into register s1.","Step 3, at …4bc: multiply.","Both registers feed the circuit.","The result, 12.0, lands in s0.","Step 4, at …4c0: put it back.","Four bytes go from s0 into c."],
+caps:["a is 3.0, b is 4.0. There are four steps.","Step 1. The processor reads the instruction at …4b4.","The four bytes of a are copied into register s0.","Step 2. The address moves on by 4, to …4b8.","The four bytes of b are copied into register s1.","Step 3, at …4bc: multiply.","Both registers feed the circuit.","The result, 12.0, goes into s0.","Step 4, at …4c0: put the result back.","Four bytes go from s0 into c."],
 frame(F, t){
   const names = ["bring a into s0","bring b into s1","s0 × s1, into s0","put s0 into c"], adr = ["…4b4","…4b8","…4bc","…4c0"];
   const lw = sz(380, W-16), lx = W/2 - lw/2, ry = i => 36 + i*34;
@@ -694,15 +698,15 @@ frame(F, t){
 }},
 
 /* 5a */ {g:3, h:360, hp:320, n:10, move:k => [1000,800,1100,800,1100,1000,1000,1000,1400,900][k], pause:k => [700,700,1400,600,1400,900,1100,1200,1800,800][k], end:3600,
-caps:["sum(2) is handed 2. There is one place for n.","It writes its 2 there.","It calls sum(1) and waits.","sum(1) writes 1 into the same place. The 2 is gone.","It calls sum(0) and waits.","sum(0) writes 0. It has nothing to add.","sum(0) hands 0 back.","sum(1) reads the place for its own number. It finds 0.","sum(1) hands 0 back.","sum(2) comes back for its 2. The place holds 0.","0 + 0: the answer is 0, and not 3."],
+caps:["sum(2) is given 2. There is one place for n.","sum(2) writes its 2 there.","It calls sum(1) and waits.","sum(1) writes 1 into the same place. The 2 is gone.","It calls sum(0) and waits.","sum(0) writes 0. It has nothing to add.","sum(0) returns 0.","sum(1) reads the place for its own n. It finds 0.","sum(1) returns 0.","sum(2) reads the place for its 2. It holds 0.","0 + 0: the answer is 0, not 3."],
 frame(F, t){ sumRun(F, t, true); }},
 
 /* 5b */ {g:3, h:360, hp:320, n:10, move:k => [1000,800,1100,800,1100,1000,1000,1000,1400,900][k], pause:k => [600,600,1000,600,1000,700,900,900,1400,800][k], end:3200,
-caps:["The same run, with a new place for every call.","sum(2) writes 2 into its own place.","It calls sum(1) and waits.","sum(1) writes 1 into a different place. The 2 stays.","It calls sum(0) and waits.","sum(0) writes 0 into a third place.","sum(0) hands 0 back.","sum(1) reads its own place and finds 1.","sum(1) hands 1 back.","sum(2) comes back. Its 2 is still there.","1 + 2: the answer is 3."],
+caps:["The same run, with a new place for every call.","sum(2) writes 2 into its own place.","It calls sum(1) and waits.","sum(1) writes 1 into a different place. The 2 stays.","It calls sum(0) and waits.","sum(0) writes 0 into a third place.","sum(0) returns 0.","sum(1) reads its own place and finds 1.","sum(1) returns 1.","sum(2) continues. Its 2 is still there.","1 + 2: the answer is 3."],
 frame(F, t){ sumRun(F, t, false); }},
 
 /* 6 */ {g:4, h:420, hp:420, n:8, move:800, pause:k => k === 3 ? 1800 : 800,
-caps:["main's piece. The pile ends under it.","count_down(3) begins. The end moves down one piece.","count_down(2): one more.","count_down(1): one more.","count_down(0): each n is 48 below the last.","count_down(0) began last, and finishes first.","Then count_down(1). Its piece is given back.","Then count_down(2).","Then count_down(3). Only main is left, and one number did it all."],
+caps:["This is main's frame. The stack ends under it.","count_down(3) starts. The stack grows by one frame.","count_down(2): one more frame.","count_down(1): one more.","count_down(0): each n is 48 below the last.","count_down(0) started last, and finishes first.","Then count_down(1). Its frame is given back.","Then count_down(2).","Then count_down(3). Only main's frame is left."],
 frame(F, t){
   const bw = sz(420, W-74), x = sz(W/2, bw/2 + 4), h = 58, top = 42, y = i => top + i*h + h/2;
   say(F, "hi", x, 12, "higher addresses");
@@ -723,7 +727,7 @@ frame(F, t){
 }},
 
 /* 7 */ {g:5, h:380, hp:380, n:6, move:1000, pause:1200,
-caps:["main is running. It is about to call outer.","main calls outer. The way back arrives in a register.","outer saves a copy in its own piece.","outer calls inner. The register is written over.","inner calls nothing, so it goes back by the register.","outer takes its saved copy back into the register.","And it returns to the right place, in main."],
+caps:["main is running. It is about to call outer.","main calls outer. The return address is in a register.","outer saves a copy in its own frame.","outer calls inner. The register is written over.","inner calls nothing, so it returns using the register.","outer reads its saved copy back into the register.","So outer returns to the right place, in main."],
 frame(F, t){
   const bw = sz(460, W-12), x = W/2, cw = sz(200,166), ch = 40, at = x + sz(70,44);
   const R = [at, 40], M = [at, 122], save = [at, 204];
@@ -744,7 +748,7 @@ frame(F, t){
 }},
 
 /* 8 */ {g:6, h:300, hp:300, n:4, move:900, pause:1500, end:3200,
-caps:["A function holds 3.0 in four bytes of its piece.","It returns. Only the end of the pile moves.","The bytes are exactly as they were.","The next call gets the same place for its variable y.","y was never given a value, and reads 3.0."],
+caps:["A function holds 3.0 in four bytes of its frame.","It returns. Only the stack pointer moves.","The bytes are exactly as they were.","The next call gets the same spot for its variable y.","y was never given a value, and reads 3.0."],
 frame(F, t){
   const bw = sz(420, W-74), x = sz(W/2, bw/2 + 4), cw = sz(170,130);
   place(F, "main", x, 36, bw, 56, {bd:INK}); mono(F, "main-t", x, 36, "main");
@@ -760,7 +764,7 @@ frame(F, t){
 }},
 
 /* 9 */ {g:6, h:330, hp:330, n:4, move:1000, pause:1500, end:3200,
-caps:["Told to do nothing clever: a, b, c and a multiplication.","The compiler knows 3 and 4 already.","It works out 3 × 4 itself, before the program runs.","Loads, multiply and store have no work left.","The finished program only hands 12 to printf."],
+caps:["Nothing clever: a, b, c and a multiplication.","The compiler already knows 3 and 4.","It works out 3 × 4 before the program runs.","Loading, multiplying and storing are not needed.","The finished program only hands 12 to printf."],
 frame(F, t){
   const mx = W/2, a = step(t,0), m = step(t,1), fold = step(t,2), last = step(t,3);
   say(F, "src", mx, 16, "while compiling", SOFT);
@@ -782,7 +786,7 @@ frame(F, t){
 }},
 
 /* 10 */ {g:7, h:520, hp:520, n:6, move:1100, pause:k => [900,900,1400,1100,1300,900,900][k], end:5000,
-caps:["main has begun. Its piece holds its way back.","both begins: its own piece, with a = 1.5 and b = −2.8125.","twice(a) gets a piece: x, y = 3.0 and byte.","It hands 3.0 back into first, and its piece is given back.","twice(b) is laid on the same spot. The old bytes are there.","x is −2.8125, and y is −5.625.","memcpy copies y into byte. This is the marked moment."],
+caps:["main has started. Its frame holds its return address.","both starts, in a new frame: a = 1.5, b = −2.8125.","twice(a) gets a frame: x, y = 3.0 and byte.","It returns 3.0 into first. Its frame is given back.","twice(b) gets the same spot. The old bytes are there.","x is −2.8125, and y is −5.625.","memcpy copies y into byte. We pause here."],
 frame(F, t){
   const bw = sz(520, W-10), x = W/2, x0 = x - bw/2, cw = sz(160,108), bx = x + sz(10,-16), vx = x + bw/2 - sz(70,42), rh = 30;
   const row = (id, y, name, bytes, val, o=1, extra={}) => {
@@ -791,7 +795,7 @@ frame(F, t){
     else place(F, id+"e", bx, y, cw, 26, {o});
     mono(F, id+"v", vx, y, val, INK, {o});
   };
-  const way = (id, y, text, o) => { say(F, id+"n", x0 + 10, y, "way back", SOFT, {left:true, o}); say(F, id+"v", bx, y, text, INK, {o}); };
+  const way = (id, y, text, o) => { say(F, id+"n", x0 + 10, y, "return address", SOFT, {left:true, o}); say(F, id+"v", bx, y, text, INK, {o}); };
   // main
   place(F, "Fm", x, 26, bw, 46, {bd:INK});
   mono(F, "Fm-t", x + bw/2 - sz(40,30), 14, "main", SOFT);
@@ -824,8 +828,8 @@ frame(F, t){
 }},
 ];
 
-const P = s => s.split("\n\n").map(x => x.trim().startsWith("<table") ? x : `<p>${x.trim()}</p>`).join("");
-const GROUPS = ["Who multiplies","One line","&x","One place each","The pile","The way back","Left over","The whole thing"];
+const P = s => s.split("\n\n").map(x => /^<(table|h3|pre)/.test(x.trim()) ? x.trim() : `<p>${x.trim()}</p>`).join("");
+const GROUPS = ["Who multiplies","One line","&x","One place each","The stack","Return address","Left over","The whole thing"];
 const ASM = `<table><tr><th>instruction</th><th>in plain words</th></tr>` +
   [["ldur s0, [x29, #-4]","bring four bytes from a's place into register s0"],["ldur s1, [x29, #-8]","bring four bytes from b's place into register s1"],
    ["fmul s0, s0, s1","multiply s0 by s1 as floats, and leave the result in s0"],["stur s0, [x29, #-12]","put the four bytes in s0 into c's place"]]
@@ -833,116 +837,476 @@ const ASM = `<table><tr><th>instruction</th><th>in plain words</th></tr>` +
 
 const TEXT = [
 /* 1 */ {q:"Who does the multiplying?",
-before:P(`Chapter 1 ended with a number lying in memory as four bytes. A program that only stored numbers would not be much use, so ask it to work with two of them: <code>float c = a * b;</code> where <code>a</code> is 3 and <code>b</code> is 4.
+before:P(`Chapter 1 ended with one number sitting in memory as four bytes. Now we want to do something with two numbers:
 
-Memory, as we built it, only holds. A switch stays low or high until something sets it, and no switch in that long row of places has ever multiplied anything. So something else must fetch the two numbers, multiply them, and put the result back. That something is the processor.`),
-after:P(`The whole program is short. <code>%g</code> asks <code>std::printf</code> to write a float in its short form, so the output is <code>12</code> and not <code>12.000000</code>.`),
-ide:{slot:'<div class="ide-slot" data-program="multiply"></div>', then:`This settles who does the work and raises an odder question. The numbers were moved out of memory to be multiplied and the answer was moved back. Why go to that trouble?`}},
+<pre class="list">float a = 3.0f;
+float b = 4.0f;
+float c = a * b;</pre>
+
+<h3>Can memory multiply them?</h3>
+
+No, because memory only holds things. A switch stays low or high until something sets it, and it never calculates.
+
+<h3>Then who does it?</h3>
+
+A separate part of the computer, called the processor. It fetches the two numbers, multiplies them, and puts the result back.
+
+In the picture below, watch 3 and 4 leave memory and 12 come back.`),
+after:P(`<h3>What does the whole program look like?</h3>
+
+It's short. The only new thing is <code>%g</code>, which asks <code>std::printf</code> to write a float in its short form. So you see <code>12</code> and not <code>12.000000</code>.`),
+ide:{slot:'<div class="ide-slot" data-program="multiply"></div>', then:`So the processor does the work. But the numbers had to move out of memory and the answer had to move back. Why go to that trouble?`}},
 
 /* 2 */ {q:"Why not multiply right there in memory?",
-before:P(`The circuit that multiplies is in one spot in the processor, and memory is billions of bytes. To multiply any pair where it lies, you would need such a circuit beside every pair. With one circuit, or a few, the numbers have to come to it.
+before:P(`Because the circuit that multiplies sits in one spot, inside the processor, and memory is billions of bytes.
 
-And while they are being worked on they must sit somewhere right next to it. Those few places inside the processor are called <em>registers</em>. How much does being near matter? On a recent Mac (Apple M2), a number that had to come from far memory took about 80 ns to arrive, and one that was already in the nearest store about 1 ns. (A ns is a thousandth of a millionth of a second.) What lies between those two is the subject of chapter 5.`),
-after:P(`It is fair to ask why there are only a few registers. If being near is so good, make thousands. The trouble is that near is fast only if it is small: the more places you build, the farther the farthest one is and the more switching it takes to pick one out.
+<h3>Why not put a circuit next to every number?</h3>
 
-There is a second reason. An instruction to the processor is itself a row of switches, and it has to say which registers it means. You know from chapter 1 what a handful of switches can name. Five switches have 32 patterns, so five of them name one register among 32. To name one among a million would take twenty, and an instruction that mentions three registers would need sixty switches just to say where to look.`)},
+You would need such a circuit beside every pair of places. We only have one, or a few, so <strong>the numbers have to come to the circuit</strong>.
 
-/* 2b */ {before:"", after:P(`So the processor works like a person at a very small desk with a very large library behind them. What it is working on has to be on the desk, and the desk holds little. Then what, step by step, does it do for our one line?`)},
+<h3>Where do the numbers wait while we work on them?</h3>
+
+In a few places inside the processor, right next to the circuit. These places are called <em>registers</em>.
+
+<h3>Does being near really matter?</h3>
+
+Yes, a lot. These are times on a recent Mac (Apple M2):
+
+<pre class="list">from far memory          about 80 ns
+from the nearest store   about 1 ns</pre>
+
+A ns is a thousandth of a millionth of a second. What sits between those two is the topic of chapter 5.
+
+The next picture shows a number travelling to a register, and then the two times as two bars.`),
+after:P(`<h3>If near is so fast, why not have thousands of registers?</h3>
+
+Because near is only fast when it is small. If you build more places, the farthest one gets farther away, and picking one out takes more switching.
+
+<h3>Is there another reason?</h3>
+
+Yes. An instruction to the processor is also a row of switches, and those switches have to say which registers it means.
+
+From chapter 1 you know how many things a few switches can name:
+
+<pre class="list">5 switches    32 patterns
+20 switches   about a million</pre>
+
+So five switches can pick one register out of 32. To pick one out of a million, you need twenty.
+
+<h3>Why is twenty a problem?</h3>
+
+Because one instruction can mention three registers. That would be sixty switches just to say where to look.
+
+The next picture shows five switches picking one register out of 32.`)},
+
+/* 2b */ {before:"", after:P(`So the processor is like a person with a very small desk and a very large library behind them. Whatever it is working on has to be on the desk, and the desk holds very little.
+
+So what exactly does it do, step by step, for <code>c = a * b</code>?`)},
 
 /* 3 */ {q:"What does the machine do for this one line?",
-before:P(`Four things, in order: bring <code>a</code>, bring <code>b</code>, multiply, put <code>c</code> back. Each of these steps is one <em>instruction</em>.
+before:P(`Four things, in this order:
 
-Where is the list of steps kept? In memory, like everything else. The program itself is bytes. On this kind of Mac every instruction is four bytes long, and the processor holds the address of the next one. It reads the four bytes there, does what they say, and moves the address along by four. The addresses in the picture end as they did in a real build of this program, written in hex: 4b4, 4b8, 4bc, 4c0.`),
-after:P(`Here are those four instructions as the compiler wrote them, beside what they mean. <code>s0</code> and <code>s1</code> are the names of two registers that hold a float each. The part in square brackets says where in memory to go.
+<pre class="list">1. bring a
+2. bring b
+3. multiply
+4. put the result in c</pre>
+
+Each of these steps is called an <em>instruction</em>.
+
+<h3>Where is this list of steps kept?</h3>
+
+In memory, like everything else, because the program itself is bytes.
+
+<h3>How does the processor know which step is next?</h3>
+
+It holds the address of the next instruction. It reads the bytes there, does what they say, and moves the address forward.
+
+<h3>How far does the address move?</h3>
+
+By four, because on this kind of Mac every instruction is four bytes long. In a real build of this program the four addresses ended like this, written in hex: 4b4, 4b8, 4bc, 4c0.
+
+The picture below runs those four steps. Watch the highlighted line, and watch the bytes move.`),
+after:P(`<h3>What did the compiler really write?</h3>
+
+These four instructions. <code>s0</code> and <code>s1</code> are the names of two registers, and each holds one float. The part in square brackets says where in memory to go.
 
 ${ASM}
 
-They are bytes too. The first one, <code>ldur s0, [x29, #-4]</code>, lies in memory as <code>A0 C3 5F BC</code>, from its lowest address up. Other processors have other instructions, but this is what yours would look like on a recent Mac.
+<h3>Are these instructions bytes too?</h3>
 
-Now look at what travelled. <code>a</code> went into its register as <code>00 00 40 40</code>, which you can read by the method of chapter 1: it is 3.0. Nothing was converted on the way. A load copies bytes, and it is the multiply that reads them as floats. The 12.0 that comes out is <code>00 00 40 41</code>, and those are the four bytes put into <code>c</code>.
+Yes. The first one, <code>ldur s0, [x29, #-4]</code>, sits in memory like this, from its lowest address up:
 
-Notice also what the instructions did not contain: the letters a, b or c. They speak only of places. That brings back something chapter 1 left unexplained.`)},
+<pre class="list">A0 C3 5F BC</pre>
+
+Other processors have other instructions. These are what you would see on a recent Mac.
+
+<h3>What actually travelled into the register?</h3>
+
+The four bytes of <code>a</code>, exactly as they were:
+
+<pre class="list">00 00 40 40   which is 3.0</pre>
+
+You can read those bytes the chapter 1 way.
+
+<h3>Was anything converted on the way?</h3>
+
+No. Bringing bytes into a register is called a <em>load</em>, and a load only copies bytes. It's the multiply that reads them as floats.
+
+The result 12.0 comes out as <code>00 00 40 41</code>, and those four bytes go into <code>c</code>.
+
+<h3>Did the instructions mention a, b or c?</h3>
+
+No. <strong>They only talk about places.</strong> That brings us back to something chapter 1 didn't explain.`)},
 
 /* 4 */ {q:"Then what is &amp;x?",
-before:P(`To look at the bytes of <code>x</code>, chapter 1 used the line <code>std::memcpy(byte, &amp;x, 4);</code> and asked you to take it on trust.
+before:P(`In chapter 1 we looked at the bytes of <code>x</code> with this line, and I asked you to just trust it:
 
-A variable is a name that we use. The machine has no names, only addresses. So <code>x</code> is, to the machine, four byte places somewhere, and <code>&amp;x</code> is the number of the first of them. It is nothing more than that: a number.
+<pre class="list">std::memcpy(byte, &amp;x, 4);</pre>
 
-When that program was run once on a recent Mac, <code>&amp;x</code> was <code>0x16eeb2998</code>, and the four places of <code>byte</code> began at <code>0x16eeb2994</code>, just four below. The picture writes only the last three digits.`),
-after:P(`So the line reads: go to the number <code>&amp;x</code> and copy the four bytes that start there into the places of <code>byte</code>. <code>memcpy</code> does not know or care that those bytes are a float. It was given somewhere to write, somewhere to read, and a count.
+<h3>What is x, as far as the machine knows?</h3>
 
-It may be tempting to picture <code>&amp;x</code> as something attached to the value, so that 3.14 carries its address about with it. It does not. Put another number in <code>x</code> and <code>&amp;x</code> stays what it was, because it belongs to the place and not to what is in it.
+Four byte places somewhere in memory. The name <code>x</code> is for us, because the machine has no names, only addresses.
 
-That makes the next question a practical one. Every variable needs some place, with a number. Who decides which?`)},
+<h3>So what is &amp;x?</h3>
+
+It is the address of the first of those four places. <strong>It's just a number.</strong>
+
+<h3>Can we see real numbers?</h3>
+
+Yes. That program was run once on a recent Mac, and this is what came out:
+
+<pre class="list">&amp;x                  0x16eeb2998
+byte starts at      0x16eeb2994</pre>
+
+So <code>byte</code> started four places below <code>x</code>.
+
+The picture below shows only the last three digits, and copies the four bytes one at a time.`),
+after:P(`<h3>So what does the memcpy line say?</h3>
+
+Go to the address <code>&amp;x</code>, take the four bytes that start there, and copy them into <code>byte</code>.
+
+<h3>Does memcpy know those bytes are a float?</h3>
+
+No, and it doesn't care. It only gets three things: where to write, where to read, and how many bytes.
+
+<h3>If we change x, does &amp;x change?</h3>
+
+No. <code>&amp;x</code> belongs to the place, not to the value inside it. The value 3.14 doesn't carry an address around with it.
+
+So every variable needs a place, and every place has an address. Who decides which place?`)},
 
 /* 5 */ {q:"Where should a function's variables be put?",
-before:P(`The obvious answer is the simplest: give every variable one place of its own, chosen once, before the program starts. <code>a</code> lives here, <code>b</code> lives there, and every instruction can have the address written into it. Nothing has to be decided while the program runs.
+before:P(`The simplest idea is to give every variable one fixed place, chosen once, before the program starts. Then every instruction can have that address written into it, and nothing needs deciding while the program runs.
 
-Take that answer seriously, because it works for most programs. A function starts, uses its places, finishes. The next time it is called it uses the same places again, and by then nobody wants the old contents.
+<h3>Does that work?</h3>
 
-The words "by then" are where it can fail. They assume that one call has finished before the next begins. A function may call itself, and then two calls of it are under way at once. The smallest case is a sum, 2 + 1 + 0: <code>sum(2)</code> asks <code>sum(1)</code> for the total below it and then adds its own 2; <code>sum(1)</code> asks <code>sum(0)</code> and then adds its 1. In the picture, <code>place</code> is the one place set aside for <code>n</code>. Watch what <code>sum(2)</code> finds when it returns to it.`),
-after:P(`Nothing went wrong in the arithmetic. 0 + 0 really is 0. The mistake happened earlier and silently, when <code>sum(1)</code> wrote its 1 where the 2 was. At that moment no harm showed, because nobody was reading the place. The harm came when <code>sum(2)</code> woke up, still believing that the place held its own number.
+For most programs, yes. A function starts, uses its places and finishes. The next call reuses them, and by then nobody wants the old values.
 
-One might hope to get away with 1 + 0 = 1, with at least some of the sum surviving. But <code>sum(1)</code> has the same trouble one level down: by the time it looks, <code>sum(0)</code> has written 0. Every waiting call finds the number of the deepest one.
+<h3>When would it fail?</h3>
 
-What has to change is not the sum but the choice of places. Here is the same run when each call gets a new place for its <code>n</code>.`)},
+When a second call starts before the first one has finished. A function that calls itself does exactly that.
 
-/* 5b */ {before:"", after:P(`The steps are the same, in the same order, and the answer is 3. The only difference is that a call can trust that what it wrote is still there when it comes back.
+<h3>What is a small example?</h3>
 
-The program below holds both versions. <code>place</code>, declared outside every function, is one fixed place shared by all calls. In <code>sum_own</code>, <code>n</code> gets a place for each call.`),
-ide:{slot:'<div class="ide-slot" data-program="one_place"></div>', then:`Run it: the shared place gives 0 and the separate places give 3. So a place cannot be chosen once for each variable. It has to be chosen once for each <em>call</em>, while the program is running.`}},
+Adding 2 + 1 + 0:
+
+<pre class="list">int sum(int n) {
+  if (n == 0) return 0;
+  int below = sum(n - 1);
+  return below + n;
+}</pre>
+
+<code>sum(2)</code> asks <code>sum(1)</code> for the total below it, and then adds its own 2. <code>sum(1)</code> does the same with <code>sum(0)</code>, and then adds its 1.
+
+In the picture, the box marked <code>place</code> is one fixed place for <code>n</code>, used by every call. Watch what <code>sum(2)</code> finds there when it comes back.`),
+after:P(`<h3>Was the arithmetic wrong?</h3>
+
+No, 0 + 0 really is 0. The damage happened earlier, when <code>sum(1)</code> wrote its 1 where the 2 was.
+
+<h3>Why did nothing look wrong at that moment?</h3>
+
+Because nobody was reading the place just then. The problem showed only when <code>sum(2)</code> came back and thought the place still held its 2.
+
+<h3>Why not at least 1 + 0 = 1?</h3>
+
+Because <code>sum(1)</code> has the same problem. By the time it reads the place, <code>sum(0)</code> has written 0 there. Every waiting call finds the number of the deepest one.
+
+<h3>So what do we change?</h3>
+
+Not the sum, only the choice of places. The next picture is the same run, but each call gets a new place for its <code>n</code>.`)},
+
+/* 5b */ {before:"", after:P(`Same steps in the same order, and now the answer is 3. The only difference is that what a call wrote is still there when it comes back.
+
+<h3>Can we run both versions?</h3>
+
+Yes, the program below has both. <code>place</code> is declared outside every function, so it is one place shared by all calls. In <code>sum_own</code>, every call gets its own place for <code>n</code>.`),
+ide:{slot:'<div class="ide-slot" data-program="one_place"></div>', then:`Run it. The shared place gives 0, and separate places give 3.
+
+So one place per variable is not enough. <strong>We need one place per <em>call</em></strong>, chosen while the program is running.`}},
 
 /* 6 */ {q:"Who hands out the places, and when are they given back?",
-before:P(`Every call needs a fresh piece of memory, and the piece should be free again when the call is over. Handing out pieces of memory in general sounds like a bookkeeping job: keep a list of what is taken, search it for a gap, cross entries off.
+before:P(`Let's start with one tiny function:
 
-Look at the order in which calls end, though. The call that began last finishes first, always, because the one that made it is waiting for it and cannot finish before it does. So the piece handed out last is always the first to come back. Pieces can be given out and taken back at one end only, like plates on a pile, and then there is no list to keep. One number is enough: where the pile ends. To hand out a piece, move the number; to take it back, move it the other way.
+<pre class="list">float twice(float x) {
+  float y = x * 2;
+  return y;
+}</pre>
 
-The processor keeps that number in a register called the <em>stack pointer</em>. The pile is the <em>stack</em>, and one call's piece of it is a <em>stack frame</em>. On a recent Mac (Apple M2) the pile grows towards lower addresses, so in the picture it hangs downwards.`),
-after:P(`The addresses in the picture were printed by the program below on a recent Mac (Apple M2): <code>n</code> was at <code>0x16ce269cc</code>, then <code>0x16ce2699c</code>, <code>0x16ce2696c</code> and <code>0x16ce2693c</code>. Subtract two neighbours by hand. They differ only in the second digit from the end, c (12) against 9, then 9 against 6, then 6 against 3. That digit counts sixteens, so each difference is 3 &times; 16 = 48 bytes.
+If you call <code>twice(1.5)</code>, then <code>x</code> is 1.5 and <code>y</code> is 3.0.
 
-<code>%p</code> prints an address, and <code>&amp;n</code> is the address of this call's own <code>n</code>.`),
-ide:{slot:'<div class="ide-slot" data-program="where"></div>', then:`The editor on this page runs a simulated machine, so the addresses it prints are not those above: it gives <code>0x16fdfefdc</code>, <code>0x16fdfefac</code>, <code>0x16fdfef7c</code>, <code>0x16fdfef4c</code>. On a real computer they will usually change from one run to the next. What stays is the distance. Here too each is 48 below the one before (hex 30), because every call of the same function needs a piece of the same size.
+<h3>Where does the computer keep x and y?</h3>
 
-An <code>int</code> is 4 bytes, so why 48? A frame holds more than <code>n</code>, and a few of its bytes are only padding. The most important of the other things is one we have not yet needed to think about.`}},
+When <code>twice</code> starts, it gets a small piece of memory. That piece is called its <em>stack frame</em>. When <code>twice</code> returns, the next function can use that memory.
+
+<h3>What if one function calls another?</h3>
+
+<pre class="list">float both(float a, float b) {
+  float first = twice(a);
+  float second = twice(b);
+  return first + second;
+}</pre>
+
+<code>both</code> calls <code>twice(a)</code> and waits for the answer.
+
+<h3>Can we throw away both's memory while it waits?</h3>
+
+No, because <code>both</code> still needs <code>b</code> for the next line. So <code>both</code> keeps its frame, and <code>twice</code> gets a new frame next to it:
+
+<pre class="list">both     waiting
+twice    running now</pre>
+
+That's the stack: <strong>every function that hasn't finished yet still has its frame.</strong>
+
+<h3>Is it hard to keep track of which memory is free?</h3>
+
+No, because the call that started last always finishes first. The function that made that call is waiting for it, so it can't finish earlier.
+
+<h3>Why does that make it easy?</h3>
+
+The frame given out last is always the first one given back. So frames are added and removed at one end only, like plates on a pile.
+
+<h3>So what do we need to remember?</h3>
+
+Just one number: where the stack ends. To give out a frame we move that number, and to take the frame back we move it the other way.
+
+The processor keeps this number in a register called the <em>stack pointer</em>. On a recent Mac (Apple M2) the stack grows towards lower addresses, so we draw it hanging downwards.
+
+<h3>What will the picture show?</h3>
+
+A function that calls itself, counting down:
+
+<pre class="list">void count_down(int n) {
+  if (n &gt; 0) count_down(n - 1);
+}</pre>
+
+Watch the stack pointer move down with every call, and back up with every return.`),
+after:P(`<h3>Where do the addresses in the picture come from?</h3>
+
+From the program below, run on a recent Mac (Apple M2). <code>%p</code> prints an address, and <code>&amp;n</code> is the address of this call's own <code>n</code>.
+
+<pre class="list">n = 3   0x16ce269cc
+n = 2   0x16ce2699c
+n = 1   0x16ce2696c
+n = 0   0x16ce2693c</pre>
+
+<h3>How far apart are they?</h3>
+
+Only the last two digits change: cc, 9c, 6c, 3c. The second digit from the end goes c (which is 12), 9, 6, 3.
+
+That digit counts sixteens, so each step is 3 &times; 16 = 48 bytes.`),
+ide:{slot:'<div class="ide-slot" data-program="where"></div>', then:`The editor on this page runs a simulated machine, so it prints different addresses: <code>0x16fdfefdc</code>, <code>0x16fdfefac</code>, <code>0x16fdfef7c</code>, <code>0x16fdfef4c</code>. On a real computer they will usually change from one run to the next.
+
+What stays the same is the distance. Here too each address is 48 below the one before (30 in hex), because every call of the same function needs a frame of the same size.
+
+An <code>int</code> is only 4 bytes. So why 48? A frame holds more than <code>n</code>, and a few of the bytes are only padding. The most important other thing in there is something we haven't needed yet.`}},
 
 /* 7 */ {q:"What else must a call remember?",
-before:P(`When a function finishes, the processor has to carry on in whoever called it, at the instruction after the call. The function cannot have that address written into it, because the same function can be called from several places.
+before:P(`Where to continue when it finishes. The processor has to go back to the function that called, to the instruction just after the call.
 
-So the call hands it over. On a recent Mac (Apple M2) the address to come back to arrives in a register. That is quick, and for a function that calls nothing it is all that is needed. But there is one such register, and a function that makes a call of its own puts a new address in it.`),
-after:P(`You have seen this accident before. It is the shared place again: one spot, two calls under way, and the inner one writes over what the outer one still needs. The cure is the same too. Before it calls anything, the outer function saves its way back in its own frame, and it takes it out again before returning.
+<h3>Why not write that address into the function?</h3>
 
-Could <code>inner</code> skip the saving? Yes. It calls nothing, so nobody writes over the register while it runs. So a frame holds what must outlast the calls made from it: typically the function's own variables, and the way back.`)},
+Because the same function can be called from several places.
+
+<h3>So how does the function learn it?</h3>
+
+The call hands it over. It is called the <em>return address</em>, and on a recent Mac (Apple M2) it arrives in a register.
+
+<h3>Is a register enough?</h3>
+
+For a function that calls nothing, yes. But there is only one such register. If the function makes its own call, the new return address goes into that same register.
+
+In the picture, <code>main</code> calls <code>outer</code>, and <code>outer</code> calls <code>inner</code>. Watch the register.`),
+after:P(`<h3>Haven't we seen this problem before?</h3>
+
+Yes, it's the shared place again. One spot, two calls not finished, and the inner one writes over what the outer one still needs.
+
+<h3>What is the fix?</h3>
+
+The same fix. Before <code>outer</code> calls anything, it saves its return address in its own frame. Before returning, it reads it back.
+
+<h3>Does inner need to save it too?</h3>
+
+No. <code>inner</code> calls nothing, so nothing writes over the register while it runs.
+
+So <strong>a frame holds whatever must survive the calls made from that function</strong>: typically its variables and its return address.`)},
 
 /* 8 */ {q:"What is left after a function returns?",
-before:P(`It is natural to think that when a function returns its variables are cleared away. But giving back a frame only means moving the stack pointer. Nobody visits the bytes. That would be work, and no correct program should need it.`),
-after:P(`The bytes stay until something writes over them. If the next call gets a frame in the same spot, a variable that has not been given a value begins life holding whatever was left there. In the picture that is 3.0, the four bytes <code>00 00 40 40</code>. You will see this happen for real in the last part of the chapter.
+before:P(`You might think the variables are cleared away when a function returns.
 
-That sounds almost useful, but it is dangerous. What is left depends on which calls happened before, so the same line can give a sensible number today and nonsense after an unrelated change, and C++ promises nothing at all about reading it. Give a variable a value before you read it. Chapter 3, where numbers stand in a row and it becomes easy to reach one that was never given a value, takes this up.`)},
+<h3>Are they?</h3>
+
+No. Giving back a frame only means moving the stack pointer.
+
+<h3>Why not clear the bytes too?</h3>
+
+Because that would be extra work, and no correct program should need it.
+
+In the picture, one function leaves 3.0 behind, and the next one gets the same spot.`),
+after:P(`<h3>How long do the old bytes stay?</h3>
+
+Until something writes over them. So if the next call gets a frame in the same spot, a variable with no value given starts out holding the leftovers.
+
+In the picture the leftover is <code>00 00 40 40</code>, which is 3.0. The last part of this chapter has a real example.
+
+<h3>Can we use that on purpose?</h3>
+
+Don't. What is left over depends on which calls happened before. The same line can give a sensible number today and nonsense after an unrelated change.
+
+C++ promises nothing at all about reading it. <strong>So give a variable a value before you read it.</strong>
+
+Chapter 3 comes back to this. There the numbers stand in a row, and it's easy to reach one that was never given a value.`)},
 
 /* 9 */ {q:"Does c exist at all?",
-before:P(`Go back to the first program. <code>a</code> is 3, <code>b</code> is 4, and nothing can ever make them anything else. Must the processor really store them, fetch them, and multiply while the program runs?
+before:P(`Go back to the first program. <code>a</code> is 3 and <code>b</code> is 4, and nothing can ever change them.
 
-A compiler can be asked to make the program fast; the switch for that is written <code>-O2</code>. So far the instructions shown came from a build without it.`),
-after:P(`Built that way on a recent Mac (Apple M2), the finished program contains the number 12, and no <code>a</code>, <code>b</code> or <code>c</code> anywhere, and no multiplication. The compiler worked out 3 &times; 4 itself. (It writes the 12 as a <code>double</code>, the longer float of chapter 1, because that is the form <code>printf</code> receives.)
+<h3>Does the processor really need to multiply while the program runs?</h3>
 
-Has it then run a different program from the one you wrote? You asked for three variables and it made none. But the rule a compiler must follow is that the program behaves <em>as if</em> it had done what you wrote. What it prints is the same, and no one looking from outside can tell.
+No, not if the compiler is asked to make the program fast. The switch for that is written <code>-O2</code>.
 
-So the picture of each variable having its place in a frame is what you get when the compiler is told to do nothing clever. It is a true account of those builds and the right one to reason with. In a fast build a variable may stay in a register for its whole life, or vanish.`)},
+The instructions you saw earlier came from a build without <code>-O2</code>. The picture shows what changes with it.`),
+after:P(`<h3>What is in the fast program?</h3>
+
+On a recent Mac (Apple M2), it contains the number 12. There is no <code>a</code>, <code>b</code> or <code>c</code>, and no multiplication, because the compiler worked out 3 &times; 4 itself.
+
+(It writes the 12 as a <code>double</code>, the longer float from chapter 1, because <code>printf</code> receives that form.)
+
+<h3>Isn't that a different program from the one you wrote?</h3>
+
+It does different steps, and that is allowed. The compiler's rule is that the program must behave <em>as if</em> it did what you wrote. It prints the same thing, and nobody looking from outside can tell.
+
+<h3>So was the story about frames wrong?</h3>
+
+No. Without <code>-O2</code>, the program really does use frames the way we saw. So when you read code, you can still think in frames.
+
+In a fast build, a variable may stay in a register for its whole life, or disappear.`)},
 
 /* 10 */ {q:"What is on the stack at the marked line?",
-before:P(`Here is a program the chapter has not shown, to be read the plain way, with nothing clever done to it. The line with the comment is reached twice. Stop just after it has run the second time. Which frames are on the stack, what bytes are in <code>byte</code>, and what does the program print in the end?`),
-ide:{slot:'<div class="ide-slot" data-program="ch2_close"></div>', before:true, then:`If you want to work it out before reading on, everything you need is above. The picture and the text below go through it.`},
-after:P(`<code>main</code> called <code>both</code>, and <code>both</code> has called <code>twice</code> for the second time. None of the three has finished, so there are three frames. On a recent Mac (Apple M2) <code>main</code>'s is at the highest addresses, <code>both</code>'s is below it and <code>twice</code>'s below that. Built plainly, they are 32, 32 and 64 bytes long, so the stack pointer has moved down 128 bytes from where it stood before <code>main</code>. The order of things inside one frame is the compiler's business, and the picture does not claim it.
+before:P(`Let's build one small program that uses everything from this chapter. First, <code>twice</code> again, but now it also shows the bytes of its result:
 
-<code>main</code> has no variables, only its way back. <code>both</code> has <code>a</code>, <code>b</code>, <code>first</code>, a place for <code>second</code> that has no value yet, and its way back into <code>main</code>, saved because <code>both</code> makes calls. <code>twice</code> has <code>x</code>, <code>y</code>, <code>byte</code> and its way back into <code>both</code>, to the point just after the second call.
+<pre class="list">float y = x * 2.0f;
+unsigned char byte[4];
+std::memcpy(byte, &amp;y, 4);</pre>
 
-<code>x</code> is &minus;2.8125 and <code>y</code> is twice that, &minus;5.625. That is the last number of chapter 1: <code>C0 B4 00 00</code> as we write it, so <code>00 00 B4 C0</code> from the lowest address up. <code>&amp;y</code> is where those four bytes begin, and <code>memcpy</code> copies them in that order into <code>byte[0]</code> to <code>byte[3]</code>.
+<code>y</code> is <code>x</code> doubled, and <code>memcpy</code> copies the 4 bytes of <code>y</code> into <code>byte</code>. Then <code>twice</code> prints them.
 
-The first call of <code>twice</code> had its frame in the very same spot, and left 3.0 in its <code>byte</code>. Printing <code>byte</code> just before the <code>memcpy</code>, on a recent Mac and built plainly, showed <code>00 00 40 40</code> in the second call: the leftovers of the first. The language does not promise that, which is why the program above does not read them.
+<h3>Who calls twice?</h3>
 
-The first call prints <code>00 00 40 40</code>, since 1.5 doubled is 3.0. The second prints <code>00 00 B4 C0</code>. Then <code>both</code> adds 3.0 and &minus;5.625, and <code>main</code> prints <code>-2.625</code>. Run the program above and compare.
+<code>both</code> calls it two times, like before:
 
-One thought for where this series is heading. A GPU has thousands of small workers, each with its own registers. When a language model writes its reply, a word or so at a time, most of the time goes into getting numbers from far memory into those registers.`)},
+<pre class="list">float first = twice(a);
+float second = twice(b);</pre>
+
+<h3>And who calls both?</h3>
+
+<code>main</code> does, with two numbers, and prints the sum that comes back:
+
+<pre class="list">std::printf("%g\\n", both(1.5f, -2.8125f));</pre>
+
+So the first call of <code>twice</code> gets 1.5, and the second gets &minus;2.8125. Here is the full program.`),
+ide:{slot:'<div class="ide-slot" data-program="ch2_close"></div>', before:true, then:`Run it and you get three lines: four bytes from the first call, four bytes from the second call, and then the sum.
+
+Now pause the program during the second call of <code>twice</code>, just after the <code>memcpy</code> line with the comment. We will ask which frames are on the stack, and then what is in <code>byte</code>.
+
+The picture below runs the program up to that pause. Watch the frames come and go.`},
+after:P(`<h3>Which frames are on the stack at the pause?</h3>
+
+<code>twice</code> is running. <code>both</code> called it and is waiting. <code>main</code> called <code>both</code> and is waiting too.
+
+<pre class="list">main     waiting
+both     waiting
+twice    running now</pre>
+
+So there are three frames.
+
+<h3>twice was called two times. Why aren't there four frames?</h3>
+
+Because the first call had already finished before the second one started, so its frame was given back.
+
+<h3>Which frame is where?</h3>
+
+On a recent Mac (Apple M2), <code>main</code>'s frame is at the highest addresses, <code>both</code>'s is below it, and <code>twice</code>'s is below that.
+
+<h3>How big are they?</h3>
+
+Built with nothing clever done, they are:
+
+<pre class="list">main     32 bytes
+both     32 bytes
+twice    64 bytes</pre>
+
+So the stack pointer has moved down 128 bytes from where it was before <code>main</code>.
+
+<h3>What is inside main's frame?</h3>
+
+Only its return address, because <code>main</code> has no variables.
+
+<h3>What is inside both's frame?</h3>
+
+<code>a</code>, <code>b</code>, <code>first</code>, and a place for <code>second</code> that has no value yet. There is also the return address into <code>main</code>, saved because <code>both</code> makes calls.
+
+<h3>What is inside twice's frame?</h3>
+
+<code>x</code>, <code>y</code>, <code>byte</code>, and the return address into <code>both</code>, just after the second call.
+
+The order of things inside one frame is up to the compiler, so don't read the order in the picture as a fact.
+
+<h3>Now, what are x and y in this call?</h3>
+
+<pre class="list">x = -2.8125
+y = -2.8125 * 2 = -5.625</pre>
+
+<h3>What bytes does y have?</h3>
+
+&minus;5.625 is the last number from chapter 1. We write it as <code>C0 B4 00 00</code>, but in memory, from the lowest address up, it is <code>00 00 B4 C0</code>.
+
+<h3>So what is in byte?</h3>
+
+<code>&amp;y</code> is where those four bytes begin, and <code>memcpy</code> copies them in the same order:
+
+<pre class="list">byte[0]  byte[1]  byte[2]  byte[3]
+  00       00       B4       C0</pre>
+
+<h3>What was in byte just before the memcpy?</h3>
+
+The first call had its frame in the very same spot, and left 3.0 in its <code>byte</code>.
+
+On a recent Mac, built with nothing clever done, printing <code>byte</code> just before the <code>memcpy</code> in the second call showed <code>00 00 40 40</code>. Those are the leftovers of the first call.
+
+C++ does not promise this, and that's why the program doesn't read <code>byte</code> before writing it.
+
+<h3>What does the program print in the end?</h3>
+
+The first call prints <code>00 00 40 40</code>, because 1.5 doubled is 3.0. The second call prints <code>00 00 B4 C0</code>.
+
+Then <code>both</code> adds 3.0 and &minus;5.625, and <code>main</code> prints the sum:
+
+<pre class="list">00 00 40 40
+00 00 B4 C0
+-2.625</pre>
+
+<h3>Why does any of this matter later?</h3>
+
+This series is heading towards the GPU. A GPU has thousands of small workers, each with its own registers. When a language model writes its reply, a word or so at a time, a lot of the time goes into bringing numbers from far memory into those registers.`)},
 ];
 TEXT.forEach((x, i) => Object.assign(S[i], x));
 

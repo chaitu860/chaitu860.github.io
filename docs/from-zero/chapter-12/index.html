@@ -324,6 +324,7 @@ h2::before{content:"";display:block;width:3.2rem;border-top:3px solid var(--ink)
 h1 code{font-size:.92em}
 .film .c{white-space:nowrap}
 p{max-width:31em;margin-bottom:1.05rem}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 strong{font-weight:400;border-bottom:2px solid var(--frac)}
 em{font-style:italic}
 ul{padding-left:1.1rem}
@@ -526,12 +527,12 @@ function tile(F, id, x, y, w, h, state, extra={}){
 
 /* 1: why nothing old can change */
 const filmLayers = {n:5, move:k => [1000,1500,1500,1600,1700][k], pause:k => [1500,2000,2200,2300][k] ?? 1100, end:5200,
-caps:["Five letters are done. The layer 1 key (k) is made from the bottom list, the layer 2 key from the middle one.",
+caps:["Five letters are done. Each k is a key. The layer 1 key is made from the bottom list, the layer 2 key from the middle one.",
 "A sixth letter arrives.",
-"Layer 1 makes its new list from itself and the five before it. No line runs to the right of where it ends.",
-"Layer 2 does the same. Every old list, and so every old key, is as it was.",
-"Break the rule: let old letters read the new one too. Their middle lists change.",
-"So all the old layer 2 keys change. The layer 1 keys, made from the bottom lists, still do not."],
+"Layer 1 makes the new letter’s list from itself and the five before it. No line goes to a later letter.",
+"Layer 2 does the same. Every old list stays as it was, so every old key does too.",
+"Now break the rule: old letters may look at the new one too. Their middle lists change.",
+"So all the old layer 2 keys change. The layer 1 keys, made from the bottom lists, still don’t."],
 frame(F, t){
   const s = k => step(t,k), arrive = s(0), one = s(1), two = s(2), broke = s(3), after = s(4);
   const col = sz(96,52), X = i => W/2 + sz(50,24) + (i-2.5)*col, w = sz(62,40), h = 32;
@@ -569,15 +570,15 @@ frame(F, t){
 
 /* 2: the triangle, redone and then kept */
 const filmTriangle = {n:8, move:k => [900,3200,900,3600,1600,2200,2200,1200][k], pause:k => [700,2200,700,2400,2600,2200,2400][k] ?? 1100, end:5200,
-caps:["Four letters, “the ” (the dot is the space). A row of squares per letter: one square for each letter it looks at. The long block is its own work.",
-"A fifth letter arrives. Without notes, nothing from last time is left.",
-"Every row is worked out again, then the new one: 77,920 multiplications.",
-"A sixth letter arrives. Everything is thrown away once more.",
-"And all of it again, one row longer: 93,888.",
-"Now keep each letter’s keys (k) and values (v) once they are made.",
+caps:["Four letters, “the ” (the dot is the space). Each row has one square per letter it looks at. The long block is its own work.",
+"A fifth letter arrives. We kept no notes, so nothing from last time is left.",
+"We work out every old row again, then the new one: 77,920 multiplications.",
+"A sixth letter arrives. We throw everything away again.",
+"And we do all of it again, one row longer: 93,888.",
+"Now we keep each letter’s key (k) and value (v) once we have made them.",
 "A seventh letter: make its k and v, and work out one row. 16,096.",
 "An eighth: again one row, 16,224. The kept notes stay where they are.",
-"At 128 letters, for one new letter: 3,002,368 without the notes, 31,584 with them."],
+"At 128 letters, one new letter costs 3,002,368 without the notes and 31,584 with them."],
 frame(F, t){
   const s = k => step(t,k), keep = s(4), end = s(7);
   const cw = sz(40,25), ch = sz(27,25), own = sz(112,68), lab = sz(26,20), N = 8;
@@ -618,7 +619,11 @@ frame(F, t){
 
 /* 3: one early letter is changed */
 const filmEdit = {n:4, move:k => [1100,1100,2600,1200][k], pause:k => [1500,1900,2000][k] ?? 1100, end:5000,
-caps:["40 letters and their kept keys, one in each layer for every letter.","The 6th letter is changed: “box” becomes “bpx”.","In layer 1, one key changes: the key of that letter.","In layer 2, the key of every letter from the 6th to the 40th changes: 35 of them.","Only the unchanged beginning, letters 1 to 5, can be used again whole."],
+caps:["40 letters and their kept keys. Every letter has one key in each layer.",
+"We change the 6th letter: “box” becomes “bpx”.",
+"In layer 1, only one key changes: the key of that letter.",
+"In layer 2, the keys of letters 6 to 40 all change. That’s 35 keys.",
+"Only the unchanged start, letters 1 to 5, can be used again in both layers."],
 frame(F, t){
   const s = k => step(t,k), edit = s(0), one = s(1), many = clamp(t - 2), only = s(3);
   const text = "the box and then the goat ran home the b";
@@ -640,7 +645,12 @@ frame(F, t){
 
 /* 4: the size of the notes */
 const filmSize = {n:5, move:k => [1700,1200,1400,1400,2200][k], pause:k => [1900,1800,1600,2000][k] ?? 1100, end:5200,
-caps:["Our model: 80,640 bytes of weights. Each letter adds 512 bytes of notes.","At 128 letters the notes are 65,536 bytes, not far short of the model itself.","A published model, Qwen2.5-7B: 15.2 GB of weights (a GB is a thousand million bytes).","Each token adds 57,344 bytes. One conversation of 32,768 tokens: 1.88 GB.","Nine conversations that long need more room for notes than the weights take.","A hundred of 4,000 tokens each: 22.9 GB."],
+caps:["Our model has 80,640 bytes of weights. Each letter adds 512 bytes of notes.",
+"At 128 letters the notes are 65,536 bytes, not much smaller than the model.",
+"A published model, Qwen2.5-7B: 15.2 GB of weights (1 GB is a thousand million bytes).",
+"Each token adds 57,344 bytes. One conversation of 32,768 tokens needs 1.88 GB.",
+"Nine conversations that long need more room for notes than the weights need.",
+"A hundred conversations of 4,000 tokens each need 22.9 GB."],
 frame(F, t){
   const s = k => step(t,k), fill = s(0), swap = s(1), one = s(2), nine = s(3), hundred = s(4);
   const L = sz(30,10), R = W - sz(30,10), full = R - L;
@@ -666,7 +676,11 @@ frame(F, t){
 
 /* 5: whose notes can be used again */
 const filmPrefix = {n:4, move:k => [1200,1600,1400,1600][k], pause:k => [1800,2400,1800][k] ?? 1100, end:5000,
-caps:["One request has been answered. Its notes are kept in blocks, here of 4 letters.","A second request begins the same way. Its first three blocks are found, and not worked out again.","From the first block that differs, everything is worked out.","A third changes only the first word.","Its later letters are the same, but their notes would not be. Nothing can be used."],
+caps:["One request has been answered. We keep its notes in blocks, here of 4 letters.",
+"A second request starts the same way. Its first three blocks are found, so we skip that work.",
+"From the first block that is different, we work everything out.",
+"A third request changes only the first word.",
+"Its later letters are the same, but their notes wouldn’t be. We can’t use any block."],
 frame(F, t){
   const s = k => step(t,k), come = s(0), rest2 = s(1), third = s(2), judge = s(3);
   const cw = sz(17,12), gap = sz(12,5), bw = cw*4 + sz(12,8);
@@ -688,55 +702,229 @@ frame(F, t){
 }};
 
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const list = s => `<pre class="list">${s}</pre>`;
 const GROUPS = ["What repeats","What to keep","What it costs","When to drop it","The whole way"];
 
 const PARTS = [
 {g:0, q:"Where do all those multiplications go?", body:[
-P(`Chapter 11 ended on a count that does not look right. To choose one new letter when there are 128 letters, its program does 3,002,368 multiplications, and only 31,584 of them concern the new letter. That is about one in 95. The question left standing was what all the rest is.
+P(`<h3>How does the program from chapter 11 write?</h3>
 
-The answer is in how the program writes. It runs the whole model on the text so far, takes the chances at the last letter, draws a letter, sticks it on the end, and runs the whole model again on the longer text. Nothing from one run is carried to the next. So each letter’s queries, keys and values, its attention and its small network are worked out when it is new, and then again for every letter written after it.
+One letter at a time. It runs the model on the text so far, picks the next letter, and adds that letter to the end.
 
-The sum is easy to check. In each of the two layers a letter’s query, key and value take 3 × 32 × 32 multiplications, and the small network takes 2 × 64 × 32. With the 864 that turn the last list into 27 scores, that is 15,200 for every letter. On top of that, attention costs 32 to compare a query with one key and 32 to take that letter’s value in its share, so 128 for each pair of letters looked at, both layers together. A text of 128 letters has 128 lots of the first and 8,256 pairs.
+<pre class="list">"the "    run the model    pick "c"
+"the c"   run the model    pick "a"
+"the ca"  run the model    pick "t"</pre>
+
+<h3>Does it remember anything from the last run?</h3>
+
+No. Every run starts again from the first letter. So it works out the numbers for “t”, “h” and “e” again and again, every time it writes one more letter.
+
+<h3>Is that really a big cost?</h3>
+
+Yes. Chapter 11 counted it. When there are 128 letters, choosing one new letter takes 3,002,368 multiplications, and only 31,584 of them are about the new letter.
+
+That’s about one in 95. So what is all the rest?
+
+<h3>What does one letter cost on its own?</h3>
+
+In each layer, the letter gets a query, a key and a value, and then it goes through the small network. At the end, its last list becomes 27 scores.
+
+<pre class="list">query, key, value  3 × 32 × 32 =  3,072
+small network      2 × 64 × 32 =  4,096
+one layer                         7,168
+two layers                       14,336
+the 27 scores                       864
+one letter                       15,200</pre>
+
+<h3>And what does looking at other letters cost?</h3>
+
+Take one letter looking at one other letter. It costs 32 multiplications to compare the query with the key, and 32 more to take a share of the value.
+
+That’s 64 in one layer, so <strong>each pair of letters costs 128</strong> in both layers together.
+
+<h3>How many pairs are there in 128 letters?</h3>
+
+The first letter looks at 1 letter (itself), the second at 2, and so on up to 128. If you add 1 + 2 + ... + 128, you get 8,256 pairs.
+
+<pre class="list">letters   128 × 15,200  =  1,945,600
+pairs     8,256 × 128   =  1,056,768
+everything again           3,002,368</pre>
+
+<h3>What if we only worked on the new letter?</h3>
+
+Then we’d pay 15,200 for the new letter, plus 128 for each letter it looks at.
 
 <table><tr><th>letters</th><th>everything again</th><th>only the new letter</th></tr><tr><td>1</td><td>15,328</td><td>15,328</td></tr><tr><td>8</td><td>126,208</td><td>16,224</td></tr><tr><td>32</td><td>553,984</td><td>19,296</td></tr><tr><td>128</td><td>3,002,368</td><td>31,584</td></tr></table>
 
-The right-hand column is what we would pay if the work for earlier letters could somehow be skipped. It can only be skipped if it would come out the same as last time. So before saving anything there is a question to settle. When one letter is added to the end of a text, which of the numbers worked out for the letters before it change?`)]},
+<h3>So can we just skip the old letters?</h3>
+
+Only if their numbers would come out the same as last time. So first we have to answer this: <strong>when we add one letter at the end, which of the old numbers change?</strong>`)]},
 
 {g:0, q:"Which numbers come out the same as last time?", body:[
-P(`It is easy to suspect that all of them change. A longer text is a different text, and chapter 10’s whole point was that letters are mixed with one another. But follow one old letter through the model and see what its numbers are made from.
+P(`<h3>Don’t they all change? The text is longer now.</h3>
 
-First, the weights. They were fixed when training ended and writing changes none of them. Second, the list the letter starts with: its own letter’s list plus the list of its place. Neither depends on what comes later. So the first layer’s key and value for that letter, which are that starting list multiplied by two fixed tables, are the same as before.
+It looks that way, because attention mixes letters with each other. Instead of guessing, let’s follow one old letter through the model and check what its numbers are made from.
 
-What comes out of the first layer is less obvious, because attention mixes in other letters. Which others? Only itself and the ones before it: that was the rule of chapter 10 that no letter may look ahead. Those letters are all old ones, with the same keys and values as before, so the shares are the same, the sum is the same, and the small network gets the same list to work on. The old letter leaves layer 1 exactly as it did last time.
+<h3>First, do the weights change?</h3>
 
-Now the same argument can be made one floor up. Layer 2’s keys and values are made from what left layer 1, which we have just shown to be unchanged, and layer 2 also looks only backwards. A model with a hundred layers would go the same way, one layer at a time.`),
+No. The weights were fixed when training ended. Writing doesn’t change any of them.
+
+<h3>What about the list the old letter starts with?</h3>
+
+It’s the same as before, because it’s made from only two things.
+
+<pre class="list">starting list  =  list for this letter
+                + list for this place</pre>
+
+A letter added later changes neither of them.
+
+<h3>So what about its key and value in layer 1?</h3>
+
+They are the same too. In layer 1, the key and the value are the starting list multiplied by two fixed tables. Same list and same tables give the same numbers.
+
+<h3>But attention mixes in other letters. Doesn’t that change something?</h3>
+
+It only mixes in the old letter itself and the letters before it. That was the rule from chapter 10: no letter may look ahead.
+
+<h3>Why does that rule help here?</h3>
+
+Because the new letter is after our old letter, so our old letter never looks at it. Everything it does look at has the same keys and values as before.
+
+<pre class="list">same keys and values, so same shares
+same shares,          so same sum
+same sum,             so same list out</pre>
+
+<h3>What about layer 2?</h3>
+
+Layer 2 makes its keys and values from the list that left layer 1. We just saw that this list hasn’t changed.
+
+Layer 2 also looks only backwards. So the same thing happens again, and it would happen again in a model with a hundred layers.
+
+<strong>Adding a letter at the end changes nothing for the old letters.</strong>
+
+<h3>Can we see it?</h3>
+
+In the film below, five letters are done and a sixth one arrives. Near the end we break the rule on purpose, so watch which keys change then.`),
 {film:filmLayers},
-P(`The second half of the picture is the doubt worth having. Suppose letters could look ahead. Then an old letter would read the new one in layer 1, its list leaving layer 1 would be different, and every layer 2 key made from such a list would be different too. Yet the layer 1 keys would still be the same, rule or no rule, since they are made before any letter has looked at any other. So the rule is needed for everything above the first mixing, and only there.`)]},
+P(`With the rule, no old key changed. Without it, the old keys in layer 2 changed.
+
+<h3>Why did the layer 1 keys stay the same even without the rule?</h3>
+
+Because a layer 1 key is made before any letter has looked at any other letter. So the rule matters for everything after the first mixing, and only there.`)]},
 
 {g:0, q:"Is that argument true of the real program?", body:[
-P(`An argument like this is easy to believe and worth testing. The model of chapter 11 was run on 40 letters it had written and then on those 40 and one more, and the 40 old keys of each layer were compared byte for byte, the four bytes of chapter 1 for every one of the 32 numbers in a key. Then the same again with the rule switched off.`),
+P(`<h3>How can we test it?</h3>
+
+An argument can sound right and still be wrong, so let’s run the model from chapter 11.
+
+We run it on 40 letters that it wrote, and then on the same 40 letters plus one more. Then we compare the 40 old keys in each layer.
+
+<h3>How exactly do we compare two keys?</h3>
+
+Byte by byte. A key has 32 numbers, and each number is the 4-byte float from chapter 1. If even one switch is different, we count the key as changed.
+
+After that, we do the same test again with the rule switched off.`),
 list(`<span class="lab">output of the real model, recorded from a compiled program</span>
 keys of the first 40 letters, before and after letter 41 arrives:
   no looking ahead: layer 1:  0 changed, layer 2:  0 changed
   may look ahead : layer 1:  0 changed, layer 2: 40 changed`),
-P(`Not one changed with the rule. Without it, exactly what the argument said: none in layer 1 and all 40 in layer 2. The program below does the same test on a model small enough to run here, with three letters, lists of two numbers, two layers and numbers we made up. <code>run</code> works through one layer for all places before starting the next, and <code>look_ahead</code> decides how many keys each place may read. The last three lines it prints are about a case we have not reached yet.`),
+P(`<h3>What do the numbers say?</h3>
+
+With the rule, not one key changed. Without the rule, layer 1 had no changes and layer 2 had all 40 changed. That’s exactly what we expected.
+
+<h3>Can we try it on something we can run here?</h3>
+
+Yes, on a much smaller model. It has three letters, two layers, and each list has just 2 numbers. We made up its weights.
+
+<h3>What do we need to know to read the program?</h3>
+
+The function <code>run</code> finishes layer 1 for all places before it starts layer 2.
+
+<h3>And how does it switch the rule off?</h3>
+
+With <code>look_ahead</code>, which decides how many keys each place may read:
+
+<pre class="list">int seen = p + 1;   // up to itself
+if (look_ahead)
+  seen = n;         // rule off: all n</pre>
+
+<h3>What should you look for in the output?</h3>
+
+In the first two tests, only the one with looking ahead changes old keys, and only in layer 2. The last three lines are about changing an earlier letter. We’ll come to that later.`),
 {ide:'<div class="ide-slot" data-program="ch12_old"></div>'}]},
 
 {g:1, q:"Then what is worth keeping?", body:[
-P(`If old numbers come out the same, we can write them down the first time and not work them out again. Which ones? Keeping everything would be safe, but most of it would never be read. So ask of each thing what the new letter will need from the old ones.
+P(`<h3>What do we do with numbers that never change?</h3>
 
-It needs their keys, to compare its query with, and their values, to take in its shares. In both layers. It needs nothing else. The old letters’ lists leaving a layer were used to make the next layer’s keys and values, which we are keeping. Their scores were used to guess letters that are already written.
+We work them out once, write them down, and read them next time.
 
-What about the old queries? They sit beside the keys and values, made the same way, and it feels wasteful to throw one of three away. But a query is what a letter asks on its own behalf, to build its own result. It is asked once. No later letter ever reads it, so a kept query would be a number nobody looks at again.
+<h3>Should we write down everything?</h3>
 
-This kept set of keys and values is called the <em>KV cache</em>. Chapter 6 called them notes, and that is a fair picture: each letter leaves notes behind for the letters that come after it. Here is what they do to the triangle of chapter 10, first without them and then with them.`),
+We could, but we’d never read most of it again. So let’s ask a simpler question: what does the new letter need from the old letters?
+
+<h3>What does it need?</h3>
+
+It needs their <strong>keys</strong>, to compare its query with. It also needs their <strong>values</strong>, to take in its shares of them. It needs both in both layers, and nothing else.
+
+<h3>What about the old lists that came out of each layer?</h3>
+
+We already used them to make the keys and values of the next layer. Those keys and values are what we’re keeping, so we can drop the lists.
+
+The old scores can go too. They were used to pick letters that are already written.
+
+<h3>And why don’t we keep the old queries?</h3>
+
+Because a query is only used by its own letter, to build that letter’s result. No later letter ever reads it. So a saved query would never be read again.
+
+<h3>What do we call the saved keys and values?</h3>
+
+This is called the <em>KV cache</em>: K for keys, V for values. Chapter 6 called them notes, because each letter leaves them for the letters that come after it.
+
+<h3>What changes when we keep these notes?</h3>
+
+The film below shows the triangle from chapter 10. First we work without notes, and then we keep them.`),
 {film:filmTriangle},
-P(`Without notes the whole triangle is redone for every letter, one row taller each time. With them, one row is new. The row still has to be as long as the text, because the new letter compares its query with every key there is. It is often said that with a cache every new letter costs the same. That is not so. It costs 15,200 multiplications of its own and 128 more for each letter so far, and at 128 letters the looking, 16,384, has already passed the rest.`)]},
+P(`Without notes, we redo the whole triangle for every new letter. With notes, we work out only one new row.
+
+<h3>Why does that one row still get longer?</h3>
+
+Because the new letter compares its query with every key so far. More letters means more keys.
+
+<h3>So does every new letter cost the same with a cache?</h3>
+
+No, although people often say so. A new letter costs 15,200 of its own, plus 128 for each letter so far.
+
+<pre class="list">at 128 letters:
+its own work     15,200
+looking back     128 × 128  =  16,384
+together                       31,584</pre>
+
+At 128 letters, looking back already costs more than the rest.`)]},
 
 {g:1, q:"Does it still write the same letters?", body:[
-P(`Saving work is only worth something if the answers stay. Here is the part of the program that handles one new letter when there are notes. It is the model of chapter 11 with the loop over old letters gone: <code>x</code> is the new letter’s list, its key and value are written straight into the cache at place <code>p</code>, and attention reads places 0 to <code>p</code>.`),
+P(`<h3>Why do we need to check this?</h3>
+
+Because saving work is only useful if the answers stay the same.
+
+<h3>What changes in the program?</h3>
+
+The loop over the old letters is gone. We only work on the new letter, which sits at place <code>p</code>. Its list is <code>x</code>.
+
+<h3>Where do its key and value go?</h3>
+
+Straight into the cache, at place <code>p</code>:
+
+<pre class="list">times(&amp;m.wk[l][0][0], x, cache.k[l][p], D, D);
+times(&amp;m.wv[l][0][0], x, cache.v[l][p], D, D);</pre>
+
+<h3>And which places does attention read?</h3>
+
+Places 0 to <code>p</code>, which is why it gets the count <code>p + 1</code>:
+
+<pre class="list">attend(q, cache.k[l], cache.v[l], p + 1, weight, x, middle);</pre>
+
+Here is the whole function with those lines in it.`),
 list(`void step(const Model& m, int letter, int p, Cache& cache, real* probability) {
   real x[D], q[D], middle[D], hidden[H], weight[WINDOW];
   for (int i = 0; i &lt; D; i++) x[i] = m.letter[letter][i] + m.position[p][i];
@@ -749,78 +937,325 @@ list(`void step(const Model& m, int letter, int p, Cache& cache, real* probabili
   }
   scores_to_letters(m, x, probability);
 }`),
-P(`The model wrote from “the ” up to 128 letters twice, once each way, drawing with the same random numbers, and at every one of the 124 steps the two lists of 27 chances were compared.`),
+P(`<h3>How did we test it?</h3>
+
+The model wrote from “the ” up to 128 letters two times, with the cache and without it. Both times it used the same random numbers to pick letters.
+
+At each of the 124 steps, we compared the two lists of 27 chances.`),
 list(`<span class="lab">output, recorded from a compiled program</span>
 with cache:    the box and then the goat ran home the big owl walked to the tree the girl gave the owl a bone the duck sat on the mat the rat r
 without cache: the box and then the goat ran home the big owl walked to the tree the girl gave the owl a bone the duck sat on the mat the rat r
 same letters: yes; probabilities not identical byte for byte: 0 of 124 steps`),
-P(`Identical, and that is stronger than one might expect of floats. Chapter 4 showed that adding the same numbers in another order can change the last digits. Here nothing is reordered. The cached program does the very same multiplications and additions on the very same inputs, in the same order, and merely does not do them a second time. All three trained copies of the model gave 0 of 124.
+P(`The letters are the same, and the chances match to the last byte.
 
-The toy below does the same with its small model. Its function <code>do_place</code> works out one place. Writing without notes calls it for every place each time, and writing with them calls it for the newest place only. That is the whole difference.`),
+<h3>But floats round. Why is there no tiny difference at all?</h3>
+
+Chapter 4 showed that adding the same numbers in a different order can change the last digits. Here the order doesn’t change.
+
+The cached program does the same multiplications and additions, on the same inputs, in the same order. It just doesn’t do them a second time.
+
+<h3>Was this just one lucky model?</h3>
+
+We had three trained copies of the model, and all three gave 0 of 124.
+
+<h3>Can we see both ways in a small program?</h3>
+
+Yes. In the program below, <code>do_place</code> works out one place.
+
+<pre class="list">without notes: do_place for every place
+with notes:    do_place for the new one</pre>
+
+That is the whole difference. In the output, compare the two sets of multiplication counts, then check that both ways wrote the same letters.`),
 {ide:'<div class="ide-slot" data-program="ch12_toy"></div>'}]},
 
 {g:2, q:"How much faster is it?", body:[
-P(`Counting multiplications is not the same as timing, so both versions were timed for one new letter on a recent Mac (Apple M2), using one core, taking the middle one of three runs.
+P(`<h3>Does doing fewer multiplications really save time?</h3>
+
+We have to measure it, because counting is not the same as timing.
+
+We timed both versions for one new letter, on a recent Mac (Apple M2), using one core. We ran each three times and took the middle time.
 
 <table><tr><th>letters</th><th>everything again</th><th>with notes</th><th>times faster</th></tr><tr><td>8</td><td>32 µs</td><td>3.9 µs</td><td>8</td></tr><tr><td>32</td><td>142 µs</td><td>4.5 µs</td><td>31</td></tr><tr><td>128</td><td>715 µs</td><td>7.0 µs</td><td>101</td></tr></table>
 
-A µs is a millionth of a second. The gain grows with the length, because what is saved is everything before the new letter, and there is more of that in a longer text. At 128 letters it is about 101, close to the 95 that the multiplications predicted. One might object that the slow version also works out the 27 scores at every place, which nobody needs. That is true, and dropping them would save 109,728 multiplications out of three million.
+A µs is a millionth of a second.
 
-The time with notes is not quite flat either. It rises from 3.9 to 7.0 µs, which is the longer row in the picture: more keys to compare and more values to add.`)]},
+<h3>Why does the gain grow with longer text?</h3>
+
+Because we skip all the letters before the new one, and a longer text has more of them.
+
+At 128 letters we are about 101 times faster. The multiplication counts predicted about 95, so that’s close.
+
+<h3>Isn’t the slow version doing some useless work too?</h3>
+
+Yes. It works out the 27 scores at every place, and we only need them at the last one. Dropping those would save 109,728 multiplications out of three million, which is not much.
+
+<h3>Is the time with notes always the same?</h3>
+
+Not quite. It goes up from 3.9 to 7.0 µs. That’s the longer row we saw: more keys to compare and more values to add.`)]},
 
 {g:2, q:"What do the notes cost?", body:[
-P(`Nothing has been given away for free. The notes have to be stored. Each letter leaves a key and a value of 32 floats each in each of 2 layers: 2 × (32 + 32) × 4 = 512 bytes. A text of 128 letters needs 65,536 bytes. The whole model, all 20,160 of its numbers, is 80,640 bytes. The program sets aside the full 65,536 before it writes its first letter.
+P(`<h3>If we save time, what do we pay?</h3>
 
-Is that a quirk of a tiny model? Take a published one, Qwen2.5-7B-Instruct, whose <a href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/config.json">configuration file</a> anyone can read. It works on <em>tokens</em>, which are pieces of words, where we used letters. It has 28 layers. Each token’s list has 3,584 numbers. In each layer it runs 28 attentions side by side, called <em>heads</em>, each with a query of its own, and these share 4 keys and 4 values of 128 numbers each. Its numbers are stored in a 16-switch form of the float, with the same sign and exponent and only 7 fraction bits, so 2 bytes each.
+Memory, because the notes have to be stored somewhere.
 
-So in each of the 28 layers one token leaves 4 keys and 4 values of 128 numbers, at 2 bytes a number: 28 × 2 × 4 × 128 × 2 = 57,344 bytes.
+<h3>How much does one letter add?</h3>
 
-The file allows 32,768 tokens, so one full conversation leaves 1,879,048,192 bytes of notes, 1.88 GB (a GB is a thousand million bytes). The weights, by the count in the model’s <a href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/model.safetensors.index.json">file index</a>, are 15.2 GB. Had each of the 28 heads kept a key and value of its own, the notes would be seven times as large. Sharing them among several queries is done largely for this reason.`)]},
+A key and a value of 32 floats each, in each of 2 layers. A float is 4 bytes.
+
+<pre class="list">one letter:
+  2 layers × 64 floats × 4 bytes = 512
+128 letters:
+  128 × 512 bytes             = 65,536</pre>
+
+The program sets aside all 65,536 bytes before it writes its first letter.
+
+<h3>Is that a lot?</h3>
+
+For this model, yes. The whole model has 20,160 numbers, which is 80,640 bytes. So the notes are not much smaller than the model.
+
+<h3>Is that only because our model is tiny?</h3>
+
+Let’s check a real published model: Qwen2.5-7B-Instruct. Anyone can read its <a href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/config.json">configuration file</a>.
+
+It works on <em>tokens</em>, which are pieces of words. We used letters. It has 28 layers, and each token’s list has 3,584 numbers.
+
+<h3>Does each layer have one attention, like ours?</h3>
+
+No, it has 28 of them side by side. Each one is called a <em>head</em>. Each head has its own query.
+
+The heads don’t each have their own key and value. In one layer, all 28 share 4 keys and 4 values of 128 numbers each.
+
+<h3>How big is one number there?</h3>
+
+2 bytes. It’s a float with 16 switches: the same sign and exponent as ours, but only 7 fraction bits.
+
+<h3>So how much does one token add?</h3>
+
+<pre class="list">28 layers
+ × 2    (a key and a value)
+ × 4    (of each, per layer)
+ × 128  (numbers in each)
+ × 2    (bytes per number)
+ = 57,344 bytes</pre>
+
+<h3>And a whole conversation?</h3>
+
+The configuration file allows 32,768 tokens.
+
+<pre class="list">32,768 tokens × 57,344 bytes
+ = 1,879,048,192 bytes
+ = 1.88 GB</pre>
+
+A GB is a thousand million bytes. The weights are 15.2 GB, going by the model’s <a href="https://huggingface.co/Qwen/Qwen2.5-7B-Instruct/blob/main/model.safetensors.index.json">file index</a>.
+
+<h3>Why do the heads share keys and values?</h3>
+
+Largely to keep the notes small. If each of the 28 heads kept its own key and value, the notes would be seven times as big.`)]},
 
 {g:2, q:"What if a hundred people are talking at once?", body:[
-P(`One conversation’s notes look modest next to the weights. But a server answers many conversations at the same time, and here the two part company. The weights are the same for everyone and are stored once. The notes belong to one text, so every conversation has its own.`),
+P(`<h3>Aren’t 1.88 GB of notes small next to 15.2 GB of weights?</h3>
+
+For one conversation, yes. But a server answers many conversations at the same time.
+
+<h3>Why does that change things?</h3>
+
+Because the weights are the same for everyone, so we store them once. The notes belong to one text, so every conversation needs its own.
+
+The film shows our model first, and then Qwen with more and more conversations.`),
 {film:filmSize},
-P(`Past eight full conversations the notes are the larger of the two. This is the problem chapter 6 met: nobody knows how long a conversation will be, so room is handed out in small blocks as it grows, with a table saying where each block is.
+P(`With more than eight full conversations, the notes take more room than the weights.
 
-The notes also cost time, because they have to be read. For each new token the processor reads every weight once and every earlier key and value of that conversation. Chapter 4 used Apple’s figure for the M2, 100 GB a second: at that rate the weights take 0.15 seconds to read, and the notes of one full conversation 0.019 more. When many conversations are worked on together the weights can be read once for all of them, while each set of notes must still be read for its own conversation. A <a href="https://arxiv.org/abs/2211.05102">study from Google</a> of a model of over 500 billion numbers found that at 512 conversations of 2,048 tokens the notes came to 3 TB (a TB is a thousand GB), three times the model, all of it read again for every token, with the arithmetic units waiting meanwhile.
+<h3>How does a server find room for all these notes?</h3>
 
-Our own model shows a small version of this. At 128 letters one step reads 126,592 bytes of stored numbers, and 65,536 of them are notes. They lie side by side and are read in order, which is what chapter 5 found memory to be good at. A key of 32 floats is 128 bytes, the size of one of that chapter’s lines. That helps, but the bytes still have to arrive.`)]},
+Nobody knows how long a conversation will get. So, as in chapter 6, the server hands out room in small blocks as the text grows. A table says where each block is.
+
+<h3>Do the notes cost only room?</h3>
+
+No, they cost time too. For each new token, the processor reads nearly every weight once (from the table of token lists it needs only one list). It also reads every earlier key and value of that conversation.
+
+<h3>How long does that reading take?</h3>
+
+Chapter 4 used Apple’s figure for the M2: 100 GB a second.
+
+<pre class="list">weights:        15.2 GB / 100 = 0.15 s
+one full
+set of notes:   1.88 GB / 100 = 0.019 s</pre>
+
+<h3>That looks small too. What happens with many conversations?</h3>
+
+The server can read the weights once and use them for all the conversations it is working on together. It can’t do that with notes. Each conversation’s notes must be read for that conversation.
+
+<h3>Has anyone measured this on a big model?</h3>
+
+A <a href="https://arxiv.org/abs/2211.05102">study from Google</a> looked at a model of over 500 billion numbers, with 512 conversations of 2,048 tokens each.
+
+The notes came to 3 TB (1 TB is a thousand GB), three times the size of the model. All of it was read again for every token, while the arithmetic units waited.
+
+<h3>Can we see this in our own model?</h3>
+
+A small version of it. At 128 letters, one step reads 126,592 bytes of stored numbers, and 65,536 of those bytes are notes.
+
+<h3>Is that the worst way to read memory?</h3>
+
+No. The notes lie side by side and are read in order, which memory is good at (chapter 5). One key is 32 floats, or 128 bytes, the size of one cache line in that chapter.
+
+That helps, but <strong>the bytes still have to arrive.</strong>`)]},
 
 {g:3, q:"What if an early letter is changed?", body:[
-P(`Everything so far rests on letters being added at the end. Suppose instead that someone goes back and changes the 6th letter of 40. The other 39 letters are as they were, so it is natural to hope that 39 sets of notes are still good.
+P(`<h3>What have we assumed so far?</h3>
 
-In layer 1 that hope is right. A layer 1 key is made from one letter and its place, so only the 6th changes. But every letter from the 6th onward looks back at the 6th, so what each of them takes out of layer 1 is now different, and so is the layer 2 key made from it.`),
+That new letters are only added at the end.
+
+<h3>What if someone goes back and changes the 6th letter of 40?</h3>
+
+The other 39 letters are the same, so you might hope their notes are still good. Let’s check one layer at a time.
+
+<h3>Is that true in layer 1?</h3>
+
+Yes. A layer 1 key is made from one letter and its place. So only the key of the 6th letter changes.
+
+<h3>And in layer 2?</h3>
+
+No. Every letter from the 6th onward looks back at the 6th letter. So what each of them gets out of layer 1 is now different, and so is its layer 2 key.`),
 {film:filmEdit},
+P(`The film showed one changed key in layer 1 and 35 changed keys in layer 2. The real model does the same.`),
 list(`<span class="lab">output of the real model, recorded from a compiled program</span>
 letter 6 of 40 edited (no looking ahead):
   layer 1 keys changed at letters: 1 of them, from 6 to 6
   layer 2 keys changed at letters: 35 of them, from 6 to 40`),
-P(`In a model of 28 layers, the one layer that survives beyond the edit is hardly worth the trouble of keeping track. So the rule in practice is: notes may be reused up to the first letter that differs, and from there on they are thrown away.
+P(`<h3>Can’t we still keep the good layer 1 keys?</h3>
 
-And if a letter is not changed but put in? Then everything after it moves one place along. In our model the place is part of the starting list, so even the layer 1 keys of all the letters that moved are different: we put one extra letter in at place 6 and all 35 later letters had new keys, in both layers. Cutting letters off the end, on the other hand, costs nothing. The notes of what remains are exactly right, and the rest are simply forgotten.`)]},
+In a model with 28 layers, only one layer stays good after the edit. Keeping track of it is hardly worth the trouble.
+
+So the rule in practice is: <strong>reuse the notes up to the first letter that is different, and throw away the rest.</strong>
+
+<h3>What if a letter is inserted instead of changed?</h3>
+
+Then every letter after it moves one place along. In our model, the place is part of the starting list, so even the layer 1 keys of the moved letters change.
+
+We tried it: we put one extra letter in at place 6. All 35 later letters got new keys, in both layers.
+
+<h3>And if we delete letters from the end?</h3>
+
+That costs nothing. The notes for the letters that are left are still exactly right, and we just forget the others.`)]},
 
 {g:3, q:"Can one conversation use another’s notes?", body:[
-P(`Turn the rule round. A letter’s notes depend on that letter, its place and everything before it, and on nothing else. They do not depend on who sent the text. So if two requests begin with the same words, the notes for that beginning are the same numbers, and the second request need not work them out.
+P(`<h3>What do a letter’s notes depend on?</h3>
 
-This happens all the time. Every conversation with a service may begin with the same long instructions, many questions may be asked about one document, and each new turn of a chat begins with all the earlier turns. Keeping notes for later requests is called <em>prefix caching</em>, a prefix being a beginning. The serving program vLLM <a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html">describes it</a> this way: it looks for the longest run of full blocks at the start of a request that it already has.`),
+On that letter, its place, and all the letters before it. Nothing else.
+
+<h3>Does it matter who sent the text?</h3>
+
+No. So if two requests start with the same words, the notes for that start are the same numbers. The second request doesn’t need to work them out again.
+
+<h3>Does that happen often?</h3>
+
+All the time. For example:
+
+<ul><li>every chat with a service starts with the same long instructions</li><li>many questions are asked about one document</li><li>each new turn of a chat starts with all the earlier turns</li></ul>
+
+<h3>What is this called?</h3>
+
+The start of a text is called a <em>prefix</em>. Keeping notes for later requests is called <em>prefix caching</em>.
+
+<h3>How does a real server find a shared start?</h3>
+
+The server program vLLM <a href="https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html">describes it</a> like this. It cuts the text into blocks. Then it looks for the longest run of full blocks, from the start of the new request, that it already has.
+
+The film shows this with blocks of 4 letters.`),
 {film:filmPrefix},
-P(`The third request is the one to look at. “cat sat on a big bed” is in it letter for letter, and in the very same places, yet none of its notes can be taken from the first, because above layer 1 the key for that “cat” was made after reading “one” and not “the”. So a block is recognised by its own letters <em>and</em> everything before it. vLLM does that with a fingerprint of each block that <a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html">includes the fingerprint of the block before</a>.
+P(`<h3>Why couldn’t the third request use anything?</h3>
 
-Prefix caching saves the work of reading in a shared beginning. It does nothing for the writing of the answer, which is new, and nothing for requests that start differently. Anything that changes near the start of a request, a date or a name put at the top of the instructions, spoils everything after it.`)]},
+It has “cat sat on a big bed”, letter for letter, in the very same places. But the first request had “the” before “cat”, and the third has “one”.
+
+Above layer 1, the key for “cat” was made after looking at the word before it. So those notes don’t fit.
+
+<h3>Then how does the server know if a block matches?</h3>
+
+A block counts as the same only if its own letters <em>and</em> everything before it are the same.
+
+vLLM makes a short fingerprint for each block, and that fingerprint <a href="https://docs.vllm.ai/en/latest/design/prefix_caching.html">includes the fingerprint of the block before</a>.
+
+<h3>Does prefix caching make everything faster?</h3>
+
+No. It only saves the work of reading in a shared start. The answer is new text, so writing it costs the same. Requests that start differently get nothing.
+
+<h3>What spoils it?</h3>
+
+Any change near the start. If you put a date or a name at the top of the instructions, the notes for everything after it are no good.`)]},
 
 {g:4, q:"How far have we come?", body:[
-P(`Start from the notes and walk back. They are keys and values, kept so that <em>attention</em> (chapter 10) need not have them made again. Attention sits inside a whole model of two layers that writes (chapter 11). That model works on a short list of numbers for each letter (chapter 9), and every one of those numbers, like every weight, was nudged into place by following the surprise downhill (chapter 8), because a table of counts cannot use in one place what it saw in another (chapter 7). The notes of many conversations are held in blocks found through tables (chapter 6), travel to the processor in lines (chapter 5), and are multiplied and added one after another (chapter 4). Each is found by arithmetic from where its row begins (chapter 3), at a place in memory (chapter 2). And each is a float: 32 switches, on or off, read by an agreement (chapter 1). We started with a single switch, and nothing in between had to be taken on trust.
+P(`We can now go through the whole series backwards, one question at a time.
 
-The model at the end of it is small and its world is small. On new text made from the same few sentence patterns, its average surprise per letter is 0.325, against 0.343 for the best counting we could manage, so it wins by a little, and none of that is evidence about real language. What carries over to the large ones is the machinery: the same layers, the same attention, the same notes.
+<h3>What did we just save?</h3>
 
-Which leaves one thing that this series has not asked. Weights and notes are floats. Ours use 32 switches for every number, the published model above uses 16, and every byte saved is memory not needed and time not spent reading. How few switches would do? Three switches make only eight patterns. To use so few, one has to decide which eight values deserve a pattern, and give up the hope of answers that are identical byte for byte. That is a subject of its own, and we stop here.`)]},
+Keys and values, so that <em>attention</em> (chapter 10) doesn’t have to make them again.
+
+<h3>Where does attention live?</h3>
+
+Inside a whole model with two layers, which writes text (chapter 11).
+
+<h3>What does that model work with?</h3>
+
+A short list of numbers for each letter (chapter 9).
+
+<h3>Where did those numbers and the weights come from?</h3>
+
+Training nudged each one into place, by going downhill on the surprise (chapter 8).
+
+<h3>Why not just count which letter follows which?</h3>
+
+Because a table of counts can’t use in one place what it learned in another (chapter 7).
+
+<h3>Where do the notes of many conversations go?</h3>
+
+Into blocks, which are found through tables (chapter 6).
+
+<h3>How do the numbers reach the processor?</h3>
+
+In lines (chapter 5). There they are multiplied and added one after another (chapter 4).
+
+<h3>How is each number found?</h3>
+
+By doing arithmetic from where its row starts (chapter 3), which gives a place in memory (chapter 2).
+
+<h3>And what is each number?</h3>
+
+A float: 32 switches, on or off, read by an agreed rule (chapter 1).
+
+<strong>We started with a single switch, and you never had to take a step in between on trust.</strong>
+
+<h3>So how good is the model we built?</h3>
+
+It is small, and so is its world. We tested it on new text made from the same few sentence patterns.
+
+<pre class="list">average surprise per letter
+(lower is better)
+our model                  0.325
+best counting we managed   0.343</pre>
+
+So it wins by a little. This says nothing about real language.
+
+<h3>Then what carries over to the large models?</h3>
+
+The machinery: the same layers, the same attention, the same notes.
+
+<h3>Is there anything we haven’t asked?</h3>
+
+Yes. Weights and notes are floats. We use 32 switches for every number, and Qwen above uses 16. Every byte we save is less memory, and less time spent reading.
+
+<h3>How few switches would be enough?</h3>
+
+Think of 3 switches. They make only 8 patterns. So you’d have to choose which 8 values get a pattern, and you couldn’t expect answers that match byte for byte.
+
+That is a question for a later chapter.`)]},
 ];
 
 const READING = [
-  ["https://kipp.ly/transformer-inference-arithmetic/", "Kipply, Transformer Inference Arithmetic", "the bytes and the multiplications of a large model worked out by hand, including when reading the notes costs more than working them out again."],
-  ["https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms", "Sebastian Raschka, Understanding and Coding the KV Cache in LLMs from Scratch", "the same change made to a real model in Python, with the mistakes that are easy to make."],
-  ["https://arxiv.org/abs/2211.05102", "Pope and others, Efficiently Scaling Transformer Inference", "how the notes shape the way large models are spread over many chips. Harder going; section 2 is the part to read."],
-  ["https://docs.vllm.ai/en/latest/design/prefix_caching.html", "vLLM, Automatic Prefix Caching", "how a serving program names its blocks so that two requests can share them."]];
+  ["https://kipp.ly/transformer-inference-arithmetic/", "Kipply, Transformer Inference Arithmetic", "it works out the bytes and multiplications of a large model by hand, and shows when reading the notes costs more than working them out again."],
+  ["https://magazine.sebastianraschka.com/p/coding-the-kv-cache-in-llms", "Sebastian Raschka, Understanding and Coding the KV Cache in LLMs from Scratch", "it adds the same cache to a real model in Python, and shows the mistakes that are easy to make."],
+  ["https://arxiv.org/abs/2211.05102", "Pope and others, Efficiently Scaling Transformer Inference", "how the notes affect the way large models are split over many chips. It is harder to read; start with section 2."],
+  ["https://docs.vllm.ai/en/latest/design/prefix_caching.html", "vLLM, Automatic Prefix Caching", "how a server program names its blocks so that two requests can share them."]];
 
 /* ---------- the page ---------- */
 const $ = id => document.getElementById(id);
@@ -859,7 +1294,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>With this the series is complete as planned. All its chapters are listed on the <a href="../">From zero</a> page. From here, two other sets of notes go further into serving large models: <a href="../../lmcache/">LMCache</a>, about keeping and moving these notes between machines, and <a href="../../flashinfer/">FlashInfer</a>, about the GPU programs that do the attention.</p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>This is the last chapter for now. Next, we plan to build a program that runs a real language model. You can find all the chapters on the <a href="../">From zero</a> page. If you want to go further into serving large models, there are two other sets of notes: <a href="../../lmcache/">LMCache</a>, about keeping and moving these notes between machines, and <a href="../../flashinfer/">FlashInfer</a>, about the GPU programs that do the attention.</p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time
@@ -5918,7 +6353,7 @@ window.mountIde = mountIde;
 </script>
 <script>
 {
-  const programs = {"ch12_old":"// Which old keys change? The same two layers, one whole layer at a time.\n#include \u003ccmath>\n#include \u003ccstdio>\n\nfloat letter[6] = {1, 0,   0, 1,   -1, -1};\nfloat place[16] = {0, 0,   0.3, 0.1,   0.1, 0.3,   0.4, 0.4,\n                   0.2, 0,   0, 0.2,   0.5, 0.1,   0.1, 0.5};\nfloat wq[8] = {1, -1,  1, 1,     0.5, 1,  -1, 0.5};\nfloat wk[8] = {1, 0,  0, 1,      0, 1,  1, 0};\nfloat wv[8] = {0, 1,  -1, 0,     -1, 0.5,  0.5, -1};\nfloat x[48], k[32], v[32];\n\n// look_ahead = 1 breaks the rule: every place may read all n places.\nvoid run(const int* text, int n, int look_ahead) {\n  for (int p = 0; p \u003c n; p++)\n    for (int i = 0; i \u003c 2; i++) x[p * 2 + i] = letter[text[p] * 2 + i] + place[p * 2 + i];\n  for (int l = 0; l \u003c 2; l++) {\n    float q[16];\n    for (int p = 0; p \u003c n; p++) {\n      int in = l * 16 + p * 2;\n      for (int i = 0; i \u003c 2; i++) {\n        int row = l * 4 + i * 2;\n        q[p * 2 + i] = wq[row] * x[in] + wq[row + 1] * x[in + 1];\n        k[in + i]    = wk[row] * x[in] + wk[row + 1] * x[in + 1];\n        v[in + i]    = wv[row] * x[in] + wv[row + 1] * x[in + 1];\n      }\n    }\n    for (int p = 0; p \u003c n; p++) {\n      int seen = p + 1;\n      if (look_ahead) seen = n;\n      float share[8], total = 0;\n      for (int s = 0; s \u003c seen; s++) {\n        share[s] = expf(q[p * 2] * k[l * 16 + s * 2] + q[p * 2 + 1] * k[l * 16 + s * 2 + 1]);\n        total += share[s];\n      }\n      float sum0 = x[l * 16 + p * 2], sum1 = x[l * 16 + p * 2 + 1];\n      for (int s = 0; s \u003c seen; s++) {\n        sum0 += share[s] / total * v[l * 16 + s * 2];\n        sum1 += share[s] / total * v[l * 16 + s * 2 + 1];\n      }\n      x[(l + 1) * 16 + p * 2] = sum0;\n      x[(l + 1) * 16 + p * 2 + 1] = sum1;\n    }\n  }\n}\n\nfloat before[32];\nvoid remember() { for (int i = 0; i \u003c 32; i++) before[i] = k[i]; }\n\nvoid report(int old) {\n  for (int l = 0; l \u003c 2; l++) {\n    int changed = 0;\n    for (int p = 0; p \u003c old; p++) {\n      int at = l * 16 + p * 2;\n      if (k[at] != before[at] || k[at + 1] != before[at + 1]) changed++;\n    }\n    printf(\"  layer %d: %d of %d old keys changed\\n\", l + 1, changed, old);\n  }\n}\n\nint main() {\n  int text[6] = {0, 1, 2, 0, 1, 2};\n  for (int ahead = 0; ahead \u003c 2; ahead++) {\n    if (ahead) printf(\"a sixth letter, looking ahead allowed:\\n\");\n    else printf(\"a sixth letter, no looking ahead:\\n\");\n    run(text, 5, ahead);\n    remember();\n    run(text, 6, ahead);\n    report(5);\n  }\n  printf(\"letter 2 of 6 edited, no looking ahead:\\n\");\n  run(text, 6, 0);\n  remember();\n  text[1] = 2;\n  run(text, 6, 0);\n  report(6);\n}\n","ch12_toy":"// Letters a, b, c. A list has 2 numbers, and there are 2 layers.\n#include \u003ccmath>\n#include \u003ccstdio>\n\nfloat letter[6] = {1, 0,   0, 1,   -1, -1};\nfloat place[16] = {0, 0,   0.3, 0.1,   0.1, 0.3,   0.4, 0.4,\n                   0.2, 0,   0, 0.2,   0.5, 0.1,   0.1, 0.5};\nfloat wq[8] = {1, -1,  1, 1,     0.5, 1,  -1, 0.5};\nfloat wk[8] = {1, 0,  0, 1,      0, 1,  1, 0};\nfloat wv[8] = {0, 1,  -1, 0,     -1, 0.5,  0.5, -1};\nfloat out[6] = {1, -0.5,   -0.5, 1,   -1, -1};\n\nfloat x[48];              // what goes into each layer, and what leaves\nfloat k[32], v[32];       // keys and values: these are what we keep\nint work;                 // multiplications done\n\n// Works out everything for place p. It reads the keys and values of places 0 to p.\nvoid do_place(int p, int c) {\n  for (int i = 0; i \u003c 2; i++) x[p * 2 + i] = letter[c * 2 + i] + place[p * 2 + i];\n  for (int l = 0; l \u003c 2; l++) {\n    int in = l * 16 + p * 2;\n    float q[2];\n    for (int i = 0; i \u003c 2; i++) {\n      int row = l * 4 + i * 2;\n      q[i]            = wq[row] * x[in] + wq[row + 1] * x[in + 1];\n      k[in + i]       = wk[row] * x[in] + wk[row + 1] * x[in + 1];\n      v[in + i]       = wv[row] * x[in] + wv[row + 1] * x[in + 1];\n      work += 6;\n    }\n    float share[8], total = 0;\n    for (int s = 0; s \u003c= p; s++) {\n      share[s] = expf(q[0] * k[l * 16 + s * 2] + q[1] * k[l * 16 + s * 2 + 1]);\n      total += share[s];\n      work += 2;\n    }\n    float sum0 = x[in], sum1 = x[in + 1];\n    for (int s = 0; s \u003c= p; s++) {\n      sum0 += share[s] / total * v[l * 16 + s * 2];\n      sum1 += share[s] / total * v[l * 16 + s * 2 + 1];\n      work += 2;\n    }\n    x[(l + 1) * 16 + p * 2] = sum0;\n    x[(l + 1) * 16 + p * 2 + 1] = sum1;\n  }\n}\n\n// The three scores for the letter after place p.\nvoid scores(int p, float* score) {\n  for (int c = 0; c \u003c 3; c++) {\n    score[c] = out[c * 2] * x[32 + p * 2] + out[c * 2 + 1] * x[32 + p * 2 + 1];\n    work += 2;\n  }\n}\n\nint best(const float* score) {\n  int b = 0;\n  for (int c = 1; c \u003c 3; c++) if (score[c] > score[b]) b = c;\n  return b;\n}\n\nint main() {\n  int plain[8] = {0, 1}, kept[8] = {0, 1};\n  float a[24], b[3];\n\n  printf(\"everything again for every letter:\\n\");\n  for (int n = 2; n \u003c 8; n++) {\n    work = 0;\n    for (int p = 0; p \u003c n; p++) do_place(p, plain[p]);\n    scores(n - 1, &a[n * 3]);\n    plain[n] = best(&a[n * 3]);\n    printf(\"  %d letters: %d multiplications\\n\", n, work);\n  }\n\n  printf(\"keys and values kept:\\n\");\n  int different = 0;\n  for (int i = 0; i \u003c 32; i++) { k[i] = 0; v[i] = 0; }   // borrow nothing\n  do_place(0, kept[0]);\n  for (int n = 2; n \u003c 8; n++) {\n    work = 0;\n    do_place(n - 1, kept[n - 1]);\n    scores(n - 1, b);\n    kept[n] = best(b);\n    for (int c = 0; c \u003c 3; c++) if (b[c] != a[n * 3 + c]) different++;\n    printf(\"  %d letters: %d multiplications\\n\", n, work);\n  }\n\n  for (int p = 0; p \u003c 8; p++) printf(\"%c\", 'a' + plain[p]);\n  printf(\"  without\\n\");\n  for (int p = 0; p \u003c 8; p++) printf(\"%c\", 'a' + kept[p]);\n  printf(\"  with\\n\");\n  printf(\"scores that differ: %d\\n\", different);\n}\n"};
+  const programs = {"ch12_old":"// Which old keys change? The same two layers, one whole layer at a time.\n#include \u003ccmath>\n#include \u003ccstdio>\n\nfloat letter[6] = {1, 0,   0, 1,   -1, -1};\nfloat place[16] = {0, 0,   0.3, 0.1,   0.1, 0.3,   0.4, 0.4,\n                   0.2, 0,   0, 0.2,   0.5, 0.1,   0.1, 0.5};\nfloat wq[8] = {1, -1,  1, 1,     0.5, 1,  -1, 0.5};\nfloat wk[8] = {1, 0,  0, 1,      0, 1,  1, 0};\nfloat wv[8] = {0, 1,  -1, 0,     -1, 0.5,  0.5, -1};\nfloat x[48], k[32], v[32];\n\n// look_ahead = 1 breaks the rule: every place may read all n places.\nvoid run(const int* text, int n, int look_ahead) {\n  for (int p = 0; p \u003c n; p++)\n    for (int i = 0; i \u003c 2; i++) x[p * 2 + i] = letter[text[p] * 2 + i] + place[p * 2 + i];\n  for (int l = 0; l \u003c 2; l++) {\n    float q[16];\n    for (int p = 0; p \u003c n; p++) {\n      int in = l * 16 + p * 2;\n      for (int i = 0; i \u003c 2; i++) {\n        int row = l * 4 + i * 2;\n        q[p * 2 + i] = wq[row] * x[in] + wq[row + 1] * x[in + 1];\n        k[in + i]    = wk[row] * x[in] + wk[row + 1] * x[in + 1];\n        v[in + i]    = wv[row] * x[in] + wv[row + 1] * x[in + 1];\n      }\n    }\n    for (int p = 0; p \u003c n; p++) {\n      int seen = p + 1;\n      if (look_ahead) seen = n;\n      float share[8], total = 0;\n      for (int s = 0; s \u003c seen; s++) {\n        share[s] = expf(q[p * 2] * k[l * 16 + s * 2] + q[p * 2 + 1] * k[l * 16 + s * 2 + 1]);\n        total += share[s];\n      }\n      float sum0 = x[l * 16 + p * 2], sum1 = x[l * 16 + p * 2 + 1];\n      for (int s = 0; s \u003c seen; s++) {\n        sum0 += share[s] / total * v[l * 16 + s * 2];\n        sum1 += share[s] / total * v[l * 16 + s * 2 + 1];\n      }\n      x[(l + 1) * 16 + p * 2] = sum0;\n      x[(l + 1) * 16 + p * 2 + 1] = sum1;\n    }\n  }\n}\n\nfloat before[32];\nvoid remember() { for (int i = 0; i \u003c 32; i++) before[i] = k[i]; }\n\nvoid report(int old) {\n  for (int l = 0; l \u003c 2; l++) {\n    int changed = 0;\n    for (int p = 0; p \u003c old; p++) {\n      int at = l * 16 + p * 2;\n      if (k[at] != before[at] || k[at + 1] != before[at + 1]) changed++;\n    }\n    printf(\"  layer %d: %d of %d old keys changed\\n\", l + 1, changed, old);\n  }\n}\n\nint main() {\n  int text[6] = {0, 1, 2, 0, 1, 2};\n  for (int ahead = 0; ahead \u003c 2; ahead++) {\n    if (ahead) printf(\"a sixth letter, looking ahead allowed:\\n\");\n    else printf(\"a sixth letter, no looking ahead:\\n\");\n    run(text, 5, ahead);\n    remember();\n    run(text, 6, ahead);\n    report(5);\n  }\n  printf(\"letter 2 of 6 edited, no looking ahead:\\n\");\n  run(text, 6, 0);\n  remember();\n  text[1] = 2;\n  run(text, 6, 0);\n  report(6);\n}\n","ch12_toy":"// Letters a, b, c. A list has 2 numbers, and there are 2 layers.\n#include \u003ccmath>\n#include \u003ccstdio>\n\nfloat letter[6] = {1, 0,   0, 1,   -1, -1};\nfloat place[16] = {0, 0,   0.3, 0.1,   0.1, 0.3,   0.4, 0.4,\n                   0.2, 0,   0, 0.2,   0.5, 0.1,   0.1, 0.5};\nfloat wq[8] = {1, -1,  1, 1,     0.5, 1,  -1, 0.5};\nfloat wk[8] = {1, 0,  0, 1,      0, 1,  1, 0};\nfloat wv[8] = {0, 1,  -1, 0,     -1, 0.5,  0.5, -1};\nfloat out[6] = {1, -0.5,   -0.5, 1,   -1, -1};\n\nfloat x[48];              // what goes into each layer, and what leaves\nfloat k[32], v[32];       // keys and values: these are what we keep\nint work;                 // multiplications done\n\n// Works out everything for place p. It reads the keys and values of places 0 to p.\nvoid do_place(int p, int c) {\n  for (int i = 0; i \u003c 2; i++) x[p * 2 + i] = letter[c * 2 + i] + place[p * 2 + i];\n  for (int l = 0; l \u003c 2; l++) {\n    int in = l * 16 + p * 2;\n    float q[2];\n    for (int i = 0; i \u003c 2; i++) {\n      int row = l * 4 + i * 2;\n      q[i]            = wq[row] * x[in] + wq[row + 1] * x[in + 1];\n      k[in + i]       = wk[row] * x[in] + wk[row + 1] * x[in + 1];\n      v[in + i]       = wv[row] * x[in] + wv[row + 1] * x[in + 1];\n      work += 6;\n    }\n    float share[8], total = 0;\n    for (int s = 0; s \u003c= p; s++) {\n      share[s] = expf(q[0] * k[l * 16 + s * 2] + q[1] * k[l * 16 + s * 2 + 1]);\n      total += share[s];\n      work += 2;\n    }\n    float sum0 = x[in], sum1 = x[in + 1];\n    for (int s = 0; s \u003c= p; s++) {\n      sum0 += share[s] / total * v[l * 16 + s * 2];\n      sum1 += share[s] / total * v[l * 16 + s * 2 + 1];\n      work += 2;\n    }\n    x[(l + 1) * 16 + p * 2] = sum0;\n    x[(l + 1) * 16 + p * 2 + 1] = sum1;\n  }\n}\n\n// The three scores for the letter after place p.\nvoid scores(int p, float* score) {\n  for (int c = 0; c \u003c 3; c++) {\n    score[c] = out[c * 2] * x[32 + p * 2] + out[c * 2 + 1] * x[32 + p * 2 + 1];\n    work += 2;\n  }\n}\n\nint best(const float* score) {\n  int b = 0;\n  for (int c = 1; c \u003c 3; c++) if (score[c] > score[b]) b = c;\n  return b;\n}\n\nint main() {\n  int plain[8] = {0, 1}, kept[8] = {0, 1};\n  float a[24], b[3];\n\n  printf(\"everything again for every letter:\\n\");\n  for (int n = 2; n \u003c 8; n++) {\n    work = 0;\n    for (int p = 0; p \u003c n; p++) do_place(p, plain[p]);\n    scores(n - 1, &a[n * 3]);\n    plain[n] = best(&a[n * 3]);\n    printf(\"  %d letters: %d multiplications\\n\", n, work);\n  }\n\n  printf(\"keys and values kept:\\n\");\n  int different = 0;\n  for (int i = 0; i \u003c 32; i++) { k[i] = 0; v[i] = 0; }   // clear the saved ones\n  do_place(0, kept[0]);\n  for (int n = 2; n \u003c 8; n++) {\n    work = 0;\n    do_place(n - 1, kept[n - 1]);\n    scores(n - 1, b);\n    kept[n] = best(b);\n    for (int c = 0; c \u003c 3; c++) if (b[c] != a[n * 3 + c]) different++;\n    printf(\"  %d letters: %d multiplications\\n\", n, work);\n  }\n\n  for (int p = 0; p \u003c 8; p++) printf(\"%c\", 'a' + plain[p]);\n  printf(\"  without\\n\");\n  for (int p = 0; p \u003c 8; p++) printf(\"%c\", 'a' + kept[p]);\n  printf(\"  with\\n\");\n  printf(\"scores that differ: %d\\n\", different);\n}\n"};
   for (const el of document.querySelectorAll('[data-program]')) mountIde(el, { file: el.dataset.program + '.cpp', source: programs[el.dataset.program] });
 }
 </script>

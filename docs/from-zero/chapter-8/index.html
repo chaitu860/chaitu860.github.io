@@ -324,6 +324,7 @@ h2::before{content:"";display:block;width:3.2rem;border-top:3px solid var(--ink)
 h1 code{font-size:.92em}
 .film .c{white-space:nowrap}
 p{max-width:31em;margin-bottom:1.05rem}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 strong{font-weight:400;border-bottom:2px solid var(--frac)}
 em{font-style:italic}
 ul{padding-left:1.1rem}
@@ -580,7 +581,7 @@ function drawCurve(g, w, h, {pts}){
   pen(g, FRACC, 2.6); pts.forEach(([x,y],i) => i ? g.lineTo(x,y) : g.moveTo(x,y)); g.stroke();
 }
 const filmSurprise = {n:4, move:k => [1900,1500,1900,1700][k], pause:k => [1900,1900,1900][k] ?? 1100, end:4200,
-caps:["The letter came, and the model had given it chance 1. No surprise at all.","It had given it 1/2: surprise 0.69.","It had given it 1/4: surprise 1.39.","1/4 is half of a half, and its surprise is 0.69 twice.","Chance 1/27, one letter out of 27 with nothing learnt: 3.30."],
+caps:["The letter came, and the model had given it chance 1. No surprise at all.","It had given it 1/2: surprise 0.69.","It had given it 1/4: surprise 1.39.","1/4 is half of a half, so its surprise is 0.69 two times.","Nothing learnt yet: 1 chance in 27, and the surprise is 3.30."],
 frame(F, t){
   const pw = Math.min(560, W - 70), ph = 230, x0 = W/2 - pw/2 + 14, y0 = 34;
   const top = 3.8, X = p => x0 + p*pw, Y = u => y0 + ph - u/top*ph;
@@ -662,76 +663,302 @@ frame(F, t){
 }};
 
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const GROUPS = ["Scores","Surprise","Nudging","The check"];
 const list = s => `<pre class="list">${s}</pre>`;
 
 const PARTS = [
-{g:0, q:"What do we do when the table cannot grow?", body:[
-P(`Chapter 7 built a small language model by counting. It read <em>the cat sat on the mat</em>, noted every letter that followed a <code>t</code>, found a space twice and an <code>h</code> twice, and divided by the total: each had a chance of 1/2. Kept for every letter, those counts make a table with one row for each thing the model may have just seen.
+{g:0, q:"What if the table gets too big?", body:[
+P(`<h3>What did we build in chapter 7?</h3>
 
-To guess better the model has to look further back, and there the table gets out of hand. With 27 letters, counting the space, one letter of memory needs 27 rows and two need 729. Ten need 27<sup>10</sup>, about 206 million million rows, and hardly any of them would ever receive a single count.
+A small language model, made by counting. It read <em>the cat sat on the mat</em> and noted which letter came after each <code>t</code>:
 
-So we would like to have far fewer numbers than rows, and have each number serve many situations at once. But then a number is no longer the count of anything, and we cannot find its value by tallying. We need another way to arrive at good numbers: start with some, and improve them a little at a time. This chapter works out how, on the smallest problem we have, where counting still works and can tell us whether we got it right.
+<pre class="list">after t:  space  2 times
+          h      2 times
+so each has a chance of 2/4 = 1/2</pre>
 
-The problem is this. There is one number for each letter that might come after <code>t</code>. We will call it that letter's <em>score</em>: a higher score is meant to say that the letter is more likely. We know nothing yet, so every score starts equal, at 0.`)]},
+If we keep these counts for every letter, we get a table. The table has one row for each thing the model may have just seen.
+
+<h3>How can the model guess better?</h3>
+
+It can look further back, at more than one letter. But then the table needs many more rows. With 27 letters (the space counts as one):
+
+<pre class="list">look back  1 letter     27 rows
+look back  2 letters   729 rows
+look back 10 letters   27<sup>10</sup> rows</pre>
+
+27<sup>10</sup> is about 206 million million, and hardly any of those rows would ever get even one count.
+
+<h3>So what can we do?</h3>
+
+We'd like to have far fewer numbers than rows. So each number has to help in many situations at once.
+
+<h3>Can we still find those numbers by counting?</h3>
+
+No, because such a number is no longer the count of anything. We need another way: <strong>start with some numbers, and improve them a little at a time.</strong>
+
+<h3>Where do we try this first?</h3>
+
+On the smallest problem we have, which is guessing the letter after <code>t</code>. Counting still works there, so it can tell us whether the new way got the right answer.
+
+<h3>Which numbers will we improve?</h3>
+
+One number for each letter that might come after <code>t</code>. We call it that letter's <em>score</em>, and a higher score should mean a more likely letter. We know nothing yet, so every score starts at 0.`)]},
 
 {g:0, q:"Can a score be a chance?", body:[
-P(`It would be simplest to let the scores be the chances. The trouble is that we intend to push them up and down, and chances cannot be pushed freely. Every chance must be 0 or more, and together they must make exactly 1. A score pushed down once too often would turn into a chance of minus 0.2, which means nothing.
+P(`<h3>Why not let the scores be the chances?</h3>
 
-So let a score be any number it likes, and find a rule that turns a set of scores into chances. Take three scores, 2, 0 and -1. The first rule that comes to mind is to divide each by their total, as we did with counts. Their total is 1, so the "chances" are 2, 0 and -1 again. Squaring first removes the minus signs and gives 4, 0 and 1, but now -1 counts for more than 0, and raising a score could lower its chance.
+Because we want to push the scores up and down, and we can't push chances freely. Every chance must be 0 or more, and all the chances together must make exactly 1. If we push one down too far, we get a chance of minus 0.2, which means nothing.
 
-What the rule needs is now clear. Before dividing, each score must be changed into a number that is always above zero, and that is larger whenever the score is larger. Raising a fixed number to the power of the score does both. 2<sup>score</sup> would serve. The usual choice is <code>e</code>, a number close to 2.718, for a reason that will pay off two sections from here. e<sup>2</sup> is 7.389, e<sup>0</sup> is 1, and e<sup>-1</sup> is 1 divided by e, 0.368. All are positive and in the same order as before, so dividing by their total is now safe.`),
+So a score may be any number. We need a rule that turns scores into chances.
+
+<h3>Can we just divide each score by the total?</h3>
+
+That's what we did with counts. Try it on three scores:
+
+<pre class="list">scores   2    0   -1      total 1
+divided  2    0   -1</pre>
+
+It doesn't work, because we get the same numbers back, and one of them is below zero.
+
+<h3>What if we square the scores first?</h3>
+
+<pre class="list">scores    2    0   -1
+squared   4    0    1</pre>
+
+The minus signs are gone, but now -1 counts for more than 0. So raising a score could lower its chance.
+
+<h3>What do we need, then?</h3>
+
+Before we divide, we change each score into a new number. That new number must always be above zero, and a larger score must give a larger number.
+
+<h3>What gives us both?</h3>
+
+Take one fixed number and raise it to the power of the score. 2<sup>score</sup> would work. People usually use <code>e</code>, a number close to 2.718, and two sections from here you'll see why.
+
+<pre class="list">e<sup>2</sup>  = 7.389
+e<sup>0</sup>  = 1
+e<sup>-1</sup> = 1 / e = 0.368</pre>
+
+All three are above zero, and they are in the same order as the scores. So now we can safely divide each one by their total. The film shows these steps as bars.`),
 {film:filmSoft},
-P(`This rule, raise e to each score and divide by the total, is called <em>softmax</em>. The largest score gets the largest share, but not all of it, which is what a "soft" maximum means. Equal scores give equal chances, so our starting point of all zeros says: every letter is as likely as every other. In the program, <code>expf(x)</code> is e<sup>x</sup> for a float. Change the scores and run it again; whatever you type, the chances stay positive and add up to 1.`),
+P(`<h3>What is this rule called?</h3>
+
+It's called <em>softmax</em>: raise e to each score, then divide by the total. The largest score gets the largest share, but not all of it, and that's why it is a "soft" maximum.
+
+<h3>What do equal scores give?</h3>
+
+Equal chances. So our start, with every score at 0, says that every letter is as likely as every other.
+
+<h3>Can you try it yourself?</h3>
+
+Yes, in the program below. <code>expf(x)</code> means e<sup>x</sup> for a float. Change the scores and run it again: the chances stay above zero and add up to 1.`),
 {ide:'<div class="ide-slot" data-program="ch8_softmax"></div>'},
-P(`One practical matter follows from chapter 1. e<sup>89</sup> is already larger than the largest float. Adding the same amount to every score multiplies every e<sup>score</sup> by the same factor, which cancels in the division, so larger programs first subtract the largest score from all of them. The chances come out the same and nothing overflows.`)]},
+P(`<h3>What goes wrong with large scores?</h3>
+
+The number gets too big to store. In chapter 1 we saw that a float has a largest value, and e<sup>89</sup> is already larger than that.
+
+<h3>How do larger programs avoid this?</h3>
+
+First they subtract the largest score from every score, so no power is above e<sup>0</sup>, which is 1.
+
+<h3>Doesn't that change the chances?</h3>
+
+No. Adding the same amount to every score multiplies every e<sup>score</sup> by the same factor. The factor is on the top and the bottom of the division, so it cancels.`)]},
 
 {g:1, q:"How wrong was the model?", body:[
-P(`To improve the scores we need to know how well they are doing, as one number. The text supplies the test: at some place after a <code>t</code> an <code>h</code> really came, and the model had given <code>h</code> some chance. If that chance was high, good. If it was low, the model was caught by surprise.
+P(`<h3>What do we need before we can improve the scores?</h3>
 
-One could measure the surprise as 1 minus the chance. Then a chance of 1 in 100 scores 0.99, and a chance of 1 in a million scores 0.999999, almost the same. Yet the second model is far more wrong: it had all but ruled out something that happened.
+One number that says how well the scores are doing. The text gives us the test. After some <code>t</code> an <code>h</code> really came, and the model had given <code>h</code> some chance.
 
-Think of two letters in a row. If the model gave each a chance of 1/2, it gave the pair 1/2 × 1/2 = 1/4: chances multiply. We would like surprises to <em>add</em>, so that two equal surprises make twice as much. The function that turns multiplying into adding is the logarithm. Here <code>ln x</code> means: the power to which e must be raised to give x. For a chance below 1 that power is negative, so we put a minus sign in front. The <em>surprise</em> is <code style="white-space:nowrap">-ln(chance)</code>.`),
+A high chance is good. A low chance means the model was surprised, so we'll measure the surprise.
+
+<h3>Can the surprise be 1 minus the chance?</h3>
+
+Look at two bad guesses:
+
+<pre class="list">chance 1/100       1 - chance = 0.99
+chance 1/1000000   1 - chance = 0.999999</pre>
+
+The two results are almost the same. But the second model is far more wrong, because it had nearly ruled out a thing that did happen. So 1 minus the chance is not enough.
+
+<h3>What happens to chances over two letters?</h3>
+
+Say the model gave each of two letters a chance of 1/2. Then the chance it gave to the pair is:
+
+<pre class="list">1/2 × 1/2 = 1/4</pre>
+
+Chances multiply.
+
+<h3>What should the surprises do?</h3>
+
+They should add. Two letters that surprise us equally should give twice the surprise of one.
+
+<h3>What turns multiplying into adding?</h3>
+
+The logarithm. <code>ln x</code> asks: to what power must we raise e to get x?
+
+<h3>Why is there a minus sign in front?</h3>
+
+A chance is at most 1, and for a chance below 1 that power is negative. The minus sign makes it positive. So the <em>surprise</em> is:
+
+<pre class="list">surprise = -ln(chance)</pre>
+
+In the film you'll see the surprise change as the chance of the right letter gets smaller.`),
 {film:filmSurprise},
-P(`A chance of 1 gives 0, and the surprise grows without limit as the chance approaches 0. To judge a model over a whole text we take the surprise at every letter and average. Lower is better. With all 27 scores equal, every letter gets chance 1/27 and the average is 3.30, the surprise of knowing nothing. Our aim is now exact: change the scores so that the average surprise goes down.`)]},
+P(`The film showed that a chance of 1 gives surprise 0. As the chance gets close to 0, the surprise grows without any limit.
+
+<h3>How do we judge a whole text?</h3>
+
+We take the surprise at every letter and then the average. Lower is better.
+
+<h3>What is the average before any learning?</h3>
+
+All 27 scores are equal, so every letter gets a chance of 1/27. The average surprise is <span style="white-space:nowrap">-ln(1/27)</span> = 3.30. That's the surprise of knowing nothing.
+
+So now our aim is exact: <strong>change the scores so that the average surprise goes down.</strong>`)]},
 
 {g:2, q:"Which way should each score move?", body:[
-P(`Keep to three letters that might follow <code>t</code>: <code>h</code>, space and <code>e</code>. All scores are 0, each chance is 1/3, and then an <code>h</code> comes. The surprise is <span style="white-space:nowrap">-ln(1/3) = 1.0986</span>.
+P(`<h3>What is the smallest case we can try?</h3>
 
-Before any theory, we can simply try. Raise one score by a tiny amount, 0.001, work out the surprise again, and see which way it went and how fast. The program does this for each score in turn. It also has to compute a logarithm, which this page's small compiler does not provide, so <code>ln</code> is written out: it guesses a power and corrects the guess until e to that power gives x.`),
+Three letters that might follow <code>t</code>: <code>h</code>, space and <code>e</code>. All three scores are 0, so each chance is 1/3. Then an <code>h</code> comes.
+
+<pre class="list">surprise = -ln(1/3) = 1.0986</pre>
+
+<h3>Which way should we move the score of h?</h3>
+
+We can simply try. Raise that score a tiny bit, by 0.001, and work out the surprise again. Then we see whether the surprise went up or down, and how fast. We do the same for the other two scores, one at a time.
+
+<h3>Why does the program have its own ln?</h3>
+
+Because the small compiler on this page has no logarithm. So the program's <code>ln</code> guesses a power, and keeps correcting the guess until e to that power gives x. Run it and look at the sign of each of the three rates.`),
 {ide:'<div class="ide-slot" data-program="ch8_try"></div>'},
-P(`Raising <code>h</code> lowers the surprise, at a rate of about 2/3 for each 1 added. Raising either of the others increases it, at about 1/3. Now put those next to the chances. <code>h</code> came, and had been given 1/3; what is left over is 1 - 1/3 = 2/3. The other two did not come, and had been given 1/3 each; 0 - 1/3 = -1/3. In every case the rate at which surprise <em>falls</em> is what happened minus what was expected, where "what happened" is 1 for the letter that came and 0 for the rest.
+P(`<h3>What did we find?</h3>
 
-That is worth checking against the formulas, and it takes only two facts. First rewrite the surprise. The chance of <code>h</code> is e<sup>score of h</sup> / total, and the logarithm of a division is a subtraction, so
+Raising <code>h</code> lowers the surprise, by about 2/3 for each 1 we add. Raising space or <code>e</code> makes the surprise go up, by about 1/3 for each 1.
+
+<h3>Where do 2/3 and 1/3 come from?</h3>
+
+Compare what happened with what the model expected. "What happened" is 1 for the letter that came and 0 for the others.
+
+<pre class="list">       happened  chance  difference
+h          1       1/3        2/3
+space      0       1/3       -1/3
+e          0       1/3       -1/3</pre>
+
+The difference is happened minus chance. It tells us how fast the surprise <em>falls</em> when we raise that score. For space and <code>e</code> it is negative, so raising them makes the surprise rise.
+
+<h3>Is that always true, or just luck here?</h3>
+
+It's always true, and we can check it with the formulas. First we rewrite the surprise. The chance of <code>h</code> is e<sup>score of h</sup> / total, and the logarithm of a division is a subtraction:
 
 <pre class="list">surprise = ln(total) - score of h</pre>
 
-Now add a tiny amount <code>d</code> to one score. The first fact is the reason for choosing e: e<sup>x</sup> grows at a rate equal to its own size, so that score's e<sup>score</sup>, and with it the total, grows by e<sup>score</sup> × d. The second is that <code>ln</code> of a number grows by the <em>fraction</em> by which the number grew. That fraction is e<sup>score</sup> × d divided by the total, which is exactly that letter's chance × d. So <code>ln(total)</code> goes up by chance × d, for whichever score we raised. And if we raised the score of the letter that came, the subtraction takes away d as well. Altogether, surprise falls by (happened - chance) × d.
+<h3>What happens to the total if we raise one score a little?</h3>
 
-So we have the direction for every score at once, without trying them one by one. Move each a small step that way:
+Call the small amount <code>d</code>. Here we need e. e<sup>x</sup> grows at a rate equal to its own size:
+
+<pre class="list">e<sup>2</sup>     = 7.389
+e<sup>2.001</sup> = 7.396
+grew by about 7.389 × 0.001</pre>
+
+So the raised score's e<sup>score</sup> grows by e<sup>score</sup> × d, and the total grows by the same amount. This is why we chose e.
+
+<h3>And what happens to ln(total)?</h3>
+
+When a number grows, its <code>ln</code> goes up by the <em>fraction</em> the number grew by. The total grew by this fraction:
+
+<pre class="list">e<sup>score</sup> × d / total  =  chance × d</pre>
+
+So <code>ln(total)</code> goes up by chance × d, whichever score we raised.
+
+<h3>So what happens to the surprise?</h3>
+
+If we raised a letter that did not come, the surprise goes up by chance × d. If we raised the letter that came, the formula also takes away d. Both cases fit in one line:
+
+<pre class="list">surprise falls by
+  (happened - chance) × d</pre>
+
+<h3>Do we still have to try the scores one by one?</h3>
+
+No. We now know the direction for every score at once. We move each score a small step that way:
 
 <pre class="list">score += 0.1 * (happened - chance);</pre>
 
-The 0.1 sets the size of the step. It is kept small because the rate is only right near where we measured it: once the scores have moved, the chances have changed. The letter that came goes up, all others go down, and the more surprising the letter was, the bigger the push.`)]},
+This small step is called a <em>nudge</em>. The letter that came goes up and all the others go down. The more surprised the model was by that letter, the bigger the push.
+
+<h3>Why only 0.1 of it?</h3>
+
+The 0.1 sets the size of the step. We keep it small because the rate is only right close to where we measured it. After the scores move, the chances are different.`)]},
 
 {g:2, q:"What happens if we keep nudging?", body:[
-P(`Take a text in which <code>t</code> is followed by three <code>h</code> and one space: <em>the cat and the moth</em>. Counting would say 3/4, 1/4, and 0 for <code>e</code>. We will not give the model those numbers. It gets the four letters that came, one after another, and nudges its scores for each. One pass over all four is a <em>round</em>; the chances are worked out at the start of the round, and the four nudges are added up.`),
-{film:filmLearn},
-P(`Nothing told the scores where to go. Each nudge only said "a bit more of what just happened", and the bars settled on the proportions of the text. The surprise falls quickly at first and then ever more slowly. It does not go to 0, and it cannot: after a <code>t</code> this model does not know whether an <code>h</code> or a space is coming, so it must stay a little surprised by either.
+P(`<h3>What text do we learn from?</h3>
 
-The program is the whole method. It has no table of counts anywhere.`),
+<em>the cat and the moth</em>. Look at the letter after each <code>t</code>:
+
+<pre class="list">h, space, h, h</pre>
+
+<h3>What would counting say?</h3>
+
+<code>h</code> 3/4, space 1/4, and 0 for <code>e</code>. We will not give the model those numbers.
+
+<h3>What does the model get instead?</h3>
+
+The four letters that came, one after another. It nudges its scores for each of them. One pass over all four is called a <em>round</em>.
+
+At the start of a round we work out the chances. Then we add up the four nudges.
+
+In the film, watch the three bars move towards the dashed marks, which are the counting answers.`),
+{film:filmLearn},
+P(`<h3>Who told the scores where to go?</h3>
+
+Nobody. Each nudge only said "a bit more of what just happened". And the bars still settled on the proportions found in the text.
+
+<h3>Why doesn't the surprise reach 0?</h3>
+
+The surprise falls fast at first and then more and more slowly. It can't reach 0, because after a <code>t</code> this model doesn't know whether an <code>h</code> or a space is coming. So it stays a little surprised by either one.
+
+<h3>Where is the whole method in code?</h3>
+
+It's the program below, and it has no table of counts anywhere. In the output, watch the surprise go down and the three chances move.`),
 {ide:'<div class="ide-slot" data-program="ch8_cat"></div>'},
-P(`Change the <code>came</code> array, where 0 is <code>h</code>, 1 is a space and 2 is <code>e</code>, and run it again. With <code>{0, 1, 0, 1}</code> the first two bars end level.`)]},
+P(`<h3>What if the text were different?</h3>
+
+Change the <code>came</code> array and run it again. In the array, 0 means <code>h</code>, 1 means space and 2 means <code>e</code>. With <code>{0, 1, 0, 1}</code>, the chances of <code>h</code> and space end up equal.`)]},
 
 {g:3, q:"Does it end where counting does?", body:[
-P(`The bars look right, but looking right after 1000 rounds could be luck. Ask instead when the nudging would stop. Over one round the score of <code>h</code> receives four nudges, which add up to
+P(`<h3>Could the good result be luck?</h3>
 
-<pre class="list">0.1 × (times h came - 4 × chance of h)</pre>
+The bars looked right after 1000 rounds, but that alone proves little. So we ask a better question: when would the nudging stop?
 
-The second term is how many times the model expected an <code>h</code> in those four places. The score stops moving only when the expected number equals the actual one: 4 × chance = 3, so the chance is 3/4. For the space it is 1/4. That is the counting answer, reached from the other side. While a chance is below the counted share its score is pushed up, and while it is above, down. For <code>e</code>, which never comes, the push is always downwards; its chance gets ever closer to 0 without arriving, since no score makes e<sup>score</sup> zero.
+<h3>How much does the score of h move in one round?</h3>
 
-The full problem of chapter 7 is the same thing, only wider: 27 scores for each of 27 letters, one row for each letter that was just seen, learning from <em>the cat sat on the mat</em>. It is too much work for this page's small compiler, so here is the heart of the C++ and what it printed when built with a real one (Apple clang 17 on a recent Mac).
+It gets four nudges. <code>h</code> came 3 times, so they add up to:
+
+<pre class="list">0.1 × (3 - 4 × chance of h)</pre>
+
+4 × chance of <code>h</code> is the number of times the model expected an <code>h</code> in those four places.
+
+<h3>When does the score stop moving?</h3>
+
+Only when the expected number equals the real number:
+
+<pre class="list">4 × chance = 3
+    chance = 3/4</pre>
+
+For space the same sum gives 1/4. <strong>That is the counting answer, reached in a different way.</strong> While a chance is below the counted share, its score is pushed up. While a chance is above it, the score is pushed down.
+
+<h3>What about e, which never comes?</h3>
+
+Its score is always pushed down. Its chance gets closer and closer to 0 but never gets there, because no score makes e<sup>score</sup> zero.
+
+<h3>Does this work on the full problem of chapter 7?</h3>
+
+The full problem is the same thing, only wider. There are 27 scores for each of 27 letters: one row for each letter that was just seen. The model learns from <em>the cat sat on the mat</em>.
+
+<h3>What does the code look like?</h3>
+
+It's too much work for this page's small compiler, so here is only the main part of the C++:
 
 <pre class="list">int now  = letter_number(text[i]);
 int next = letter_number(text[i + 1]);
@@ -741,21 +968,48 @@ for (int c = 0; c &lt; LETTERS; c++) {
   score[now][c] += 0.1f * (happened - chance);
 }</pre>
 
+<code>score[now][c]</code> is row <code>now</code>, column <code>c</code> of a table. The compiler does the arithmetic of chapter 3 for us. The <code>?</code> and <code>:</code> choose 1 or 0.
+
+<h3>What did it print?</h3>
+
+We built it with a real compiler (Apple clang 17 on a recent Mac). Watch the chances move towards the last row, which is counting.
+
 <table><tr><th>rounds</th><th>h after t</th><th>space after t</th><th>average surprise</th></tr><tr><td>0</td><td>0.0370</td><td>0.0370</td><td>3.2958</td></tr><tr><td>1</td><td>0.0445</td><td>0.0445</td><td>3.1412</td></tr><tr><td>10</td><td>0.1623</td><td>0.1623</td><td>1.9916</td></tr><tr><td>100</td><td>0.4717</td><td>0.4717</td><td>0.6088</td></tr><tr><td>1000</td><td>0.4976</td><td>0.4976</td><td>0.5220</td></tr><tr><td>10000</td><td>0.4998</td><td>0.4998</td><td>0.5159</td></tr><tr><td class="tx">counting</td><td>0.5000</td><td>0.5000</td><td>0.5152</td></tr></table>
 
-(<code>score[now][c]</code> is row <code>now</code>, column <code>c</code> of a table, the arithmetic of chapter 3 done by the compiler; the <code>?</code> and <code>:</code> choose 1 or 0.) After 10,000 rounds the chances, for any letter after any letter, are within about 0.001 of the counted ones, and the average surprise is 0.5159 against counting's 0.5152.`)]},
+After 10,000 rounds the chances, for any letter after any letter, are within about 0.001 of the counted ones. The average surprise is 0.5159, and counting gets 0.5152.`)]},
 
 {g:3, q:"So what have we gained?", body:[
-P(`On this problem, nothing. We kept 27 × 27 = 729 scores, exactly as many numbers as the count table had, and took thousands of passes to reach what one pass of counting gives. It even shares counting's blind spot: looking at one letter, it cannot tell the <code>t</code> of <em>the</em> from the <code>t</code> of <em>cat</em>.
+P(`<h3>Is nudging better than counting here?</h3>
 
-What has changed is what the method asks of the numbers. Counting needs one box for each situation, and a box learns only when that exact situation turns up. Nudging asks for less: some numbers, a way of computing chances from them, and for each number an answer to which way it should move to lower the surprise. Nowhere does it require one number per box. The scores could themselves be computed from a much smaller set of numbers, and the same question, asked of those, would tell us how to improve them.`)]},
+No, on this problem we gained nothing. We kept 27 × 27 = 729 scores, exactly as many numbers as the count table had. And we took thousands of passes to reach what counting gets in one pass.
+
+<h3>Does it at least see more than counting?</h3>
+
+No. It looks at only one letter, just like counting. So it can't tell the <code>t</code> of <em>the</em> from the <code>t</code> of <em>cat</em>.
+
+<h3>Then what has changed?</h3>
+
+What the method needs from the numbers. Counting needs one box for each situation, and a box learns only when that exact situation turns up.
+
+Nudging needs less:
+
+<pre class="list">1. some numbers
+2. a way to get chances from them
+3. for each number, which way to move it
+   so that the surprise goes down</pre>
+
+<strong>Nothing in this list asks for one number per box.</strong>
+
+<h3>Where could that lead?</h3>
+
+The scores themselves could be computed from a much smaller set of numbers. We would ask the same question about those numbers, and the answer would tell us how to improve them.`)]},
 ];
 
 const READING = [
-  ["https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part1_bigrams.ipynb", "Andrej Karpathy, makemore part 1", "the same comparison of counting with nudging, on a list of 32,000 names, in Python."],
-  ["https://cs231n.github.io/neural-networks-case-study/", "Stanford CS231n, a neural network case study", "softmax, surprise and the same rule for the nudge, derived with calculus."],
-  ["https://colah.github.io/posts/2015-09-Visual-Information/", "Chris Olah, Visual information theory", "why the logarithm measures surprise, with pictures."],
-  ["https://colah.github.io/posts/2015-08-Backprop/", "Chris Olah, Calculus on computational graphs", "how to find which way to move when a score is itself computed from other numbers."]];
+  ["https://github.com/karpathy/nn-zero-to-hero/blob/master/lectures/makemore/makemore_part1_bigrams.ipynb", "Andrej Karpathy, makemore part 1", "it compares counting with nudging in the same way, using Python and a list of 32,000 names."],
+  ["https://cs231n.github.io/neural-networks-case-study/", "Stanford CS231n, a neural network case study", "softmax, surprise and the same nudge rule, worked out with calculus."],
+  ["https://colah.github.io/posts/2015-09-Visual-Information/", "Chris Olah, Visual information theory", "pictures that show why the logarithm measures surprise."],
+  ["https://colah.github.io/posts/2015-08-Backprop/", "Chris Olah, Calculus on computational graphs", "how to find which way to move when a score is computed from other numbers."]];
 
 /* ---------- the page ---------- */
 const $ = id => document.getElementById(id);
@@ -794,7 +1048,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Guessing from one letter is as far as a row of scores for each letter will take us, and many letters behave alike: what is learnt about <em>cat</em> ought to help with <em>rat</em>. Chapter 9 asks how letters that behave alike could share what was learnt. <a href="../chapter-9/">Read chapter 9: Can letters share what they learned?</a></p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>With one row of scores for each letter, we can only guess from one letter. Also, many letters behave alike, so what we learn about <em>cat</em> should help with <em>rat</em>. Chapter 9 asks how such letters could share what was learnt. <a href="../chapter-9/">Read chapter 9: Can letters share what they learned?</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time
@@ -5853,7 +6107,7 @@ window.mountIde = mountIde;
 </script>
 <script>
 {
-  const programs = {"ch8_softmax":"// Three scores, any numbers you like, turned into three chances.\n#include \u003ccmath>\n#include \u003ccstdio>\n\nint main() {\n  float score[3] = {2.0f, 0.0f, -1.0f};\n\n  float raised[3];\n  float total = 0.0f;\n  for (int c = 0; c \u003c 3; c++) {\n    raised[c] = expf(score[c]);        // e to the power of the score\n    total += raised[c];\n  }\n\n  for (int c = 0; c \u003c 3; c++)\n    printf(\"score %g  e^ %.3f  chance %.3f\\n\",\n           score[c], raised[c], raised[c] / total);\n}\n","ch8_try":"// Which way should each score move? Change one a little and look.\n#include \u003ccmath>\n#include \u003ccstdio>\n\n// Which power of e gives x? Guess, then correct the guess until it stops moving.\nfloat ln(float x) {\n  float y = 0.0f;\n  for (int i = 0; i \u003c 30; i++) y += x / expf(y) - 1.0f;\n  return y;\n}\n\n// How surprised are three scores when letter 0, the h, is what came?\nfloat surprise(float h, float space, float e) {\n  float total = expf(h) + expf(space) + expf(e);\n  return -ln(expf(h) / total);\n}\n\nint main() {\n  float d = 0.001f;\n  float now = surprise(0.0f, 0.0f, 0.0f);\n  printf(\"equal scores, surprise %.4f\\n\", now);\n  printf(\"raise h:     %.3f for each 1\\n\", (surprise(d, 0.0f, 0.0f) - now) / d);\n  printf(\"raise space:  %.3f for each 1\\n\", (surprise(0.0f, d, 0.0f) - now) / d);\n  printf(\"raise e:      %.3f for each 1\\n\", (surprise(0.0f, 0.0f, d) - now) / d);\n}\n","ch8_cat":"// Learn what follows t in \"the cat and the moth\", without a table of counts.\n#include \u003ccmath>\n#include \u003ccstdio>\n\nfloat ln(float x) {                      // which power of e gives x?\n  float y = 0.0f;\n  for (int i = 0; i \u003c 30; i++) y += x / expf(y) - 1.0f;\n  return y;\n}\n\nint main() {\n  float score[3] = {0.0f, 0.0f, 0.0f};   // h, space, e: all start equal\n  int came[4] = {0, 1, 0, 0};            // after t came: h, space, h, h\n\n  for (int round = 0; round \u003c= 300; round++) {\n    float total = expf(score[0]) + expf(score[1]) + expf(score[2]);\n    float chance[3];\n    for (int c = 0; c \u003c 3; c++) chance[c] = expf(score[c]) / total;\n\n    if (round == 0 || round == 1 || round == 10 || round == 100 || round == 300) {\n      float surprise = 0.0f;\n      for (int k = 0; k \u003c 4; k++) surprise -= ln(chance[came[k]]);\n      printf(\"round %d, surprise %.4f\\n\", round, surprise / 4.0f);\n      printf(\"  h %.3f  space %.3f  e %.3f\\n\",\n             chance[0], chance[1], chance[2]);\n    }\n\n    for (int k = 0; k \u003c 4; k++)\n      for (int c = 0; c \u003c 3; c++) {\n        float happened = 0.0f;\n        if (c == came[k]) happened = 1.0f;\n        score[c] += 0.1f * (happened - chance[c]);\n      }\n  }\n}\n"};
+  const programs = {"ch8_softmax":"// Three scores, any numbers you like, turned into three chances.\n#include \u003ccmath>\n#include \u003ccstdio>\n\nint main() {\n  float score[3] = {2.0f, 0.0f, -1.0f};\n\n  float raised[3];\n  float total = 0.0f;\n  for (int c = 0; c \u003c 3; c++) {\n    raised[c] = expf(score[c]);        // e to the power of the score\n    total += raised[c];\n  }\n\n  for (int c = 0; c \u003c 3; c++)\n    printf(\"score %g  e^ %.3f  chance %.3f\\n\",\n           score[c], raised[c], raised[c] / total);\n}\n","ch8_try":"// Which way should each score move? Change one a little and see.\n#include \u003ccmath>\n#include \u003ccstdio>\n\n// Which power of e gives x? Guess, then correct the guess until it stops moving.\nfloat ln(float x) {\n  float y = 0.0f;\n  for (int i = 0; i \u003c 30; i++) y += x / expf(y) - 1.0f;\n  return y;\n}\n\n// How surprised are three scores when letter 0, the h, is what came?\nfloat surprise(float h, float space, float e) {\n  float total = expf(h) + expf(space) + expf(e);\n  return -ln(expf(h) / total);\n}\n\nint main() {\n  float d = 0.001f;\n  float now = surprise(0.0f, 0.0f, 0.0f);\n  printf(\"equal scores, surprise %.4f\\n\", now);\n  printf(\"raise h:     %.3f for each 1\\n\", (surprise(d, 0.0f, 0.0f) - now) / d);\n  printf(\"raise space:  %.3f for each 1\\n\", (surprise(0.0f, d, 0.0f) - now) / d);\n  printf(\"raise e:      %.3f for each 1\\n\", (surprise(0.0f, 0.0f, d) - now) / d);\n}\n","ch8_cat":"// Learn what follows t in \"the cat and the moth\", without a table of counts.\n#include \u003ccmath>\n#include \u003ccstdio>\n\nfloat ln(float x) {                      // which power of e gives x?\n  float y = 0.0f;\n  for (int i = 0; i \u003c 30; i++) y += x / expf(y) - 1.0f;\n  return y;\n}\n\nint main() {\n  float score[3] = {0.0f, 0.0f, 0.0f};   // h, space, e: all start equal\n  int came[4] = {0, 1, 0, 0};            // after t came: h, space, h, h\n\n  for (int round = 0; round \u003c= 300; round++) {\n    float total = expf(score[0]) + expf(score[1]) + expf(score[2]);\n    float chance[3];\n    for (int c = 0; c \u003c 3; c++) chance[c] = expf(score[c]) / total;\n\n    if (round == 0 || round == 1 || round == 10 || round == 100 || round == 300) {\n      float surprise = 0.0f;\n      for (int k = 0; k \u003c 4; k++) surprise -= ln(chance[came[k]]);\n      printf(\"round %d, surprise %.4f\\n\", round, surprise / 4.0f);\n      printf(\"  h %.3f  space %.3f  e %.3f\\n\",\n             chance[0], chance[1], chance[2]);\n    }\n\n    for (int k = 0; k \u003c 4; k++)\n      for (int c = 0; c \u003c 3; c++) {\n        float happened = 0.0f;\n        if (c == came[k]) happened = 1.0f;\n        score[c] += 0.1f * (happened - chance[c]);\n      }\n  }\n}\n"};
   for (const el of document.querySelectorAll('[data-program]')) mountIde(el, { file: el.dataset.program + '.cpp', source: programs[el.dataset.program] });
 }
 </script>

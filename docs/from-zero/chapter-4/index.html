@@ -380,6 +380,7 @@ figcaption{font-style:italic;color:var(--faint);font-size:1rem;line-height:1.55;
 }
 .film{isolation:isolate}
 /* listings: code that is shown, not run */
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 pre.list{max-width:31rem;margin:.3rem auto 1.4rem;font:.82rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.1rem 0 .1rem 1rem}
 .prose pre.list{margin-left:0}
 .lab{font-family:var(--text);font-style:italic;color:var(--faint);font-size:1.12em}
@@ -526,7 +527,7 @@ function box(F, id, x, y, w, h, color=EXP, extra={}){ F.cell(id, x, y, w, h, "",
 
 /* 1: two rows, multiply in pairs, add up */
 const filmDot = {n:5, move:k => k < 4 ? 1900 : 900, pause:k => k < 4 ? 600 : 800, end:3200,
-caps:["Two rows of four numbers each.","The first pair is multiplied, and the product starts the sum: 5.","The next pair gives 12. The sum is 17.","Then 21, making 38.","Then 32, making 70.","One number comes out of two rows. It is called their dot product."],
+caps:["Two rows of four numbers each.","We multiply the first pair. The sum is now 5.","The next pair gives 12. The sum is 17.","The third pair gives 21. The sum is 38.","The last pair gives 32. The sum is 70.","Two rows give one number: their dot product."],
 frame(F, t){
   const cw = sz(96,70), ch = 40, X = i => W/2 + (i-1.5)*cw + sz(30,16);
   mono(F, "la", X(0) - cw/2 - sz(30,18), 40, "a", SOFT); mono(F, "lb", X(0) - cw/2 - sz(30,18), 86, "b", SOFT);
@@ -552,7 +553,7 @@ frame(F, t){
 
 /* 2: a table times a row */
 const filmRows = {n:4, move:() => 1500, pause:k => [900,1300,900][k] ?? 1100, end:3600,
-caps:["A table of 2 rows and 4 columns, and a row x of 4 numbers above it.","x is laid on row 0, pair by pair.","The products are added: 19. That is the first answer.","x is laid on row 1.","Two rows in the table, two dot products, two answers: 19 and 30."],
+caps:["A table of 2 rows and 4 columns, and a row x of 4 numbers above it.","We put x on row 0, pair by pair.","The products are added: 19. That is the first answer.","We put x on row 1.","Two rows in the table, two dot products, two answers: 19 and 30."],
 frame(F, t){
   const cw = Math.min(84, (W-12)/5.6), ch = 40, X = i => W/2 + (i-2)*cw - sz(10,4);
   const rows = [[1,0,2,0],[0,1,0,3]], x = [5,6,7,8], GY = r => 108 + r*48, out = X(4.3);
@@ -577,7 +578,7 @@ frame(F, t){
 
 /* 3: order, on the line of floats */
 const filmOrder = {n:8, move:k => [900,900,1100,900,1200,900,900,900][k], pause:k => [700,1200,1500,900,1600,700,900][k] ?? 1000, end:4200,
-caps:["Near 16777216 a float can only be every second whole number.","Forwards: 16777216 + 1 is 16777217, which is not a float.","It is halfway, so the tie goes back to 16777216. Three times over.","Backwards: the ones meet first. 1 + 1 + 1 = 3, exactly.","16777216 + 3 is 16777219, halfway again.","This time the tie goes up, to 16777220.","Two sums: 16777216 + 1 falls back, while 1 + 1 gives 2.","16777216 + 2 = 16777218, which is a float.","Same four numbers, three answers. The true sum, 16777219, is not a float."],
+caps:["Near 16777216 a float can only be every second whole number.","Forwards: 16777216 + 1 is 16777217, which is not a float.","It is halfway, so the tie goes back to 16777216. Three times over.","Backwards: we add the ones first. 1 + 1 + 1 = 3, exactly.","16777216 + 3 is 16777219, halfway again.","This time the tie goes up, to 16777220.","Two sums: 16777216 + 1 stays 16777216, and 1 + 1 gives 2.","16777216 + 2 = 16777218, which is a float.","Same four numbers, three answers. The true sum, 16777219, is not a float."],
 frame(F, t){
   const s = k => step(t,k);
   const L = sz(W/2 - 300, 46), R = W - L, P = v => mix(L, R, v/4), y = 110;
@@ -611,7 +612,7 @@ frame(F, t){
 
 /* 4: round twice, or once */
 const filmFuse = {n:6, move:k => [900,1200,1500,900,1500,900][k], pause:k => [1900,1600,1900,1700,1600][k] ?? 1200, end:4200,
-caps:["x × x, worked out exactly, has three parts. c will take away the first two.","Two steps. First the product must become a float: 2^-24 is dropped.","Then c is added. Everything cancels: 0.","One step. Start again from the exact product.","c is added before any rounding. The first two parts cancel.","What is left, 2^-24, is a float. It survives.","Round twice: 0. Round once: 2^-24."],
+caps:["The exact x × x has three parts. c will cancel the first two.","Two steps. First the product must become a float: 2^-24 is dropped.","Then c is added. Everything cancels: 0.","One step. Start again from the exact product.","We add c before any rounding. The first two parts cancel.","What is left, 2^-24, is a float. It survives.","Round twice: 0. Round once: 2^-24."],
 frame(F, t){
   const s = k => step(t,k);
   const cw = sz(130,96), ch = 40, X = i => W/2 + (i-1)*cw + sz(20,14);
@@ -651,7 +652,7 @@ function around(a, b, p, y){
 }
 const PAIRS = ["1×5","2×6","3×7","4×8"];
 const filmWait = {n:9, move:k => k === 4 || k === 8 ? 1800 : 750, pause:k => k === 0 || k === 4 || k === 8 ? 1400 : 550, end:4200,
-caps:["One running sum. The first pair and the sum, 0, are about to go in.","In they go. The next pair must wait: it needs the new sum.","1 turn gone. 2×6 cannot start.","2 turns. Three places are empty, and nothing may use them.","3 turns.","4 turns: the sum is out, 5. Only now does 2×6 go in.","5 turns.","6 turns.","7 turns.","8 turns of the clock, and only 2 steps finished."],
+caps:["One running sum. The first pair and the sum, 0, are ready to go in.","In they go. The next pair must wait: it needs the new sum.","1 turn gone. 2×6 cannot start.","2 turns. Three places are empty, and nothing can use them.","3 turns.","4 turns: the sum is out, 5. Only now does 2×6 go in.","5 turns.","6 turns.","7 turns.","8 turns of the clock, and only 2 steps finished."],
 frame(F, t){
   const y = PIPE_Y, b = Math.min(9, Math.floor(t));
   pipe(F, "p", y);
@@ -766,7 +767,7 @@ frame(F, t){
 
 /* 7b: what the ordinary build does */
 const filmKeep = {n:5, move:k => k === 0 ? 1400 : 900, pause:k => k === 0 ? 1500 : 700, end:4000,
-caps:["The -O2 build: four pairs are ready to be multiplied.","One instruction multiplies all four at once.","But they enter the one sum one at a time, in the written order: 5,","then 17,","then 38,","then 70. Each addition waits for the one before."],
+caps:["The -O2 build: four pairs are ready to be multiplied.","One instruction multiplies all four at once.","But they are added to the one sum one at a time, in order: 5,","then 17,","then 38,","then 70. Each addition waits for the one before."],
 frame(F, t){
   const cw = sz(96,72), X = i => W/2 + (i-1.5)*cw, mul = step(t,0);
   for (let i=0;i<4;i++){
@@ -807,7 +808,7 @@ function drawPlot(g, w, h, {grid, xs, a, b, X, Y}){
   line(SLOW, a, FRACC); line(FAST, b, EXP);
 }
 const filmSize = {n:4, move:k => [2600,1800,1600,2000][k], pause:k => [1400,900,900][k] ?? 1100, end:5000,
-caps:["Up: time for one element. Right: size of both rows together.","One running sum: about 1 ns, from 4 KB to 512 MB. Size hardly matters.","Eight wide sums: 0.051 ns while the rows are small.","At 256 KB it steps up, to about 0.09.","Then again, to 0.122: 2.4 times slower than with small rows."],
+caps:["Up means more time per element. Right means bigger rows.","One running sum: about 1 ns, from 4 KB to 512 MB. Size hardly matters.","Eight wide sums: 0.051 ns while the rows are small.","At 256 KB it steps up, to about 0.09.","Then again, to 0.122: 2.4 times slower than with small rows."],
 frame(F, t){
   const w = Math.min(W - 4, 700), h = 300, left = W/2 - w/2, top = 30;
   const x0 = sz(78,58), x1 = w - sz(30,26);
@@ -827,115 +828,506 @@ frame(F, t){
 }};
 
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const GROUPS = ["Two rows","Order and rounding","Faster","Memory"];
 const list = s => `<pre class="list">${s}</pre>`;
 const times = rows => `<table class="times"><tr><th>how the loop adds</th><th>ns per element</th></tr>${rows.map(([a,b]) => `<tr><td class="tx">${a}</td><td>${b}</td></tr>`).join("")}</table>`;
 
 const PARTS = [
 /* 1 */ {g:0, q:"What is a model doing all day?", body:[
-P(`Chapter 3 ended on a walk along a row, adding up what it found. A language model spends most of its arithmetic on a close relative of that walk. It takes <em>two</em> rows of the same length, multiplies the first number of one by the first number of the other, then the second by the second, and so on to the end, and adds up all the products.
+P(`<h3>Where did we stop last time?</h3>
 
-Try it by hand on two short rows, <code>a</code> holding 1, 2, 3, 4 and <code>b</code> holding 5, 6, 7, 8. The first pair gives 1 × 5 = 5. The second gives 2 × 6 = 12, which brings the total to 17. Then 3 × 7 = 21 makes 38, and 4 × 8 = 32 makes 70. Nothing has to be remembered from one pair to the next except that total, which we will call the running sum.`),
+Chapter 3 ended with a loop that walks along a row of numbers and adds them up.
+
+<h3>Does a language model do the same thing?</h3>
+
+Nearly the same. It does most of its arithmetic with <em>two</em> rows of the same length, not one.
+
+<h3>What does it do with two rows?</h3>
+
+It multiplies the numbers in pairs, first with first and second with second, and adds up the products.
+
+<pre class="list">a:  1  2  3  4
+b:  5  6  7  8</pre>
+
+<h3>What is the answer for these two rows?</h3>
+
+We add one product at a time and keep a total as we go.
+
+<pre class="list">1 × 5 =  5    total  5
+2 × 6 = 12    total 17
+3 × 7 = 21    total 38
+4 × 8 = 32    total 70</pre>
+
+<h3>What do we have to remember along the way?</h3>
+
+Only the total, because a pair is never needed again once its product is added. We call this total the <strong>running sum</strong>.
+
+The film shows these four steps.`),
 {film:filmDot},
-P(`The number that comes out is the <em>dot product</em> of the two rows. The function below is chapter 3's <code>total</code> with a second pointer and one multiplication added, and it prints the running sum after every pair.`),
+P(`The film turned two rows into one number, 70.
+
+<h3>Does that number have a name?</h3>
+
+Yes. It is called the <em>dot product</em> of the two rows.
+
+<h3>What does it look like in code?</h3>
+
+It is chapter 3's <code>total</code> function with a second pointer and one multiplication added.
+
+<pre class="list">sum = sum + a[i] * b[i];</pre>
+
+Run the program below. It prints the running sum after every pair, and you should see 5, 17, 38 and then 70.`),
 {ide:'<div class="ide-slot" data-program="ch4_dot"></div>'}]},
 
 /* 2 */ {g:0, q:"Why care about that one operation?", body:[
-P(`It looks too small to build a chapter on. But take a table of numbers, such as chapter 3 laid out in memory row after row, and multiply it by a row <code>x</code>. What that means is: take the dot product of the table's first row with <code>x</code>, then of its second row with <code>x</code>, and so on. Each row of the table yields one number of the answer.
+P(`<h3>Isn't this too small to fill a chapter?</h3>
 
-With <code>x</code> holding 5, 6, 7, 8, and a table whose rows are 1, 0, 2, 0 and 0, 1, 0, 3, the first answer is 5 + 14 = 19 and the second is 6 + 24 = 30.`),
+It looks small, but a model repeats it a huge number of times. To see why, take a table of numbers and one extra row, <code>x</code>.
+
+<pre class="list">x:      5  6  7  8
+row 0:  1  0  2  0
+row 1:  0  1  0  3</pre>
+
+<h3>What does it mean to multiply the table by <code>x</code>?</h3>
+
+We take the dot product of each row of the table with <code>x</code>.
+
+<pre class="list">row 0:  5 + 0 + 14 +  0 = 19
+row 1:  0 + 6 +  0 + 24 = 30</pre>
+
+So <strong>each row of the table gives one number of the answer</strong>. The film shows both rows.`),
 {film:filmRows},
-P(`In memory the table is one row of eight, so row <code>r</code> begins at <code>m + r * 4</code>, and <code>dot</code> can be handed that address without copying anything.`),
+P(`We got two rows, two dot products and two answers, 19 and 30.
+
+<h3>Where is this table in memory?</h3>
+
+It is one row of eight numbers, because chapter 3 showed that a table is laid out row after row.
+
+<pre class="list">1 0 2 0 | 0 1 0 3
+row 0     row 1</pre>
+
+<h3>Do we have to copy a row out before we call <code>dot</code>?</h3>
+
+No. Row <code>r</code> begins at <code>m + r * 4</code>, so we hand <code>dot</code> that address.`),
 {ide:'<div class="ide-slot" data-program="ch4_rows"></div>'},
-P(`A table with a thousand rows of a thousand numbers would call for a thousand dot products and a million multiplications. A language model is mostly tables like this one, many of them and larger, and Part 2 of this series builds a small model and shows why. For now it is enough that whatever makes <code>dot</code> faster makes nearly all of the model faster.`)]},
+P(`<h3>What if the table is large?</h3>
+
+A table with 1000 rows of 1000 numbers needs 1000 dot products. That is a million multiplications.
+
+<h3>How much of a model is tables like this?</h3>
+
+Most of it. A language model has many such tables, and larger ones. Part 2 of this series builds a small model and shows why.
+
+So <strong>if we make <code>dot</code> faster, we make nearly all of the model faster</strong>.`)]},
 
 /* 3 */ {g:1, q:"Does it matter in which order we add?", body:[
-P(`At school it does not: 2 + 3 + 4 comes to 9 from either end. So it is natural to suppose that <code>dot</code> may add its products in whatever order is convenient. Before relying on that, remember from chapter 1 that 16777216 + 1, in floats, is 16777216. Up there the floats are 2 apart, so 16777217 has no pattern of its own. It lies exactly halfway between two floats, and a tie goes to the one whose last switch is 0, which here is 16777216.
+P(`<h3>Can <code>dot</code> add its products in any order?</h3>
 
-Now add the four numbers 16777216, 1, 1, 1. Going forwards, the first 1 is lost in this way, and so is the second, and so is the third: the answer is 16777216. Going backwards, the three ones meet each other first and make 3 with no trouble. Then 16777216 + 3 is 16777219, again halfway between two floats, and this time the neighbour with the 0 at the end is the upper one, 16777220.
+At school it could, because 2 + 3 + 4 is 9 from either end. With floats we have to check first.
 
-There is a third way. Keep two running sums, one for the first and third numbers and one for the second and fourth, and add the two at the end. The first gets 16777216 + 1 = 16777216. The second gets 1 + 1 = 2. Together they make 16777218.`),
+<h3>What is 16777216 + 1 in floats?</h3>
+
+It is 16777216. Chapter 1 showed this: up there the floats are 2 apart, so there is no float for 16777217.
+
+<pre class="list">16777216    16777217    16777218
+ float       no float    float</pre>
+
+<h3>Why does it go down and not up?</h3>
+
+16777217 is exactly halfway between the two floats, so it is a tie. A tie goes to the float whose last switch is 0, and here that is 16777216.
+
+<h3>Now what if we add 16777216, 1, 1, 1 from the front?</h3>
+
+We get 16777216, because each 1 is lost in the same way.
+
+<pre class="list">16777216 + 1  →  16777216
+16777216 + 1  →  16777216
+16777216 + 1  →  16777216</pre>
+
+<h3>What if we add the same numbers from the back?</h3>
+
+We get 16777220. The three ones meet each other first and make 3 with no trouble.
+
+<pre class="list">1 + 1 + 1     →  3
+3 + 16777216  →  16777220</pre>
+
+<h3>Why 16777220, when the true sum is 16777219?</h3>
+
+16777219 is halfway between two floats again. This time the float with the 0 at the end is the upper one.
+
+<h3>Is there another way to add them?</h3>
+
+Yes. We can keep two running sums and add the two at the end.
+
+<pre class="list">first and third:    16777216 + 1  →  16777216
+second and fourth:         1 + 1  →  2
+together:           16777216 + 2  →  16777218</pre>
+
+The film shows all three ways on a number line.`),
 {film:filmOrder},
+P(`The same four numbers gave three answers. The program below does the same three additions.`),
 {ide:'<div class="ide-slot" data-program="ch4_order"></div>'},
-P(`Three orders, three answers, and none of them is the true sum, 16777219, because no float holds it. None of this is random: each order gives its own answer every time it is run. The point is that for floats <code>(a + b) + c</code> and <code>a + (b + c)</code> are two different calculations. A program that adds in another order is, in the last digits and sometimes in more than the last, another program. Keep hold of this. It comes back when we try to go faster.`)]},
+P(`<h3>Which answer is right?</h3>
+
+None of them. The true sum is 16777219, and no float holds it.
+
+<h3>Is the computer being random?</h3>
+
+No. Each order gives its own answer every time we run it.
+
+<h3>So what is different between them?</h3>
+
+For floats, these two lines are different calculations.
+
+<pre class="list">(a + b) + c
+a + (b + c)</pre>
+
+So <strong>if a program adds in another order, its answer can change</strong>. The change is in the last digits, and sometimes in more than the last. We will need this again when we try to go faster.`)]},
 
 /* 4 */ {g:1, q:"How many roundings in one step?", body:[
-P(`Each step of <code>dot</code> is a multiplication and then an addition, and a float result has to be rounded to fit its 32 switches. The obvious count is therefore two roundings a step. Is that what happens? The processor has an instruction that does both jobs at once, called <em>fused multiply-add</em>: it multiplies, keeps the product with all its digits, adds, and only then rounds, once.
+P(`<h3>What happens in one step of <code>dot</code>?</h3>
 
-Whether that could ever matter is easy to test. Let <code>x</code> be 1 + 2<sup>-12</sup>, a float. Multiplied by itself exactly, it gives 1 + 2<sup>-11</sup> + 2<sup>-24</sup>. A float near 1 has no room for that last part: it is half of the gap to the next float, a tie again, and it is dropped. Let <code>c</code> be -(1 + 2<sup>-11</sup>), and work out <code>x × x + c</code> both ways.`),
+One multiplication and then one addition.
+
+<h3>How many times is the result rounded?</h3>
+
+We would guess twice, because a float result has to be rounded to fit its 32 switches.
+
+<h3>Is the guess right?</h3>
+
+Not always. The processor has one instruction that multiplies, keeps the product with all its digits, adds, and only then rounds.
+
+<pre class="list">two steps: multiply, round, add, round
+one step:  multiply, add, round</pre>
+
+This instruction is called <em>fused multiply-add</em>.
+
+<h3>Can one rounding less really change a result?</h3>
+
+Yes, and we can test it with two chosen numbers.
+
+<pre class="list">x = 1 + 2<sup>-12</sup>
+c = -(1 + 2<sup>-11</sup>)</pre>
+
+We will work out <code>x × x + c</code> both ways.
+
+<h3>What is <code>x × x</code> exactly?</h3>
+
+It has three parts.
+
+<pre class="list">x × x = 1 + 2<sup>-11</sup> + 2<sup>-24</sup></pre>
+
+<h3>What happens if we round the product first?</h3>
+
+The 2<sup>-24</sup> is dropped. It is half of the gap to the next float, so it is a tie again.
+
+<h3>So what is left after adding <code>c</code>?</h3>
+
+With two roundings we get 0. With one rounding, <code>c</code> cancels the first two parts before anything is dropped, and 2<sup>-24</sup> is left. The film shows both.`),
 {film:filmFuse},
-P(`The program writes the same arithmetic twice, once in two statements and once in one. With Apple's compiler on a recent Mac (Apple M2), when the product and the sum stand in one statement they are fused; C++ permits this. So two lines that look as if they must agree print 0 and 5.96046e-08, which is 2<sup>-24</sup>.`),
+P(`Rounding twice gave 0, and rounding once gave 2<sup>-24</sup>.
+
+<h3>How do we get each version in C++?</h3>
+
+On a recent Mac (Apple M2), with Apple's compiler, it depends on how we write it.
+
+<pre class="list">float product = x * x;  // rounded
+float two_steps = product + c;
+float one_step = x * x + c;  // fused</pre>
+
+<h3>Why is the single line fused?</h3>
+
+The multiplication and the addition stand in one statement, and C++ permits the compiler to fuse them there.
+
+So in the program below, two calculations that look the same print 0 and 5.96046e-08. The second number is 2<sup>-24</sup>.`),
 {ide:'<div class="ide-slot" data-program="ch4_fuse"></div>'},
-P(`Neither answer is a bug. Each is correctly rounded for the instructions that were used, and the fused one happens to be closer to the true value. It is one instruction instead of two, so it saves work, but it can also change a result, and a program that expects a difference of exactly zero may be surprised.`)]},
+P(`<h3>Is one of the two answers a bug?</h3>
+
+No. Each one is correctly rounded for the instructions that were used. The fused answer happens to be closer to the true value.
+
+<h3>Why does the processor have the fused instruction?</h3>
+
+It does the work of two instructions in one, so it saves work.
+
+<strong>But it can also change a result.</strong> A program that expects a difference of exactly zero may be surprised.`)]},
 
 /* 5 */ {g:2, q:"How long does one step take?", body:[
-P(`So each element of <code>dot</code> costs, apart from fetching the two numbers, one fused multiply-add. To see how long that is, the loop was built to use one running sum and one element at a time (with <code>-fno-vectorize</code>, a switch whose purpose will be clear shortly) and timed on rows small enough to sit close to the processor.
+P(`<h3>What does one element of <code>dot</code> cost?</h3>
 
-All the speeds in this chapter are medians of repeated runs on one core of a recent Mac (Apple M2). Another machine will give other numbers. Here it was <strong>1.108 nanoseconds per element</strong>, a nanosecond being a thousand-millionth of a second.
+We fetch two numbers and do one fused multiply-add.
 
-The processor works to the beat of a clock, and on this run the clock turned about 3.45 thousand million times a second. So one element took about 4 turns. That would be unremarkable if the circuit that multiplies and adds were simply busy for 4 turns. It is not. It works like a line of stations: it can take in a new multiply-add at every turn, while earlier ones are still moving along it, and it has more than one such line. Why then do we get only one every 4 turns?
+<h3>How do we time that?</h3>
 
-Look at the line <code>sum = sum + a[i] * b[i]</code>. The step for element 1 needs the sum that the step for element 0 produces. Until that comes out, the next step has nothing to add to. The picture draws the circuit as four places, one for each turn. That is a simplification, but it has what matters here.`),
+We build the loop so that it uses one running sum and one element at a time. The compiler switch <code>-fno-vectorize</code> does that, and we will soon see why it is needed. The rows are small, so they sit close to the processor.
+
+<h3>How long did it take?</h3>
+
+It took <strong>1.108 nanoseconds per element</strong>. A nanosecond is a thousand-millionth of a second.
+
+Every speed in this chapter is the middle value (the median) of repeated runs on one core of a recent Mac (Apple M2). Another machine will give other numbers.
+
+<h3>Is 1.108 nanoseconds fast?</h3>
+
+To judge it, we need to know that the processor works to the beat of a clock. On this run the clock ticked about 3.45 thousand million times a second. So one element took about 4 ticks, or turns.
+
+<h3>Is the multiply-add circuit just busy for those 4 turns?</h3>
+
+No. It can take in a new multiply-add at every turn, while earlier ones are still inside it. It works like a line of stations, and there is more than one such line.
+
+<h3>Then why do we get only one result every 4 turns?</h3>
+
+Look at the line in our loop.
+
+<pre class="list">sum = sum + a[i] * b[i];</pre>
+
+The step for element 1 needs the <code>sum</code> that the step for element 0 produces. <strong>Until that sum comes out, the next step has nothing to add to.</strong>
+
+The film draws the circuit as four places, one for each turn. The real circuit is not that simple, but the picture has the part that matters here.`),
 {film:filmWait},
-P(`Two different speeds are hiding in the word "fast". The time one step takes from start to finish is its <em>latency</em>, here about 4 turns. How many steps can be finished in a given time, when several are under way together, is the <em>throughput</em>. A single running sum is a chain in which every link waits for the one before, so it runs at the speed of latency, and most of the circuit stands idle.`)]},
+P(`In 8 turns only 2 steps finished, and three places stayed empty.
+
+<h3>So how fast is this circuit?</h3>
+
+There are two different answers. One step takes about 4 turns from start to finish. This is called its <em>latency</em>.
+
+<h3>What is the other answer?</h3>
+
+It is how many steps can finish in a given time, when several are inside the circuit together. This is called the <em>throughput</em>.
+
+<h3>Which of the two limits our loop?</h3>
+
+Latency, because each step waits for the one before. So most of the circuit does nothing.`)]},
 
 /* 6 */ {g:2, q:"Then why wait?", body:[
-P(`The waiting comes from there being one sum. Nothing in the dot product itself demands that. Take two running sums, one for the even-numbered elements and one for the odd, and add the two together after the loop. The step for element 1 now needs nothing from element 0 and can start at once. With four sums the loop reads like this.`),
-list(`for (int i = 0; i &lt; n; i += 4) {      // four at a time
+P(`<h3>Why does each step wait?</h3>
+
+Because there is only one sum. The dot product itself does not ask for that.
+
+<h3>What if we keep two sums?</h3>
+
+One sum takes elements 0, 2, 4 and so on. The other takes elements 1, 3, 5 and so on. We add the two after the loop.
+
+Now element 1 needs nothing from element 0, so it can start at once.
+
+<h3>What does this look like with four sums?</h3>
+
+<pre class="list">for (int i = 0; i &lt; n; i += 4) {      // four at a time
   s0 += a[i]     * b[i];
   s1 += a[i + 1] * b[i + 1];
   s2 += a[i + 2] * b[i + 2];
   s3 += a[i + 3] * b[i + 3];
 }
-float sum = (s0 + s1) + (s2 + s3);`),
-P(`(<code>s0 += v</code> is short for <code>s0 = s0 + v</code>, and the loop assumes that <code>n</code> divides by 4.) It multiplies exactly as many pairs as before. All that has changed is who waits for whom.`),
-{film:filmFill},
-P(`The measurements follow the picture closely.`),
-times([["1 running sum","1.108"],["2 running sums","0.549"],["4 running sums","0.276"],["8 running sums","0.143"]]),
-P(`Each doubling halves the time. Two sums half fill one line, four fill it, and eight finish two steps in every turn, which is only possible because there is a second line beside the first. The arithmetic circuit did not get any quicker, and each step still takes its 4 turns. We stopped leaving it empty.
+float sum = (s0 + s1) + (s2 + s3);</pre>
 
-There is a price, and we met it with 16777216. Four sums add the products in another order than one sum does, so the last digits of the answer may differ. For the numbers used in this timing every version returned 2463.6 as printed, but that is no promise about other numbers.`)]},
+<code>s0 += v</code> is short for <code>s0 = s0 + v</code>. The loop assumes that <code>n</code> divides by 4.
+
+<h3>Does this loop do less arithmetic?</h3>
+
+No. It multiplies exactly as many pairs as before. <strong>The only change is who waits for whom.</strong>
+
+The film shows the four sums filling the circuit.`),
+{film:filmFill},
+P(`With four sums, a step finishes at every turn. The measured times agree with the picture.`),
+times([["1 running sum","1.108"],["2 running sums","0.549"],["4 running sums","0.276"],["8 running sums","0.143"]]),
+P(`<h3>Why does each doubling halve the time?</h3>
+
+Because more of the circuit is in use. Two sums half fill one line, and four sums fill it.
+
+<h3>How can eight sums help, if four already fill the line?</h3>
+
+There is a second line beside the first. With eight sums, two steps finish in every turn.
+
+<h3>Did the circuit get quicker?</h3>
+
+No, each step still takes its 4 turns. <strong>We just stopped leaving the circuit empty.</strong>
+
+<h3>Is there a price?</h3>
+
+Yes. Four sums add the products in a different order from one sum, so the last digits of the answer may differ. We saw that with 16777216.
+
+For the numbers used in this timing, every version printed 2463.6. That is no promise about other numbers.`)]},
 
 /* 7 */ {g:2, q:"Can one instruction do more than one?", body:[
-P(`So far each instruction has handled one pair. The processor also has wide registers, each with room for four floats side by side, and instructions that work on all four places, called <em>lanes</em>, at once. One fused multiply-add on wide registers multiplies four pairs and adds each product into its own lane of a fourth register. That register is four running sums, carried by one instruction.`),
-{film:filmWide},
-P(`One wide sum takes <strong>0.250 ns</strong> per element, 4.4 times faster than where we began. It is still a chain, though: each wide instruction waits for the previous one, just as before. So do the same thing again and keep eight wide sums, 32 running sums in all. That gives <strong>0.055 ns</strong>, another 4.6 times, and 20 times faster than the single sum we started with.`),
-times([["1 running sum","1.108"],["1 wide sum (4 lanes)","0.250"],["8 wide sums","0.055"]]),
-P(`This raises an awkward question. The compiler was asked for a fast build with <code>-O2</code>. Why did it not do all this for us? One might guess that it did not know how. The instructions it produced for the plain one-sum loop say otherwise: it does multiply four pairs at a time with a wide instruction. Then it adds the four products into the one sum one after another.`),
-{film:filmKeep},
-P(`The reason is the order again. Separate lanes would add the products in a different order, the order decides the answer, and the answer you wrote is the one the compiler has to keep. So this build runs at <strong>0.803 ns</strong> per element: better than 1.108, but still one running sum waiting for itself. (It also rounds each product before adding it, unlike the fused step we met earlier, which is one more way for two builds of one program to differ in the last digits.)
+P(`<h3>How many pairs has one instruction handled so far?</h3>
 
-If you do not mind the order, you can say so. The switch <code>-ffast-math</code> allows the compiler, among other liberties, to reorder float additions as if the order made no difference. The same source then runs at <strong>0.061 ns</strong>. And the difference of order is real: on a row holding 16777216 followed by 31 ones, a loop that only adds up the row returns, in the ordinary build, 16777216 and in the <code>-ffast-math</code> build 16777246. The speed is worth having, but it is a choice about your answers, which is why it is left to you.`)]},
+One. But the processor also has wide registers, and each has room for four floats side by side.
+
+<pre class="list">one wide register: [ 1 | 2 | 3 | 4 ]</pre>
+
+<h3>What can we do with a wide register?</h3>
+
+One instruction can work on all four places at once. The four places are called <em>lanes</em>.
+
+<h3>What does a wide multiply-add do?</h3>
+
+It multiplies four pairs, and adds each product into its own lane of another register.
+
+<pre class="list">a:    [  1 |  2 |  3 |  4 ]
+b:    [  5 |  6 |  7 |  8 ]
+sums: [  5 | 12 | 21 | 32 ]</pre>
+
+So that last register holds four running sums, and one instruction updates all of them. The film does this with eight pairs.`),
+{film:filmWide},
+P(`The four lanes were added only once, at the end, and gave 80.
+
+<h3>How fast is one wide sum?</h3>
+
+<strong>0.250 ns</strong> per element. That is 4.4 times faster than the 1.108 we started with.
+
+<h3>Is one wide sum still waiting?</h3>
+
+Yes. Each wide instruction waits for the one before, just as with one ordinary sum.
+
+<h3>So can we use the same trick again?</h3>
+
+We can. We keep eight wide sums, which is 32 running sums in all. That gives <strong>0.055 ns</strong>, about four and a half times faster again, and 20 times faster than the single sum.`),
+times([["1 running sum","1.108"],["1 wide sum (4 lanes)","0.250"],["8 wide sums","0.055"]]),
+P(`<h3>We built with <code>-O2</code>, which asks for fast code. Why didn't the compiler do this for us?</h3>
+
+It does know about wide instructions. In the plain one-sum loop, built with <code>-O2</code>, it multiplies four pairs at a time.
+
+<h3>Then where is the speed lost?</h3>
+
+It adds the four products into the one sum, one after another. The film shows this.`),
+{film:filmKeep},
+P(`The multiplying was wide, but the additions still waited for each other.
+
+<h3>Why does the compiler add them one by one?</h3>
+
+Because of the order. Separate lanes would add the products in a different order, and that can change the answer. The compiler has to keep the answer your code asks for.
+
+<h3>How fast is this build?</h3>
+
+<strong>0.803 ns</strong> per element. That is better than 1.108, but there is still one running sum waiting for itself.
+
+This build also rounds each product before adding it, which the fused step does not do. So this is one more way for two builds of one program to differ in the last digits.
+
+<h3>What if we don't mind the order?</h3>
+
+Then we can tell the compiler with the switch <code>-ffast-math</code>. It lets the compiler reorder float additions as if order made no difference, and it allows some other liberties too.
+
+The same source code then runs at <strong>0.061 ns</strong>.
+
+<h3>Does the answer really change?</h3>
+
+It can. We tested a row holding 16777216 followed by 31 ones, with a loop that only adds up the row.
+
+<pre class="list">ordinary build:  16777216
+-ffast-math:     16777246</pre>
+
+So <strong>the extra speed is a choice about your answers</strong>. That is why the compiler leaves the choice to you.`)]},
 
 /* 8 */ {g:3, q:"Now that the arithmetic is fast, do the numbers arrive in time?", body:[
-P(`Every timing so far used two short rows, 8 KB each, read over and over, and short rows stay close to the processor. A model's tables are nowhere near that small. It would be reasonable to expect the size to make no difference, since each element gets the same multiply-add however many elements there are.
+P(`<h3>How big were the rows we timed?</h3>
 
-So the slowest loop (one running sum) and the fastest written by hand (eight wide sums) were timed again, in a separate run, on rows that double in size from step to step. The sizes are for both rows together. The picture counts both directions in doublings: each equal step to the right is twice the size, and each equal step up is twice the time. A line that climbs by one grid line has become twice as slow.`),
+Small: 8 KB each, read over and over. Short rows like these stay close to the processor.
+
+<h3>Are a model's tables that small?</h3>
+
+No, nowhere near.
+
+<h3>Should size make any difference?</h3>
+
+We might expect not, because each element gets the same multiply-add however many elements there are.
+
+<h3>How do we find out?</h3>
+
+We time two loops again, in a separate run. One is the slowest loop, with one running sum. The other is the fastest one written by hand, with eight wide sums.
+
+The rows double in size from one test to the next.
+
+<h3>How do we read the picture?</h3>
+
+The sizes are for both rows together. Each equal step to the right means twice the size. Each equal step up means twice the time.
+
+So a line that climbs by one grid line has become twice as slow.`),
 {film:filmSize},
+P(`One line stays almost flat, and the other steps up twice.`),
 times([["one running sum, both rows 4 KB","0.996"],["one running sum, both rows 512 MB","1.149"],["eight wide sums, both rows 4 KB","0.051"],["eight wide sums, both rows 512 MB","0.122"]]),
-P(`The slow loop hardly moves. The fast loop becomes 2.4 times slower, and its instructions have not changed at all. What changed is where the numbers are. Each element is two floats, 8 bytes. The slow loop gets through them at about 7 GB a second (a GB is a thousand million bytes), and memory can easily supply that, so it never waits. The fast loop, on small rows, gets through 158 GB a second. On 512 MB it manages 66: its arithmetic is ready and the numbers have not arrived.
+P(`<h3>What happened to the fast loop?</h3>
 
-Would a processor that multiplied twice as fast help here? No. It would only wait more. This is what people call the <em>memory wall</em>, and here we have met it by measurement. A job runs at the lower of two limits, how fast the arithmetic can be done and how fast its numbers can be brought, and speeding up the other one changes nothing.`)]},
+It became 2.4 times slower, although its instructions did not change at all. What changed is where the numbers are.
+
+<h3>How many bytes does each loop need?</h3>
+
+Each element is two floats, which is 8 bytes. So the time per element tells us how many bytes a loop gets through each second. A GB here is a thousand million bytes.
+
+<pre class="list">slow loop, 512 MB:    about 7 GB/s
+fast loop, small:         158 GB/s
+fast loop, 512 MB:         66 GB/s</pre>
+
+<h3>Why doesn't the slow loop slow down?</h3>
+
+Memory can easily supply 7 GB a second, so the slow loop never waits.
+
+<h3>Why does the fast loop slow down?</h3>
+
+On large rows, its arithmetic is ready but the numbers have not arrived yet.
+
+<h3>Would a processor that multiplies twice as fast help?</h3>
+
+No, it would only wait more. People call this the <em>memory wall</em>, and we have just measured it.
+
+<strong>A job runs at the lower of two limits: how fast the arithmetic can be done, and how fast the numbers can be brought.</strong> Making the faster side even faster changes nothing.`)]},
 
 /* 9 */ {g:3, q:"How many words a second can there be?", body:[
-P(`Put the pieces together on a problem of the size models really are. A model has 7 thousand million numbers, each stored in 2 bytes. To produce each new word, or piece of a word, every one of those numbers is read once. Apple's figure for the memory of the whole M2 chip is 100 GB a second. At most how many words a second can come out, however fast the arithmetic?
+P(`<h3>Can we use this on a problem of real size?</h3>
 
-The numbers occupy 7 thousand million × 2 bytes = 14 GB. One word needs all 14 GB to be brought to the processor. In one second memory can bring 100 GB, and 100 / 14 is about 7. So there can be <strong>at most about 7 words a second</strong>. Twenty times faster arithmetic, the whole gain of this chapter, would not add a single word to that.
+Yes. Take a model with 7 thousand million numbers, each stored in 2 bytes.
 
-Now store each number in 4 switches, half a byte, instead. The model shrinks to 3.5 GB, and 100 / 3.5 puts the limit at about 28 words a second. Nothing about the arithmetic was improved; there is simply less to carry. (Whether the model still answers well with so few switches is a question of its own.)
+To produce one new word, or piece of a word, the model reads every one of those numbers once.
 
-Be careful what this claims. It is an upper limit, got by arithmetic alone, and a real program will come in below it; our one core, on the largest rows, brought in 66 GB a second, not 100. It is also about one conversation at a time. A server that handles many together can read each number once and use it for all of them, and then the arithmetic may well become the limit again. But for one reader waiting for one answer, this is why the rest of the series cares so much about bytes.
+<h3>How many bytes is that?</h3>
 
-A graphics processor, the GPU, has thousands of circuits that multiply and add. Its memory is much faster too, but the arithmetic grew more, and so it meets the same wall, sooner.`)]},
+<pre class="list">7 thousand million × 2 bytes = 14 GB</pre>
+
+So one word needs all 14 GB to be brought to the processor.
+
+<h3>How fast can memory bring them?</h3>
+
+Apple's figure for the memory of the whole M2 chip is 100 GB a second.
+
+<h3>So how many words a second can we get?</h3>
+
+<pre class="list">100 GB a second / 14 GB ≈ 7</pre>
+
+<strong>At most about 7 words a second</strong>, however fast the arithmetic is.
+
+<h3>What if the arithmetic were 20 times faster, like our whole gain in this chapter?</h3>
+
+It would not add a single word, because the arithmetic is not what we are waiting for.
+
+<h3>Then what would help?</h3>
+
+Fewer bytes. Suppose we store each number in 4 switches, which is half a byte.
+
+<pre class="list">model size: 3.5 GB
+100 / 3.5 ≈ 28 words a second at most</pre>
+
+The arithmetic did not improve. There is just less to carry. Whether the model still answers well with so few switches is a separate question.
+
+<h3>Will a real program reach this limit?</h3>
+
+No, it will come in below it, because we got this limit by arithmetic alone. Our one core, on the largest rows, brought in 66 GB a second, not 100.
+
+<h3>Is this limit true for every use of a model?</h3>
+
+No. It is about one conversation at a time. A server that handles many conversations together can read each number once and use it for all of them. Then the arithmetic may well become the limit again.
+
+But for one reader waiting for one answer, the bytes set the limit. This is why the rest of the series cares so much about bytes.
+
+<h3>Does a graphics processor (GPU) escape this?</h3>
+
+No. A GPU has thousands of circuits that multiply and add, and its memory is much faster too. But its arithmetic grew more than its memory did, so it meets the same wall, sooner.`)]},
 ];
 
 const READING = [
-  ["https://en.algorithmica.org/hpc/simd/reduction/", "Algorithmica, Reductions", "from one running sum to wide lanes to several wide sums, on Intel processors."],
-  ["https://llvm.org/docs/Vectorizers.html", "LLVM, Auto-vectorization", "the compiler's own account of when it will use wide instructions, and why float sums are special."],
-  ["https://horace.io/brrr_intro.html", "Horace He, Making Deep Learning Go Brrrr", "waiting for arithmetic against waiting for memory, on GPUs."],
-  ["https://kipp.ly/transformer-inference-arithmetic/", "Kipply, Transformer inference arithmetic", "the last problem of this chapter done in full, for one conversation and for many."]];
-const CLOSING = `Chapter 5 asks why memory near the processor is so much faster than memory far from it, and what exactly is carried when a number is fetched. <a href="../chapter-5/">Read chapter 5: Why is the next number almost free?</a>`;
+  ["https://en.algorithmica.org/hpc/simd/reduction/", "Algorithmica, Reductions", "goes from one running sum to wide lanes to several wide sums, on Intel processors."],
+  ["https://llvm.org/docs/Vectorizers.html", "LLVM, Auto-vectorization", "the compiler's own documentation on when it uses wide instructions, and why float sums are special."],
+  ["https://horace.io/brrr_intro.html", "Horace He, Making Deep Learning Go Brrrr", "waiting for arithmetic compared with waiting for memory, on GPUs."],
+  ["https://kipp.ly/transformer-inference-arithmetic/", "Kipply, Transformer inference arithmetic", "our last problem worked out in full, for one conversation and for many."]];
+const CLOSING = `Why is memory near the processor so much faster than memory far from it? And what exactly is carried when we fetch a number? Chapter 5 answers both. <a href="../chapter-5/">Read chapter 5: Why is the next number almost free?</a>`;
 
 /* ---------- the page ---------- */
 const $ = id => document.getElementById(id);

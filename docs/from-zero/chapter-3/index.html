@@ -379,6 +379,7 @@ figcaption{font-style:italic;color:var(--faint);font-size:1rem;line-height:1.55;
   td,th{padding-right:.6rem}
 }
 .film{isolation:isolate}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 /* listings: code that is shown, not run */
 pre.list{max-width:31rem;margin:.3rem auto 1.4rem;font:.82rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.1rem 0 .1rem 1rem}
 .prose pre.list{margin-left:0}
@@ -656,7 +657,7 @@ frame(F, t){
 
 /* 5: nothing in memory marks the end */
 const filmEnd = {n:4, move:k => [1800,1100,1600,1100][k], pause:k => [1000,1400,1000][k] ?? 1100, end:4000,
-caps:["p holds one address. These are the 32 bytes from there on, on one run.","The first four floats are ours: 1.0, 2.0, 3.0, 4.0.","p + 4 is computed just like p + 1. There are bytes there too.","And so on. No byte, and no gap, says “the row ends here”.","Only n says so, and n is kept with p, outside the row."],
+caps:["p holds one address. These are the 32 bytes from there on, on one run.","The first four floats are ours: 1.0, 2.0, 3.0, 4.0.","p + 4 is computed just like p + 1. There are bytes there too.","Same further on. No byte and no gap says “the row ends here”.","Only n tells us the length. n is kept with p, not in the row."],
 frame(F, t){
   const bytes = ["00 00 80 3F","00 00 00 40","00 00 40 40","00 00 80 40","00 01 6E F3","01 00 00 00","38 00 C7 F6","58 E0 87 2C"];
   const wide = !narrow(), bw = wide ? Math.min(98, (W-8)/8) : 140;
@@ -692,7 +693,7 @@ frame(F, t){
 
 /* 6: one too far writes on the neighbour */
 const filmNext = {n:3, move:k => [1600,1200,900][k], pause:k => [1200,1300][k] ?? 1100, end:3800,
-caps:["In a build with nothing clever done, b lies right after a.","start + 4 × 4: sixteen bytes on from the start of a.","The 99 is written there, over b's first number.","b now begins with 99. Nothing complained."],
+caps:["In a build with nothing clever done, b lies right after a.","start + 4 × 4: sixteen bytes on from the start of a.","The 99 is written there, over b's first number.","b now begins with 99. No error was shown."],
 frame(F, t){
   const cw = sz(86, 43), ch = sz(50,44), y = 126, X = i => W/2 + (i-3.5)*cw;
   const go = step(t,0), put = step(t,1), out = step(t,2);
@@ -715,7 +716,7 @@ frame(F, t){
 
 /* 7: the compiler's argument */
 const filmProof = {n:7, move:k => [1100,1100,1100,1400,1600,1300,1500][k], pause:k => [1900,2100,2100,2400,2000,2200][k] ?? 1100, end:5000,
-caps:["Every way through the function: five turns, then “say no”. We ask for 99.","The fifth turn reads table[4]. The table stops at table[3].","C++ promises nothing about a run that does that. So assume none does.","“say no” is only reached after the fifth turn. So it is never reached.","It still returns, so it left earlier. Every earlier way out says yes.","Four ways out, one answer: yes.","No comparison can change the answer, so none need be made.","What was built: put 1, meaning yes, in the answer, and return."],
+caps:["The function: five loop turns, then “say no”. We ask for 99.","The fifth turn reads table[4]. The table stops at table[3].","C++ promises nothing for such a run. So assume it never happens.","“say no” comes after the fifth turn. So it is never reached.","The function still returns, so it left earlier, with a yes.","Four ways out, one answer: yes.","No comparison can change the answer, so none is needed.","What was built: put 1, meaning yes, in the answer, and return."],
 frame(F, t){
   const s = k => step(t,k);
   const look = s(0), cut5 = s(1), cutNo = s(2), must = s(3), fold = s(4), drop = s(5), code = s(6);
@@ -788,7 +789,7 @@ frame(F, t){
 
 /* 9b: the same row, read with other strides */
 const filmStride = {n:4, move:k => [1100,1100,1600,1100][k], pause:k => [700,1500,1800][k] ?? 1100, end:3600,
-caps:["One row of bytes, read as 3 rows of 4. Start at row 0, column 0.","One column right: the stride is 1 place.","One row down: the stride is 4 places.","Swap the strides, and the two counts. The row is not touched.","Now one row down is 1 place: the table lies on its side."],
+caps:["One row of bytes, read as 3 rows of 4. Start at row 0, column 0.","One column right: the stride is 1 place.","One row down: the stride is 4 places.","Swap the strides, and the two counts. The row is not touched.","Now one row down is 1 place: rows and columns have swapped."],
 frame(F, t){
   const s = k => step(t,k), right = s(0), down = s(1), flip = s(2), again = s(3);
   const lw = Math.min(58, (W-6)/12), LX = i => W/2 + (i-5.5)*lw, ly = 36;
@@ -815,7 +816,7 @@ frame(F, t){
 
 /* 10: walking the row */
 const filmWalk = {n:5, move:k => [1900,1000,1500,1000,2200][k], pause:k => [1800,900,1800,900][k] ?? 1100, end:4200,
-caps:["walk(w + 3, 3, 1): start at w[3]. Three reads, 1 place apart.","4 + 5 + 6 = 15: that is row 1.","walk(w + 2, 2, 3): start at w[2].","Two reads, 3 places apart: 3 + 6 = 9, the last column.","walk(w + 2, 3, 3): the same, with one more step.","The third read is w[8]. w ends at w[5]. Nobody can say what comes out."],
+caps:["walk(w + 3, 3, 1): start at w[3]. Three reads, 1 place apart.","4 + 5 + 6 = 15: that is row 1.","walk(w + 2, 2, 3): start at w[2].","Two reads, 3 places apart: 3 + 6 = 9, the last column.","walk(w + 2, 3, 3): the same, with one more step.","The third read is w[8], but w ends at w[5]. C++ promises nothing."],
 frame(F, t){
   const cw = Math.min(70, (W-6)/9), X = i => W/2 + (i-4)*cw, y = 108, ch = 44;
   const s = k => step(t,k);
@@ -846,168 +847,596 @@ frame(F, t){
 
 
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const GROUPS = ["A row","Handing it over","Past the edge","Rows and columns","The whole thing"];
 const list = s => `<pre class="list">${s}</pre>`;
 
 const PARTS = [
 /* 1 */ {g:0, q:"Must a thousand numbers have a thousand names?", body:[
-P(`Chapter 2 gave a variable a place in memory and a name for us to call it by. That is comfortable for two or three numbers. A language model works with them by the thousand, and it is fair to ask what happens to our habit of naming things when there are a thousand floats to add up.
+P(`<h3>Let's start with one number</h3>
 
-The first idea is to carry on as before and call them <code>a0</code>, <code>a1</code>, <code>a2</code>, all the way to <code>a999</code>. Typing a thousand declarations would be dull but possible. The trouble comes with the adding. We would like a loop that does one line a thousand times, each time with the next number, and no such line can be written. In <code>ai</code> the <code>i</code> is not replaced by the loop's counter; <code>ai</code> is just one more name, two letters long. A loop can change a number while the program runs, but it cannot change which name is written in the code.
+<pre class="list">float x = 1.5f;</pre>
 
-Besides, chapter 2 showed that the finished instructions contain no names. They speak of places. So perhaps what we need is not many names but places that can be worked out. Keep one name, and put the numbers side by side in memory, each one starting where the one before it ends, with no gap. Then knowing where the first one is should be enough to find any of them.`),
+In chapter 2 we saw that <code>x</code> gets a place in memory, and <code>x</code> is the name we use for that place.
+
+<h3>What if we have a thousand numbers?</h3>
+
+A language model works with floats by the thousand, so this is a real question. The first idea is to give each float its own name:
+
+<pre class="list">float a0 = 1.5f;
+float a1 = 2.5f;
+float a2 = 3.5f;
+// ... up to a999</pre>
+
+Typing a thousand lines like this is boring, but you could do it.
+
+<h3>So where is the problem?</h3>
+
+The problem starts when we add the numbers up. We want a loop that runs one line a thousand times, and each time that line should use the next number.
+
+<h3>Can't we just write <code>ai</code> inside the loop?</h3>
+
+No, because C++ does not put the value of <code>i</code> into a name. <code>ai</code> is just another name, two letters long. A loop can change a number while the program runs, but it cannot change which name is written in your code.
+
+<h3>Do we even need all those names?</h3>
+
+Chapter 2 showed that the final instructions don't contain any names. They only talk about places in memory. So maybe we don't need many names, we need places that we can calculate.
+
+<h3>How do we make the places easy to calculate?</h3>
+
+We put the numbers next to each other in memory, with no gap. Each float starts where the one before it ends. Then if we know where the first float is, we can find any of the others.
+
+The film shows four separately named floats moving into one row with one name.`),
 {film:filmRow},
-P(`Such a row is called an <em>array</em>. <code>float a[4]</code> asks for four floats side by side, sixteen bytes in all, under the one name <code>a</code>, and <code>a[0]</code> to <code>a[3]</code> pick them out. The number in the square brackets may be a variable, which is exactly what the thousand names could not give us.
+P(`So <strong>one name plus a row with no gaps replaces all the separate names</strong>.
 
-The program below makes such a row and prints where each float begins. <code>&amp;a[i]</code> is the address of number <code>i</code>, as <code>&amp;x</code> was the address of <code>x</code>.`),
+<h3>How do we write this in C++?</h3>
+
+<pre class="list">float a[4];</pre>
+
+This asks for four floats side by side, 16 bytes in total, under the one name <code>a</code>. Such a row is called an <em>array</em>.
+
+<h3>How do we pick out one float?</h3>
+
+You write its number in square brackets, from <code>a[0]</code> to <code>a[3]</code>. That number can be a variable, such as <code>a[i]</code>. A variable is exactly what the thousand separate names could not give us.
+
+<h3>Are the floats really next to each other?</h3>
+
+Let's check by printing where each one starts. <code>&amp;a[i]</code> means the address of number <code>i</code>, just like <code>&amp;x</code> meant the address of <code>x</code>. Run the program below and look at how much the address grows from one line to the next.`),
 {ide:'<div class="ide-slot" data-program="row"></div>'},
-P(`A run on a recent Mac (Apple M2) gave <code>0x16b3729c0</code>, <code>…9c4</code>, <code>…9c8</code> and <code>…9cc</code>, the addresses used in the pictures. The editor here runs a simulated machine and prints <code>0x16fdfefe0</code>, <code>…e4</code>, <code>…e8</code> and <code>…ec</code>. On a real computer they usually change from one run to the next. What stays the same is the step: each float begins 4 bytes after the one before, because a float is 4 bytes.`)]},
+P(`<h3>What addresses do we get?</h3>
+
+On a recent Mac (Apple M2), one run gave these, and the pictures use them:
+
+<pre class="list">a[0]  0x16b3729c0
+a[1]  0x16b3729c4
+a[2]  0x16b3729c8
+a[3]  0x16b3729cc</pre>
+
+<h3>Why does the editor here show different ones?</h3>
+
+The editor runs a simulated machine, so it prints <code>0x16fdfefe0</code>, <code>…e4</code>, <code>…e8</code> and <code>…ec</code>. On a real computer the addresses usually change from one run to the next.
+
+<h3>Then what stays the same?</h3>
+
+The step stays the same. <strong>Each float starts 4 bytes after the one before</strong>, because a float is 4 bytes.`)]},
 
 /* 2 */ {g:0, q:"Then where is number i?", body:[
-P(`If the floats are 4 bytes apart, nothing needs to be looked up. The one numbered 1 begins 4 bytes after the start of the row, the one numbered 2 begins 8 bytes after it, and in general number <code>i</code> begins at <em>start</em> + <code>i</code> × 4.
+P(`<h3>Do we have to search for it?</h3>
 
-Work it once by hand, for <code>i = 3</code>, from the printed address <code>0x16b3729c0</code>. Three floats of 4 bytes is 12 bytes. In hex, 12 is the single digit c. The address ends in 0, so adding c changes only that last digit, and the answer is <code>0x16b3729cc</code>, which is what the program printed for <code>a[3]</code>.`),
+No, because the floats are exactly 4 bytes apart, so we can calculate where each one is:
+
+<pre class="list">number 0  starts at  start + 0
+number 1  starts at  start + 4
+number 2  starts at  start + 8
+number i  starts at  start + i × 4</pre>
+
+<h3>Can we try it with real numbers?</h3>
+
+Take <code>i = 3</code>, and take the start from the run above, <code>0x16b3729c0</code>. Three floats of 4 bytes each is 12 bytes.
+
+<h3>How do we add 12 to a hex address?</h3>
+
+In hex, 12 is the single digit <code>c</code>. The address ends in <code>0</code>, so adding <code>c</code> only changes that last digit:
+
+<pre class="list">0x16b3729c0 + c = 0x16b3729cc</pre>
+
+The program printed exactly this address for <code>a[3]</code>.
+
+The film does this same sum for <code>i = 3</code>, and then for <code>i = 0</code>.`),
 {film:filmIndex},
-P(`This also settles something that looks like a quirk. Why is the first number <code>a[0]</code> and not <code>a[1]</code>? Because the number in the brackets is not saying "the first" or "the second". It is a distance: how many floats to step over from the start. The first float is reached by stepping over none. The one at <code>i = 3</code> is the fourth, which feels odd for about a week and then stops.
+P(`<h3>Why is the first number <code>a[0]</code> and not <code>a[1]</code>?</h3>
 
-Now suppose the row held a thousand floats and we wanted number 700. One might imagine the machine counting its way there, one float at a time. It does not have to. It multiplies 700 by 4, gets 2800, and adds that to the start: from our address, <code>0x16b3729c0</code> and hex <code>af0</code> make <code>0x16b3734b0</code>. That is one multiplication and one addition, the same work as for number 1. There is no searching, and that is the answer to the question this chapter is named after.`)]},
+Because the number in the brackets is a distance. It says how many floats to step over from the start. To reach the first float you step over none, so it is <code>a[0]</code>.
+
+So <code>a[3]</code> is the fourth float. That feels odd for about a week, and then you get used to it.
+
+<h3>What if the row has a thousand floats and we want number 700?</h3>
+
+You might think the machine counts its way there, one float at a time. It does not. It multiplies, and then it adds:
+
+<pre class="list">700 × 4 = 2800 bytes        (hex af0)
+0x16b3729c0 + 0xaf0 = 0x16b3734b0</pre>
+
+<h3>Is that slower than finding number 1?</h3>
+
+No. It is one multiplication and one addition in both cases. <strong>There is no searching</strong>, and that is the answer to the question in the title of this chapter.`)]},
 
 /* 3 */ {g:0, q:"Do I have to multiply by 4 myself?", body:[
-P(`Suppose you write <code>a + 3</code>. It would be natural to expect the address 3 bytes past the start, which is in the middle of the first float and no use to anyone. C++ does something better. The compiler knows that <code>a</code> is a row of floats and how wide a float is, so <code>a + 3</code> means three <em>floats</em> along: 12 bytes. Had it been a row of <code>double</code>, each 8 bytes wide, the same expression would mean 24 bytes along.
+P(`<h3>What does <code>a + 3</code> mean?</h3>
 
-To read what is at an address there is the sign <code>*</code>, which means "go there and read". So <code>*(a + 3)</code> is the float at <code>i = 3</code>, and <code>a[3]</code> is not a second way of getting it. The language <em>defines</em> <code>a[i]</code> to mean <code>*(a + i)</code>.
+You might expect the address 3 bytes after the start. That address would be in the middle of the first float, which is no use to anyone.
 
-One caution, since it is often said loosely. <code>a</code> itself is the row, all sixteen bytes of it, and not an address. But when it stands in an expression such as <code>a + i</code>, C++ takes it to mean the address of the first float.
+<h3>So what does C++ do instead?</h3>
 
-And what does the processor do? For a function that returns <code>a[i]</code>, built with <code>-O2</code> on a recent Mac (Apple M2), the reading is a single instruction.
+It counts in floats, so <code>a + 3</code> means three floats along, which is 12 bytes. The compiler can do this because it knows that <code>a</code> is a row of floats, and how many bytes a float takes.
+
+<h3>What if it were a row of <code>double</code>?</h3>
+
+A <code>double</code> is 8 bytes. So the same <code>a + 3</code> would mean 24 bytes along.
+
+<h3>Now we have an address. How do we read what is there?</h3>
+
+With the sign <code>*</code>, which means "go there and read". So <code>*(a + 3)</code> is the float at <code>i = 3</code>.
+
+<h3>Then how is that different from <code>a[3]</code>?</h3>
+
+It is not different at all. C++ <em>defines</em> <code>a[i]</code> to mean <code>*(a + i)</code>. <strong>The square brackets are just a shorter way to write "step along, then read".</strong>
+
+<h3>So is <code>a</code> itself an address?</h3>
+
+No, although people often say so. <code>a</code> is the row itself, all 16 bytes of it. But when you use <code>a</code> in an expression such as <code>a + i</code>, C++ treats it as the address of the first float.
+
+<h3>And what does the processor actually do?</h3>
+
+Take a function that only returns <code>a[i]</code>, and build it with <code>-O2</code> on a recent Mac (Apple M2). The whole reading is one instruction:
 
 <table><tr><th>instruction</th><th>in plain words</th></tr><tr><td class="nw">ldr s0, [x0, w1, sxtw #2]</td><td class="tx">take the address in x0, add i (from w1) shifted two places left, and load the four bytes found there into s0</td></tr></table>
 
-Where did the multiplication by 4 go? Recall from chapter 1 that each place further left is worth twice as much. Move every switch of a number two places to the left and it has doubled twice. The <code>#2</code> is that shift. (<code>sxtw</code> only widens <code>i</code> to the width of an address first, keeping its sign.)`),
+<h3>Where did the "times 4" go?</h3>
+
+It is the <code>#2</code>, which shifts <code>i</code> two places to the left. In chapter 1 we saw that each place to the left is worth twice as much. So moving a number one place left doubles it, and moving it two places multiplies it by 4.
+
+<pre class="list">3   = 00000011
+12  = 00001100</pre>
+
+<h3>And what is <code>sxtw</code>?</h3>
+
+It only makes <code>i</code> as wide as an address before the addition, and keeps its sign.
+
+The film shows this one instruction working for <code>i = 3</code>: the shift, the addition, and the load.`),
 {film:filmLoad},
-P(`So the arithmetic you did by hand is what the circuit does, as part of the load itself. That is why reaching into a row is cheap enough to do billions of times.`)]},
+P(`So the processor does the same sum you did by hand, as part of the load itself. That is why reading from a row is cheap enough to do billions of times.`)]},
 
 /* 4 */ {g:1, q:"How does a function get a thousand numbers?", body:[
-P(`Say we want a function <code>total</code> that adds up a row. Chapter 2 showed a function receiving its numbers by having them placed where it can reach them. Doing that with a thousand floats would mean copying 4000 bytes on every call, only so that the function can read them.
+P(`<h3>What do we want to do?</h3>
 
-It can be done far more cheaply, because of what we have just seen. Whoever knows where a row starts can reach all of it by arithmetic. So hand over one number, the address of the first float, and nothing else needs to move.
+We want a function called <code>total</code> that adds up a row of floats.
 
-A variable that holds an address is called a <em>pointer</em>. <code>float* p</code> is one: it holds an address, together with the promise that floats are what will be found there. The promise matters, because it is how <code>p + i</code> knows to step 4 bytes at a time. Inside the function, <code>p[i]</code> means what it did before, <code>*(p + i)</code>. In the program below it is written <code>const float*</code>, which adds that the function will only read.
+<h3>Can't we just copy the floats into the function?</h3>
 
-This also pays a debt. Chapter 2 introduced <code>&amp;x</code> as the number of a place, and a pointer is simply a variable you can keep such a number in.`),
+We could, but a thousand floats is 4000 bytes. We would copy 4000 bytes on every call, only so that the function can read them.
+
+<h3>Is there a cheaper way?</h3>
+
+Yes. We just saw that if you know where a row starts, you can calculate where every float in it is. So we give the function one number, the address of the first float, and nothing else has to move.
+
+<h3>Where does the function keep that address?</h3>
+
+In a variable:
+
+<pre class="list">float* p;</pre>
+
+A variable that holds an address is called a <em>pointer</em>. In chapter 2, <code>&amp;x</code> gave us the address of <code>x</code>. A pointer is simply a variable where you can keep such an address.
+
+<h3>Why does it say <code>float*</code> and not just "address"?</h3>
+
+Because <code>float*</code> also promises that floats are what you will find there. That promise is how <code>p + i</code> knows to step 4 bytes at a time.
+
+<h3>How do we read through a pointer?</h3>
+
+The same way as before. <code>p[i]</code> means <code>*(p + i)</code>.
+
+<h3>So what does <code>total</code> look like?</h3>
+
+<pre class="list">float total(const float* p, int n) {
+  float sum = 0.0f;
+  for (int i = 0; i &lt; n; i++) {
+    sum = sum + p[i];
+  }
+  return sum;
+}</pre>
+
+<code>p</code> says where to start and <code>n</code> says how many floats to read. The word <code>const</code> adds that the function will only read them, not change them.
+
+The film calls <code>total</code> three times on the same row, with a different start or count each time.`),
 {film:filmTotal},
-P(`Look at the third call. <code>a + 1</code> is the address of the second float, and <code>total</code> has no way of telling that anything comes before it, nor does it need to. It was given a starting place and a count. One function served three stretches of the same row without a single float being copied.`),
+P(`<h3>In the third call, does <code>total</code> know there is a float before its start?</h3>
+
+No, and it does not need to. <code>a + 1</code> is the address of the second float, and the function only gets a starting place and a count.
+
+So <strong>one function worked on three parts of the same row, and no float was copied</strong>.
+
+Below is the full program with those three calls. Check the three sums it prints.`),
 {ide:'<div class="ide-slot" data-program="total"></div>'},
-P(`It prints 10.0, 3.0 and 5.0: all four, then 1 + 2, then 2 + 3.`)]},
+P(`It prints 10.0, 3.0 and 5.0. These are all four floats, then 1 + 2, then 2 + 3.`)]},
 
 /* 5 */ {g:1, q:"Where does the row end?", body:[
-P(`<code>total</code> was handed <code>n</code> along with <code>p</code>. Could it have done without? Surely the function can ask how big the thing is that <code>p</code> points to. C++ does have <code>sizeof</code> for asking how many bytes something takes, and inside <code>total</code>, <code>sizeof p</code> answers 8 on a recent Mac. That is the size of <code>p</code> itself, the eight bytes that hold one address. It says nothing about what lies at that address.
+P(`<h3>Why did we pass <code>n</code> along with <code>p</code>?</h3>
 
-Then perhaps the memory says so, with some mark after the last float? Here is what a program found on a recent Mac when it printed, byte by byte, the 16 bytes of a row holding 1.0, 2.0, 3.0 and 4.0, and then the 16 bytes that came after. (Reading past a row is not something C++ allows a program to do; it was done once, to look.)`),
+Maybe the function could find out the length by itself. C++ has <code>sizeof</code>, which tells you how many bytes something takes.
+
+<h3>So what does <code>sizeof p</code> give inside <code>total</code>?</h3>
+
+It gives 8, on a recent Mac. That is the size of <code>p</code> itself, because an address takes 8 bytes. It says nothing about the row that <code>p</code> points to.
+
+<h3>Then maybe the memory has a mark after the last float?</h3>
+
+Let's look. A program on a recent Mac printed the 16 bytes of a row holding 1.0, 2.0, 3.0 and 4.0, and then the 16 bytes after it. C++ does not allow a program to read past a row, so this was done once, only to look.
+
+The film shows those 32 bytes. Watch for anything that marks where our row stops.`),
 {film:filmEnd},
-P(`The first four groups are our floats, written from the lowest address up as in chapter 1. What follows is whatever else was in the frame. It is bytes like any other, and its last groups differed on the next run. No byte is set aside to mean "stop", and there could hardly be one, since every pattern of four bytes is already some number.
+P(`<h3>What did we see?</h3>
 
-So <code>p</code> is one number, and one number cannot say both where a row starts and where it stops. That is why <code>n</code> travels beside it, always. (C++ also has containers that carry their length with them, so that the two cannot be separated.) The language does let you hold the address one place past the last element, which is handy for marking where to stop, though not one place further, and you may not read what is there.`)]},
+The first four groups are our floats, with the lowest address first, as in chapter 1. After them comes whatever else was in the stack frame. The last groups were different on the next run.
+
+There was no mark between our row and the rest.
+
+<h3>Couldn't C++ keep one special byte pattern that means "stop"?</h3>
+
+No, because that pattern could also be a real value in the row. Then the function would stop too early.
+
+<h3>So what is the only way to know the length?</h3>
+
+Someone has to tell the function. <code>p</code> is one number, and one number cannot say both where a row starts and where it stops. <strong>That is why <code>n</code> always travels with <code>p</code>.</strong>
+
+(C++ also has containers that carry their length with them, so the two cannot get separated.)
+
+<h3>Can a pointer point just past the row?</h3>
+
+Yes, C++ lets you hold the address one place past the last element, which is handy for marking where to stop. You may not hold an address further than that, and you may not read what is there.`)]},
 
 /* 6 */ {g:2, q:"What happens if n is one too large?", body:[
-P(`Now that the length is a separate number, it can be wrong. Call <code>total(a, 5)</code>, or write <code>i &lt;= 4</code> where <code>i &lt; 4</code> was meant, and somewhere there will be a reach for <code>a[4]</code> in a row whose last element is <code>a[3]</code>. What stops it?
+P(`<h3>How could <code>n</code> be wrong?</h3>
 
-Not the arithmetic. <em>start</em> + 4 × 4 is a perfectly good address. It is simply the address of something else. The program below has two rows, and writes 99 into <code>a[4]</code>.`),
+<code>n</code> is a separate number, so nothing forces it to match the row. You might call <code>total(a, 5)</code> on four floats. Or you might write <code>i &lt;= 4</code> when you meant <code>i &lt; 4</code>.
+
+Both times the program tries to use <code>a[4]</code>, but the last element is <code>a[3]</code>.
+
+<h3>Does the address sum stop it?</h3>
+
+No. <em>start</em> + 4 × 4 is a perfectly good address. It is just the address of something else.
+
+<h3>So what is at that address?</h3>
+
+Let's find out with two rows:
+
+<pre class="list">int b[4] = {1, 2, 3, 4};
+int a[4] = {10, 20, 30, 40};
+a[4] = 99;     // one too far</pre>
+
+Run the full program below and look at both printed rows, especially <code>b</code>.`),
 {ide:'<div class="ide-slot" data-program="neighbour"></div>'},
-P(`The output shows <code>a</code> untouched and <code>b</code> starting with 99. The line that did it never mentions <code>b</code>.`),
-{film:filmNext},
-P(`The editor on this page watches every access and says what went wrong. A real computer built plainly, with nothing clever done, gave the same two lines of output on a recent Mac (Apple M2) and said nothing at all. C++ does not promise that <code>b</code> comes straight after <code>a</code>; in that build it did. And it can get quieter still. Had the next place held a variable not yet given a value, the mistake might not have shown for a long time, which is where chapter 2's leftover bytes become easy to meet.
+P(`<h3>What happened?</h3>
 
-Reach far enough past the end and there may be no memory belonging to the program at all, and then it is stopped on the spot. Oddly, that is the lucky case, because you find out.`)]},
+<code>a</code> did not change, but <code>b</code> now starts with 99. The line that did it never mentions <code>b</code>.
+
+<h3>How did the 99 get into <code>b</code>?</h3>
+
+The film shows the two rows in memory and where <code>a[4]</code> lands.`),
+{film:filmNext},
+P(`In this build, <code>b</code> starts right where <code>a</code> ends, so <code>a[4]</code> and <code>b[0]</code> are the same place.
+
+<h3>Will a real computer warn you?</h3>
+
+The editor on this page checks every access and tells you what went wrong. A real computer does not. Built plainly, with no optimisation, on a recent Mac (Apple M2), the program printed the same two lines and said nothing at all.
+
+<h3>Is <code>b</code> always right after <code>a</code>?</h3>
+
+No, C++ does not promise that. It was true in that build.
+
+<h3>Can such a mistake stay hidden?</h3>
+
+Yes. Suppose the next place held a variable that had not been given a value yet. You might not notice the mistake for a long time, and that is an easy way to meet the leftover bytes from chapter 2.
+
+<h3>What if you go very far past the end?</h3>
+
+Then the address may be in memory that does not belong to your program at all, and the program is stopped immediately. Strangely, that is the lucky case, because you find out.`)]},
 
 /* 7 */ {g:2, q:"So do you simply get the neighbour?", body:[
-P(`It is tempting to take that as the rule: one too far, and you read or write whatever happens to be next door. It would be an unpleasant rule, but a rule you could reason about. So try it on the same program built with <code>-O2</code>, the switch from chapter 2 that asks for a fast build. This time it prints <code>b: 1 2 3 4</code>. The 99 did not land in <code>b</code>.
+P(`<h3>Is that the rule, then?</h3>
 
-A smaller program shows what is going on. The example is Raymond Chen's. A table holds four numbers, and a function says whether a number is among them. Its loop goes one turn too far.`),
-list(`const int table[4] = {10, 20, 30, 40};
+From the last example, you might say: if you go one step too far, you read or write the variable that sits next in memory. If that were always true, you could at least predict what happens.
 
-bool in_table(int v) {
+<h3>Does the same program still do that in a fast build?</h3>
+
+In chapter 2 we met <code>-O2</code>, the switch that asks the compiler for a fast build. With <code>-O2</code>, the program with <code>a</code> and <code>b</code> prints this:
+
+<pre class="list">b: 1 2 3 4</pre>
+
+The 99 did not go into <code>b</code>. So you can't rely on hitting the variable next to it.
+
+<h3>What is really going on?</h3>
+
+A smaller program shows it. The example is Raymond Chen's. We have a table of four numbers:
+
+<pre class="list">const int table[4] = {10, 20, 30, 40};</pre>
+
+<h3>What do we do with the table?</h3>
+
+A function checks whether a number is in it:
+
+<pre class="list">bool in_table(int v) {
   for (int i = 0; i &lt;= 4; i++) {
     if (table[i] == v) return true;
   }
   return false;
-}
+}</pre>
 
-int main() {
+<h3>Do you see the mistake?</h3>
+
+The loop says <code>i &lt;= 4</code>, so it takes five turns. The fifth turn reads <code>table[4]</code>, which does not exist.
+
+<h3>What do we ask it?</h3>
+
+We ask about 99, which is clearly not in the table:
+
+<pre class="list">int main() {
   if (in_table(99)) std::printf("99 is in the table\\n");
   else              std::printf("99 is not in the table\\n");
-}`),
-P(`Is 99 in the table? It plainly is not. If the neighbour rule were right, the fifth turn would compare 99 with whatever four bytes follow the table, which would hardly happen to be 99. These are the outputs recorded from a real compiler (Apple clang 17 on a recent Mac). The page's own editor does not optimise, so it cannot show the second one.`),
-list(`<span class="lab">built plainly</span>
+}</pre>
+
+If the program simply read the next four bytes in memory, the fifth turn would compare 99 with them. They are very unlikely to be 99, so we expect "not in the table".
+
+<h3>What does a real compiler give?</h3>
+
+These outputs were recorded with Apple clang 17 on a recent Mac. The editor on this page does not optimise, so it cannot show the second one.
+
+<pre class="list"><span class="lab">built plainly</span>
 99 is not in the table
-
 <span class="lab">built with -O2</span>
-99 is in the table`),
-P(`Yes. And when you look at what was built, the whole of <code>in_table</code> is two instructions: <code>mov w0, #1</code>, which puts 1 (meaning true) where the answer goes, and <code>ret</code>, which returns. There is no loop. The table is not read. <code>v</code> is not even looked at.
+99 is in the table</pre>
 
-How can that be right? Go through it the way the compiler does, one small step at a time.
+<h3>The fast build says 99 is in the table?</h3>
 
-First, what does C++ say happens when a program reads <code>table[4]</code>? One would expect "you get some unknown number". It says something much stronger: nothing. It makes no promise of any kind about what such a program does. This is called <em>undefined behaviour</em>. A compiler's whole duty is to keep the language's promises, so for a run that reads <code>table[4]</code> it has no duty left. It only has to be right about the runs that never do. It may therefore build the function on the assumption that no run ever does.
+Yes. And in that build, the whole of <code>in_table</code> is only two instructions:
 
-Second, take that assumption to the loop. It can take five turns, and the fifth, with <code>i = 4</code>, reads <code>table[4]</code>. By the assumption, the fifth turn never happens.
+<pre class="list">mov w0, #1    // answer = 1, meaning true
+ret           // return</pre>
 
-Third, look at <code>return false</code>. It stands after the loop, and the loop is only over once the fifth turn has been taken. A run that never takes the fifth turn never gets there.
+There is no loop. The table is never read. <code>v</code> is not even looked at.
 
-Fourth, the function does return. If it never gets as far as the fifth turn, it must have left earlier, and inside the loop there is only one way to leave: <code>return true</code>.`),
+<h3>How can that be correct?</h3>
+
+Let's think the way the compiler does, one small step at a time.
+
+<h3>First: what does C++ promise if a program reads <code>table[4]</code>?</h3>
+
+You might expect "you get some unknown number". C++ says something much stronger: it promises nothing at all about what such a program does. This is called <em>undefined behaviour</em>.
+
+<h3>Why does "no promise" matter to the compiler?</h3>
+
+The compiler's whole job is to keep the language's promises. A run that reads <code>table[4]</code> has no promises to keep. So the compiler only has to be right for runs that never read it, and it may assume no run ever does.
+
+<h3>Second: what does that assumption say about the loop?</h3>
+
+The fifth turn, with <code>i = 4</code>, reads <code>table[4]</code>. So the compiler assumes the fifth turn never happens.
+
+<h3>Third: can the function ever reach <code>return false</code>?</h3>
+
+<code>return false</code> comes after the loop, and the loop only ends after the fifth turn. If the fifth turn never happens, the function never gets to <code>return false</code>.
+
+<h3>Fourth: then how does the function return?</h3>
+
+It does return, so it must have left before the fifth turn. Inside the loop there is only one way to leave: <code>return true</code>.
+
+The film goes through these four steps on the function, until only one answer is left.`),
 {film:filmProof},
-P(`So every run that the compiler has to care about ends in true, and a function that just says true serves all of them perfectly. Ask it about 20 and the answer is right. Ask it about 99 and the plain reading of the loop would have gone on to <code>table[4]</code>, where nothing was promised, so "yes" breaks no promise either. It did not find 99. It made no comparison at all.
+P(`So <strong>every run that the compiler has to care about ends in true</strong>. A function that simply returns true is correct for all of them.
 
-This is why "you get an unknown value" is too mild. The mistake is not confined to the one number that was read. The whole run that contains it has no promised meaning, including what a function concludes before anyone has seen the bad value.
+<h3>Is true the right answer for 20?</h3>
 
-Why would anyone want a language to work like this? Because it means the compiler may trust you. It does not have to check, at every access, whether the index is inside the row, and it does not have to keep code whose only purpose is to cope with indexes that are outside. Loops over long rows run faster for it. It is chapter 2's "as if" again: the program behaves as you wrote it, for every run on which what you wrote has a meaning. Nobody is punishing the mistake. The compiler simply reasons from the premise that you did not make it.
+Yes, 20 is in the table.
 
-It does not follow that <code>-O2</code> always does this. It may. When the word <code>const</code> was taken off the table, the same compiler with the same <code>-O2</code> did read the fifth place, and printed that 99 is not in the table. That small change is reason enough not to rely on either answer.`)]},
+<h3>And for 99?</h3>
+
+The loop, read plainly, would go on to <code>table[4]</code>, where nothing is promised. So answering "yes" does not break any promise. The function did not find 99, because it compared nothing.
+
+<h3>So is "you get an unknown value" a good description?</h3>
+
+No, it is too mild. The problem is not only the one number that was read. The whole run that contains the bad read has no promised meaning. That includes what the function decides before any bad value is seen.
+
+<h3>Why would anyone want a language to work like this?</h3>
+
+Because it lets the compiler trust you. It does not have to check at every access that the index is inside the row. It also does not have to keep code that is only there to handle indexes outside the row. So loops over long rows run faster.
+
+This is the "as if" rule from chapter 2 again. The program behaves as you wrote it, for every run where what you wrote has a meaning. The compiler just assumes you did not make the mistake.
+
+<h3>Will <code>-O2</code> always do this?</h3>
+
+No, it may or may not. When the word <code>const</code> was removed from the table, the same compiler with the same <code>-O2</code> did read the fifth place. It printed that 99 is not in the table. Such a small change flipped the answer, so don't rely on either answer.`)]},
 
 /* 8 */ {g:2, q:"Then how do you catch it?", body:[
-P(`Reading the output will not do, since the plain build gave the answer you expected. What we want is for the program to check the index after all, during testing, and tell us. The compiler can add those checks when asked, with <code>-fsanitize=undefined</code>. This is what the table program printed on a recent Mac when built that way.`),
-list(`$ clang++ -std=c++17 -fsanitize=undefined in_table.cpp -o in_table
+P(`<h3>Can't we just read the output and check it?</h3>
+
+No, because the plain build gave exactly the answer you expected.
+
+<h3>Then what do we want?</h3>
+
+We want the program to check every index while we are testing, and tell us when one is wrong.
+
+<h3>Can the compiler add such checks?</h3>
+
+Yes, when you ask it with <code>-fsanitize=undefined</code>. This is what the table program printed on a recent Mac when built that way:
+
+<pre class="list">$ clang++ -std=c++17 -fsanitize=undefined in_table.cpp -o in_table
 $ ./in_table
 in_table.cpp:7:9: runtime error: index 4 out of bounds for type 'const int[4]'
 SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior in_table.cpp:7:9
-99 is not in the table`),
-P(`It names the file, line 7 and column 9, which is the <code>if</code> with <code>table[i]</code> in it, and says which index was asked of which array. Then it goes on running, so the last line still appears. The report is the thing to look for.
+99 is not in the table</pre>
 
-Before trusting it too far, notice what it needed: <code>const int[4]</code>. The check works here because the compiler can see the table's length at the line that reads it. Hand a function a bare pointer, as <code>total</code> was, and there is no length to check against, for the reason we met under "Where does the row end?". The same build of such a function read one past the end and reported nothing. The surest protection is still to pass the right <code>n</code> and to loop with <code>&lt;</code>.`)]},
+<h3>How do we read this report?</h3>
+
+<code>in_table.cpp:7:9</code> is the file, line 7, column 9. That is the <code>if</code> line with <code>table[i]</code> in it. The message says which index was used on which array.
+
+<h3>Why is there still a last line of output?</h3>
+
+Because the program reports the problem and then keeps running. So the report is what you need to look for.
+
+<h3>Does this check catch every bad index?</h3>
+
+No. Look at <code>const int[4]</code> in the message: the check works here because the compiler can see the table's length at the line that reads it.
+
+<h3>What about a function like <code>total</code>?</h3>
+
+<code>total</code> only gets a pointer, so there is no length to check against, as we saw in "Where does the row end?". A function like that, built the same way, read one past the end and reported nothing.
+
+So <strong>the best protection is still to pass the right <code>n</code> and to loop with <code>&lt;</code></strong>.`)]},
 
 /* 9 */ {g:3, q:"A table has rows and columns. Where do they go?", body:[
-P(`Much of what a model holds is tables: rows and columns of floats. Memory has only places numbered one after another, so there is nowhere to go "down". What can we do but lay the rows end to end? Row 0 first, then row 1 straight after it, then row 2.
+P(`<h3>Why do we care about tables?</h3>
 
-To find the element in row <code>r</code>, column <code>c</code>, we must first get past <code>r</code> whole rows, each as long as the number of columns, and then go <code>c</code> further. Its place is <code>r × columns + c</code>. In the picture each number is chosen to show where it came from: 21 is in row 2, column 1. (Row 0 holds 0, 1, 2 and 3.)`),
+Much of what a model holds is tables of floats, with rows and columns.
+
+<h3>But memory is just one long line of places. Where is "down"?</h3>
+
+There is no "down" in memory. So we put the rows one after another: row 0 first, then row 1, then row 2.
+
+<pre class="list">table:    0  1  2  3
+         10 11 12 13
+         20 21 22 23
+
+memory:  0 1 2 3 10 11 12 13 20 21 22 23</pre>
+
+Each value here shows where it came from. For example, 21 is in row 2, column 1.
+
+<h3>How do we find row <code>r</code>, column <code>c</code>?</h3>
+
+First we skip <code>r</code> whole rows, and each row is as long as the number of columns. Then we go <code>c</code> places further:
+
+<pre class="list">place = r × columns + c</pre>
+
+<h3>Can we try it on 21?</h3>
+
+21 is in row 2, column 1, and there are 4 columns:
+
+<pre class="list">2 × 4 + 1 = 9</pre>
+
+So 21 sits at place 9.
+
+The film lays the rows end to end and finds place 9. Then it asks for row 0, column 5.`),
 {film:filmLay},
-P(`The last step deserves a second look. There is no column 5 in a table of four columns, so one might expect an error. But 5 is a perfectly good place in a row of twelve. It is the element in row 1, column 1. We stayed inside the array the whole time, so neither the language nor the checker of the last part has anything to object to, and the answer is still wrong. Only your own check that <code>c</code> is less than the number of columns can catch it.`),
+P(`<h3>There is no column 5. Why was there no error?</h3>
+
+Because 5 is a perfectly good place in a row of twelve. It holds the element of row 1, column 1.
+
+<h3>Will the sanitizer catch it?</h3>
+
+No. We stayed inside the array the whole time, so neither C++ nor the checker from the last part has anything to complain about. The answer is still wrong.
+
+<strong>Only your own check that <code>c</code> is less than the number of columns can catch it.</strong>
+
+The program below does both lookups. Compare the two numbers it prints.`),
 {ide:'<div class="ide-slot" data-program="grid"></div>'},
-P(`Another way to say the same thing is to ask how far you must step to get to the next column, and how far to get to the next row. Here the answers are 1 place and 4 places. These two numbers are called <em>strides</em>. With them, the place of an element is <code>r × 4 + c × 1</code>.
+P(`<h3>Is there another way to describe the same rule?</h3>
 
-The strides are only numbers that we keep, so what happens if we swap them, along with the counts of rows and columns? We now have 4 rows of 3, and the place of an element is <code>r × 1 + c × 4</code>.`),
+Yes. Ask how far you move in memory to reach the next column, and how far to reach the next row. Here the next column is 1 place away, and the next row is 4 places away.
+
+<h3>What are these two numbers called?</h3>
+
+They are called <em>strides</em>. With strides, the place of an element is:
+
+<pre class="list">place = r × 4 + c × 1</pre>
+
+<h3>What happens if we swap the strides?</h3>
+
+The strides are only numbers that we keep, so we can swap them. We swap the number of rows and columns too. Now we have 4 rows of 3:
+
+<pre class="list">place = r × 1 + c × 4</pre>
+
+The film reads one row of memory with the first pair of strides, and then with the swapped pair.`),
 {film:filmStride},
-P(`The same bytes now read as the table on its side, with rows turned into columns. Nothing was moved. For a table of millions of numbers that is worth a great deal: a new reading of it costs a few small numbers, and no copying.`)]},
+P(`<h3>What did the swap do?</h3>
 
-/* 10 */ {g:4, q:"Can you read a walk along the row?", body:[
-P(`One last program, which needs the whole chapter. <code>walk</code> is given a starting place, a count and a step, and adds up what it lands on. The array <code>w</code> holds six floats, which we think of as 2 rows of 3. Before reading on, what do <code>walk(w + 3, 3, 1)</code> and <code>walk(w + 2, 2, 3)</code> print?
+The same bytes now read as the table turned on its side: the rows became columns. Nothing in memory moved.
 
-Take the first. <code>w + 3</code> is three floats along from the start, which is where row 1 begins. It takes 3 reads, at <code>i × 1</code>, so 0, 1 and 2 floats from there: 4 + 5 + 6, which is 15, the sum of row 1.
+<h3>Why is that useful?</h3>
 
-Now the second. <code>w + 2</code> is the last element of row 0. The reads are at <code>i × 3</code>, so 0 and 3 floats from there: <code>w[2]</code> and <code>w[5]</code>, which are 3 and 6. A step of 3 is one whole row, so this walk went straight down the last column and got 9.
+A table may hold millions of numbers. <strong>To read it in a new way we only change a few small numbers, and we copy nothing.</strong>`)]},
 
-What, then, would <code>walk(w + 2, 3, 3)</code> do? The same, and one step more. The third read is 6 floats from <code>w + 2</code>, which is <code>w[8]</code>, and <code>w</code> ends at <code>w[5]</code>. The honest answer is that nobody can say. It is not "some other number": it is the table search again, and no promise covers the run.`),
+/* 10 */ {g:4, q:"What does a walk along the row print?", body:[
+P(`Let's finish with one program that uses the whole chapter.
+
+<h3>What does <code>walk</code> do?</h3>
+
+<pre class="list">float walk(const float* p, int n, int step) {
+  float sum = 0.0f;
+  for (int i = 0; i &lt; n; i++) {
+    sum = sum + p[i * step];
+  }
+  return sum;
+}</pre>
+
+It starts at <code>p</code>, reads <code>n</code> floats and adds them up. After each read it moves <code>step</code> floats forward.
+
+<h3>What will we give it?</h3>
+
+An array of six floats, which we think of as 2 rows of 3:
+
+<pre class="list">w:   1 2 3     (row 0: w[0] to w[2])
+     4 5 6     (row 1: w[3] to w[5])</pre>
+
+<h3>Where does <code>walk(w + 3, 3, 1)</code> start?</h3>
+
+At <code>w + 3</code>, which is three floats from the start. That is where row 1 begins.
+
+<h3>Which floats does it read?</h3>
+
+It makes 3 reads with a step of 1, so it reads 0, 1 and 2 floats from there:
+
+<pre class="list">4 + 5 + 6 = 15</pre>
+
+That is the sum of row 1.
+
+<h3>Where does <code>walk(w + 2, 2, 3)</code> start?</h3>
+
+At <code>w + 2</code>, which is the last element of row 0.
+
+<h3>Which floats does this one read?</h3>
+
+It makes 2 reads with a step of 3, so it reads <code>w[2]</code> and <code>w[5]</code>:
+
+<pre class="list">3 + 6 = 9</pre>
+
+A step of 3 is one whole row. So this walk went straight down the last column.
+
+<h3>What about <code>walk(w + 2, 3, 3)</code>?</h3>
+
+It does the same, plus one more step. The third read is 6 floats after <code>w + 2</code>, which is <code>w[8]</code>. But <code>w</code> ends at <code>w[5]</code>.
+
+<h3>So what does it print?</h3>
+
+Nobody can say. It is not just "some other number". This is the table search problem again: C++ promises nothing about this run.
+
+The film shows all three walks. Then you can run the first two yourself in the program below.`),
 {film:filmWalk},
 {ide:'<div class="ide-slot" data-program="walk"></div>'},
-P(`The program prints 15.0 and 9.0. The third call is left out of it on purpose.
+P(`The program prints 15.0 and 9.0. We left the third call out on purpose.
 
-Put the pieces together and you have most of what a <em>tensor</em> is, the thing that libraries for machine learning are built around: one long row of numbers, plus its shape and its strides, which say how to read it as a table or as something with more directions than two. And a kernel, a function that runs on a GPU, is typically handed a pointer, which tells it nothing about length. Thousands of small workers each work out an index of their own, and each of them needs the right <code>n</code>.`)]},
+<h3>Why does all this matter for machine learning?</h3>
+
+Libraries for machine learning are built around something called a <em>tensor</em>. You now know most of what it is: one long row of numbers, plus a shape and strides. The shape and strides say how to read the row as a table, or as something with more than two directions.
+
+<h3>And on a GPU?</h3>
+
+A function that runs on a GPU is called a kernel. A kernel is typically given a pointer, and the pointer says nothing about the length. Thousands of small workers each calculate their own index, and each of them needs the right <code>n</code>.`)]},
 ];
 
 const READING = [
-  ["https://devblogs.microsoft.com/oldnewthing/20140627-00/?p=633", "Raymond Chen, Undefined behavior can result in time travel", "where the table search comes from."],
-  ["https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html", "What every C programmer should know about undefined behavior", "compiler writers on why this is allowed."],
-  ["https://c-faq.com/aryptr/aryptrequiv.html", "C FAQ, on arrays and pointers", "why the two are not the same thing. It is about C; the point holds here."],
-  ["https://blog.ezyang.com/2019/05/pytorch-internals/", "Edward Yang, PyTorch internals", "strides in PyTorch, with drawings."]];
+  ["https://devblogs.microsoft.com/oldnewthing/20140627-00/?p=633", "Raymond Chen, Undefined behavior can result in time travel", "the table search example comes from here."],
+  ["https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html", "What every C programmer should know about undefined behavior", "compiler writers explain why this is allowed."],
+  ["https://c-faq.com/aryptr/aryptrequiv.html", "C FAQ, on arrays and pointers", "why arrays and pointers are not the same. It is about C, but the point is true in C++ too."],
+  ["https://blog.ezyang.com/2019/05/pytorch-internals/", "Edward Yang, PyTorch internals", "strides in PyTorch, explained with drawings."]];
 
 /* ---------- the page ---------- */
 const $ = id => document.getElementById(id);
@@ -1046,7 +1475,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>Adding up a row of products is what a model does nearly all day. Chapter 4 is about that, multiplying and adding along a row. <a href="../chapter-4/">Read chapter 4: Why does adding up take so long?</a></p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>What does a model do nearly all day? It multiplies pairs of numbers along a row and adds them up, and chapter 4 is about that. <a href="../chapter-4/">Read chapter 4: Why does adding up take so long?</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time

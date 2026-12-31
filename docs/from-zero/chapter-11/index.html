@@ -321,6 +321,7 @@ h1{font-size:2.2rem;font-weight:600;line-height:1.22;max-width:31rem;margin:.5re
 h2{font-size:1.6rem;font-weight:700;line-height:1.25;margin:4.8rem 0 1.1rem;text-wrap:balance}
 h2::before{content:"";display:block;width:3.2rem;border-top:3px solid var(--ink);border-radius:2px;margin-bottom:1rem}
 #p1 h2{margin-top:2rem}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
 h1 code{font-size:.92em}
 .film .c{white-space:nowrap}
 p{max-width:31em;margin-bottom:1.05rem}
@@ -522,7 +523,12 @@ const pill = (F, id, x, y, w, h, text, extra={}) => chip(F, id, x, y, w, h, text
 
 /* 1: up, bend, down */
 const filmBend = {n:5, move:k => [1300,1300,1300,1600,1600][k], pause:k => [1500,1800,1800,2200][k] ?? 1100, end:4600,
-caps:["A letter has gathered the list (1, 0). The network works on this list and no other.","Up: two rows of weights give a − b = 1 and b − a = −1.","The bend: a number below zero becomes 0.","Down: add them. The answer is 1: the two numbers differ.","The list (1, 1) goes through the same network. Both middle numbers are 0, so the answer is 0.","Take the bend away and (1, 0) gives 1 + (−1) = 0. Everything cancels."],
+caps:["A letter has gathered the list (1, 0). The network works only on this list.",
+"Up: two rows of weights give a − b = 1 and b − a = −1.",
+"Bend: a number below zero becomes 0.",
+"Down: add the two numbers. The answer is 1, so a and b are different.",
+"(1, 1) goes through the same network. Both middle numbers are 0, so the answer is 0.",
+"Without the bend, (1, 0) gives 1 + (−1) = 0. The two cancel out."],
 frame(F, t){
   const s = k => step(t,k), up = s(0), bend = s(1), down = s(2), two = s(3), off = s(4);
   const L = W/2 - sz(110,76), R = W/2 + sz(110,76), w = sz(150,120);
@@ -544,7 +550,15 @@ frame(F, t){
 
 /* 2: a nudge walking back, replaced and added */
 const filmNudge = {n:8, move:k => 900, pause:k => k === 3 ? 1800 : 450, end:4200,
-caps:["A nudge of 1 starts at the end and walks back through four steps.","Each step replaces the list. Here a step passes on a tenth of a nudge: 0.1.","Again a tenth: 0.01.","And again: 0.001.","After four steps, 0.0001 is left.","Now each step adds to the list. The old list carries the whole nudge past, and the tenth comes on top: 1.1.","1.21.","1.331.","1.4641. Nothing has faded."],
+caps:["A nudge of 1 starts at the end and goes back through four steps.",
+"With replace, each step passes on only a tenth: 0.1.",
+"A tenth again: 0.01.",
+"And again: 0.001.",
+"After four steps, only 0.0001 is left.",
+"Now each step adds. The whole nudge gets past, plus a tenth more: 1.1.",
+"1.21.",
+"1.331.",
+"1.4641. Nothing has faded."],
 frame(F, t){
   const x = i => mix(sz(70,42), W - sz(70,42), 1 - i/4);
   const lane = (id, y, k, vals, title, hue) => {
@@ -564,7 +578,13 @@ frame(F, t){
 
 /* 3: what layer 1 leaves behind, layer 2 can ask for (the small machine on abcab) */
 const filmTwo = {n:6, move:k => [1500,1300,1600,1700,1500,1400][k], pause:k => [1800,2000,2000,1800,1500][k] ?? 1100, end:5000,
-caps:["Five letters. Each list says only which letter it is, and where it stands.","Layer 1: every letter gathers from the one just before it, and adds it to its list.","Layer 2: the last b asks: which letter has a b before it?","The c answers. It takes a share of 0.98.","The c hands over “I am c”, which the last b writes down as what comes next.","The small network lifts c’s 0.98 to 4.82, so that it stands out.","The chances: c has 0.984. The word was abcab, and c is what followed ab the first time."],
+caps:["Five letters. Each list only says which letter it is, and where it stands.",
+"Layer 1: each letter gathers from the letter just before it, and adds that to its list.",
+"Layer 2: the last b asks, which letter has a b before it?",
+"The c matches. The c gets a share of 0.98.",
+"The c hands over “I am c”. The last b writes it down as what comes next.",
+"The small network raises c’s 0.98 to 4.82, so that c stands out.",
+"Chances: c has 0.984. In abcab, c is what came after ab the first time."],
 frame(F, t){
   const s = k => step(t,k), one = s(0), ask = s(1), ans = s(2), give = s(3), net = s(4), end = s(5);
   const word = "abcab", cw = sz(92, Math.min(68, (W-16)/5)), X = i => W/2 + (i-2)*cw;
@@ -614,22 +634,22 @@ function drawCells(g, w, h, {v, floor = 0}){
 const blend = (a, b, p) => a.map((v,i) => mix(v, b[i], p));
 const filmWhole = {n:15, move:k => [1500,1400,1300,1400,1600,1300,1400,1300,1600,1300,1500,1500,1700,1600,1200][k],
   pause:k => [1300,1700,1200,1300,2300,1200,1800,1200,2000,1300,1500,2200,2400,1500][k] ?? 1100, end:6000,
-caps:["The text so far is “the ca”. We follow the last a: its 32 learned numbers, and below them the 32 of the 6th place.",
-"Add them place by place. This is the list that goes in.",
-"Layer 1, attention: the a takes shares of all six letters, most from c (0.22) and e (0.21).",
+caps:["The text so far is “the ca”. For the last a: its 32 learned numbers, and the 32 for place 6.",
+"Add them place by place. This list goes into the model.",
+"Layer 1, attention: the a takes shares from all six letters, most from c (0.22) and e (0.21).",
 "The six values, each in its share, make one list of 32.",
-"It is added to the a’s list. Nothing is thrown away.",
-"The small network widens the list to 64 and bends it. Here only 2 of the 64 stay above zero.",
-"Narrowed back to 32, the result is added as well.",
-"Layer 2, attention, asks again with the new list. Half of the whole goes to c.",
+"That list is added to the a’s list. Nothing is thrown away.",
+"The small network widens the list to 64 and bends it. Only 2 of the 64 stay above zero.",
+"It is narrowed back to 32, and added too.",
+"Layer 2, attention, asks again with the new list. Half of the shares go to c.",
 "What was gathered is added.",
 "The second small network: 5 of the 64 stay above zero.",
-"Added again. This list is all the model knows about what comes next.",
-"One last table of weights turns the 32 numbers into 27 scores, one for each letter and the space.",
-"Softmax turns scores into chances: t 0.819, r 0.176, everything else under 0.005.",
-"A draw. The random number is 0.1225, and it falls in r’s stretch, not in t’s.",
-"r goes in at the other end. The text is now “the car”.",
-"And the same road starts again for the r. It will give t a chance of 0.9996: cart."],
+"Added again. This list is all the model has for guessing what comes next.",
+"A last table turns the 32 numbers into 27 scores, one for each letter and the space.",
+"Softmax turns scores into chances: t 0.819, r 0.176, all others under 0.005.",
+"Now a draw. The random number is 0.1225. It falls in r’s stretch, not in t’s.",
+"r goes on the end. The text is now “the car”.",
+"The same steps start again for the r. They will give t a chance of 0.9996: cart."],
 frame(F, t){
   const D = REAL, s = k => step(t,k);
   const sw = Math.min(W - 20, 640), x0 = (W - sw)/2, sp = Math.min(72, (W - 20)/7), X = i => W/2 + (i-3)*sp;
@@ -711,87 +731,330 @@ frame(F, t){
   if (t > 14) F.text("again", W/2, 214, "r’s 32 numbers + the 7th place, then layer 1 …", sz(16,14), SOFT, {o: clamp((t-14)*2-1), font:"body"});
 }};
 /* ---------- the chapter ---------- */
-const P = s => s.split("\n\n").map(x => /^<(table|pre|ul)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => /^<(table|pre|ul|h3)/.test(x.trim()) ? x : `<p>${x.trim()}</p>`).join("");
 const list = s => `<pre class="list">${s}</pre>`;
 const GROUPS = ["The missing parts","One letter through","Learning","The cost"];
 
 const PARTS = [
 {g:0, q:"Is gathering enough?", body:[
-P(`Chapter 10 ended with attention. The letter we stand on puts out a query, every letter up to it offers a key, the matches become shares, and the letter gets back the values in those shares. It works for any number of letters. What it does not do is guess anything, and three things still stand between it and a model that writes.
+P(`<h3>What did we build in chapter 10?</h3>
 
-Look at what comes out of attention. It is always some values, each in its share, added together. Attention is good at fetching. It has no step that takes what was fetched and works on it. Suppose a letter has gathered two numbers, a and b, each 0 or 1, and what matters for the next guess is whether they differ. The wanted answers are 1 for (1, 0) and for (0, 1), and 0 for (0, 0) and for (1, 1).
+We built attention. The letter we’re on puts out a <em>query</em>, and every letter up to it offers a <em>key</em>. The better a key matches the query, the bigger that letter’s share. The letter then gets back each letter’s <em>value</em>, in that share.
 
-A table of weights would give p × a + q × b, for some fixed p and q. The case (1, 0) forces p to be 1, and (0, 1) forces q to be 1. Then (1, 1) comes out as 2, where we wanted 0. No choice of numbers works. A second table after the first does not help, since chapter 9 showed that two tables with nothing between them amount to one. What helps is what helped there: something between them that is not a sum, a bend. Chapter 9 squeezed each number into the range from −1 to 1. Here an even simpler bend will do: a number below zero becomes 0, and any other is left alone. So after attention comes a small network: one table that takes the list up to a longer one, the bend, and a second table that brings it back down.`),
+<h3>So can the model write now?</h3>
+
+Not yet, because attention doesn’t guess anything. Three things are still missing. Let’s start with the first one.
+
+<h3>What does attention actually give us?</h3>
+
+It always gives us a sum: some of one value, plus some of another, and so on.
+
+${list(`result = 0.9 × value1 + 0.1 × value2`)}
+
+So attention is good at fetching. But it has no step that works on what it fetched.
+
+<h3>Why would we need to work on it?</h3>
+
+Here is a tiny case. A letter has gathered two numbers, <code>a</code> and <code>b</code>, and each one is 0 or 1. Suppose the next guess depends on whether they are different. So we want this:
+
+${list(`a b   wanted
+0 0     0
+0 1     1
+1 0     1
+1 1     0`)}
+
+<h3>Can a table of weights do it?</h3>
+
+For two numbers, a table of weights gives <code>p × a + q × b</code>, where <code>p</code> and <code>q</code> are fixed numbers. Let’s try to pick them.
+
+${list(`(1, 0) should give 1, so p = 1
+(0, 1) should give 1, so q = 1
+(1, 1) then gives    1 + 1 = 2
+but we wanted 0`)}
+
+<strong>No choice of p and q works.</strong>
+
+<h3>What if we add a second table after the first?</h3>
+
+That doesn’t help, because chapter 9 showed that two tables with nothing between them act like one table.
+
+<h3>Then what does help?</h3>
+
+The same thing that helped in chapter 9: a step in between that is not a sum. We call it a <em>bend</em>. Chapter 9 squeezed each number into the range from −1 to 1. Here an even simpler bend is enough:
+
+${list(`below zero      →  becomes 0
+anything else   →  stays as it is`)}
+
+<h3>How does the bend solve our case?</h3>
+
+First, one table makes two new numbers, <code>a − b</code> and <code>b − a</code>. Take (1, 0):
+
+${list(`up:    a − b = 1,   b − a = −1
+bend:          1,             0
+down:  1 + 0 = 1`)}
+
+The answer is 1, which is what we wanted. The film shows these three steps, then (1, 1), and then what happens without the bend.`),
 {film:filmBend},
-P(`Notice what this network does not do. It never looks at a neighbouring letter. It is run on one letter’s list at a time, with the same weights for every letter. That gives the two parts clear jobs. Attention moves information from letter to letter, and the small network works on what each letter now holds. In the model we are about to take apart, a list has 32 numbers, the network widens it to 64 and brings it back to 32.`),
+P(`We saw (1, 0) give 1 and (1, 1) give 0. Without the bend, the 1 and the −1 cancel, and (1, 0) gives 0.
+
+<h3>What is this up, bend, down thing called?</h3>
+
+It’s a <em>small network</em>. One table takes the list up to a longer list. Then comes the bend. A second table brings the list back down. In the model, the small network comes right after attention.
+
+<h3>Does the small network look at other letters?</h3>
+
+No. It runs on one letter’s list at a time, and it uses the same weights for every letter.
+
+<h3>So what is each part for?</h3>
+
+<strong>Attention moves information from letter to letter. The small network works on what each letter now holds.</strong>
+
+<h3>How big are these lists in our model?</h3>
+
+A list has 32 numbers. The small network widens it to 64, and then brings it back to 32.
+
+The program below runs our tiny network on all four cases, with the bend and without it. Look at the last two columns of the output.`),
 {ide:'<div class="ide-slot" data-program="ch11_bend"></div>'}]},
 
 {g:0, q:"Should the new list replace the old one?", body:[
-P(`Attention has produced a list of 32 numbers, the same length as the letter’s own. The natural thing is to put it in the old one’s place, run the small network on it, and put that result in place again.
+P(`<h3>What do we have after attention?</h3>
 
-Consider what the old list held: which letter this is, and where it stands. The new one is made of values, from other letters as much as from this one. Whatever the values do not happen to carry is gone, and the next step cannot get it back.
+We have a new list of 32 numbers. The letter’s own list also has 32 numbers.
 
-There is a second trouble, on the way back. Learning, in chapter 8, sends a nudge backwards from the guess to every number that led to it, and at each multiplication the nudge is multiplied too. Say one step passes on a tenth of it. Our model has four steps, attention and a network, then both again. Four tenths in a row leave 0.0001, and the numbers near the beginning would hardly hear that anything had gone wrong.
+<h3>So why not put the new list in place of the old one?</h3>
 
-One change mends both. Instead of replacing the list, each step <strong>adds</strong> its result to it. The old contents are still there underneath. And going backwards, a nudge to the sum is a nudge to each of its two parts, so it reaches the old list at full strength, with whatever comes through the step added on top.`),
+That’s the natural idea. But think about what the old list knew: which letter this is, and where it stands.
+
+<h3>Doesn’t the new list know that too?</h3>
+
+Not necessarily. The new list is made of values, and they come from other letters as much as from this one. Anything the values don’t carry is lost, and the next step can’t get it back.
+
+<h3>Is that the only problem?</h3>
+
+No, there is a second one, in learning. In chapter 8, learning sends a nudge backwards, from the guess to every number that led to it. At each multiplication, the nudge gets multiplied too.
+
+<h3>Why is that a problem?</h3>
+
+Say each step passes on only a tenth of the nudge. Our model has four steps: attention, small network, attention, small network.
+
+${list(`1 → 0.1 → 0.01 → 0.001 → 0.0001`)}
+
+So almost none of the nudge reaches the numbers near the start of the model, and they would hardly learn.
+
+<h3>How do we fix both problems?</h3>
+
+With one change. Each step <strong>adds</strong> its result to the list, and doesn’t replace it.
+
+${list(`replace:  list = step(list)
+add:      list = list + step(list)`)}
+
+<h3>Why does adding help?</h3>
+
+The old numbers are still in there, so nothing is thrown away. And going backwards, a nudge to a sum is a nudge to both of its parts. So the old list gets the nudge at full strength. Whatever comes back through the step is added on top.
+
+The film shows one nudge walking back through four steps, first with “replace” and then with “add”.`),
 {film:filmNudge},
-P(`A real step multiplies by whole tables and not by one tenth, so these figures show the shape of the thing and nothing more. The idea is old and simple, and it is why this running list has a name of its own, the <em>residual stream</em>. It helps to picture it that way: one list per letter flows from the bottom of the model to the top, and each part reads from it and adds a little to it.`)]},
+P(`With “replace”, only 0.0001 was left. With “add”, the nudge grew from 1 to 1.4641.
+
+<h3>Are those the real numbers?</h3>
+
+No. A real step multiplies by whole tables, not by one tenth. The numbers only show the general idea.
+
+<h3>What is this running list called?</h3>
+
+It’s called the <em>residual stream</em>. Picture one list for each letter, flowing from the bottom of the model to the top. Each part reads from the list and adds a little to it.`)]},
 
 {g:0, q:"Why do it all twice?", body:[
-P(`The model runs attention and the small network, and then runs both again, with a second set of tables. Each such round is called a <em>layer</em>. One might think the second is only more of the same, a bigger model and so a slightly better one.
+P(`<h3>What happens after the small network?</h3>
 
-Think about what a query can ask for in the first layer. Every key there is made from a letter and its place, and nothing else. A letter can ask “where is a b?”. It cannot ask “which letter has a b just before it?”, because no list says what stood before. After the first layer it can, if that layer made each letter gather from its neighbour and add the result to its own list. The second layer’s keys are made from those fuller lists.
+The model runs attention and the small network a second time, with a second set of tables. One round of the two is called a <em>layer</em>. So our model has two layers.
 
-Here is a case that needs exactly this. Given “abcab”, a good guess for the next letter is c, because c is what followed ab the last time. To find it, the last b has to look for the letter that came after an earlier b. The small machine below does it with numbers set by hand. It has three letters, and its lists have named parts, one for “which letter I am”, one for “which letter stood before me” and one for “which letter comes next”.`),
+<h3>Is the second layer just more of the same?</h3>
+
+No. The second layer can ask questions that the first layer can’t.
+
+<h3>Why can’t the first layer ask them?</h3>
+
+In the first layer, every key is made from just a letter and its place. So a letter can ask “where is a b?”. But it can’t ask “which letter has a b just before it?”, because no list says what stood before.
+
+<h3>What changes in the second layer?</h3>
+
+Suppose layer 1 made each letter gather from the letter before it, and add that to its own list. Now each list says what stood before. The keys of layer 2 are made from these fuller lists, so layer 2 can ask.
+
+<h3>When would we need that?</h3>
+
+Take the letters <code>abcab</code>. A good guess for the next letter is <code>c</code>, because <code>c</code> came after <code>ab</code> last time.
+
+${list(`a b c a b ?
+a b c        ← last time, c came next`)}
+
+So the last <code>b</code> has to find the letter that came after an earlier <code>b</code>.
+
+<h3>Can we build a machine that does this?</h3>
+
+Yes, a small one, with all the numbers set by hand. It knows three letters: a, b and c. Each list has named parts:
+
+${list(`which letter I am
+which letter stood before me
+which letter comes next
+which place I stand in`)}
+
+The film follows <code>abcab</code> through both layers of this machine.`),
 {film:filmTwo},
-P(`The program is that machine in full, with every part we have met: letter and place added, queries, keys and values, shares, both additions, the bend, scores and chances. Its last two runs break it on purpose. Without the first layer, no list says what stood before it, and the second layer shares its attention equally, having nothing to find. With the gathered list put in place of the old one, the first layer wipes out which letter each one is, and the second layer cannot even ask.`),
+P(`Layer 1 wrote down what stood before each letter. Layer 2 used that to find the <code>c</code>.
+
+<h3>What is in the full program?</h3>
+
+It is the same machine, with every part we’ve met. First it adds the letter’s list and the place’s list. Each layer then does queries, keys, values and shares:
+
+${list(`middle = list + what attention gathered
+list   = middle + small network(middle)`)}
+
+At the end it makes scores, and softmax turns the scores into chances.
+
+<h3>What if we break the machine?</h3>
+
+The program also does that, twice. One run leaves out the first layer. The other run puts the gathered list in place of the old one. In the output, compare the shares and the chances of the three runs.`),
 {ide:'<div class="ide-slot" data-program="ch11_whole"></div>'},
-P(`The numbers in that program were chosen by a person. A trained model has no named parts, and nothing says it will find this trick. So does training get any use out of the three additions? We trained the model of this chapter again with one of them taken away each time, three starts from different random numbers each, and scored every result on the text kept for making choices. The score is the average surprise of chapter 8, where smaller is better. The rate of learning had been chosen for the full model, which may favour it a little.
+P(`<h3>Why does the first broken run fail?</h3>
+
+Without layer 1, no list says what stood before it. So layer 2 finds nothing, and it gives all five letters the same share, 0.20.
+
+<h3>Why does the second broken run fail?</h3>
+
+With “replace”, layer 1 wipes out which letter each one is. So layer 2 can’t even ask its question.
+
+<h3>Will a trained model find the same trick?</h3>
+
+We can’t assume so. A person chose the numbers in this program. A trained model has no named parts, and nothing says it will find this trick.
+
+<h3>Then does training get any use out of these parts?</h3>
+
+We tested that. We trained the model of this chapter again, and each time we left out one of these three things:
+
+${list(`adding the result to the list
+the small network
+the second layer`)}
+
+Each version was trained three times, starting from different random numbers.
+
+<h3>How did we score them?</h3>
+
+With the average surprise from chapter 8, where smaller is better. We scored them on the text we keep for making choices. One thing to keep in mind: the learning rate was chosen for the full model, which may favour the full model a little.
 
 <table><tr><th>model</th><th>surprise, three starts</th></tr><tr><td class="tx">the whole model</td><td class="nw">0.317, 0.352, 0.323</td></tr><tr><td class="tx">nothing added: each result replaces the list</td><td class="nw">0.416, 0.393, 2.663</td></tr><tr><td class="tx">no small network</td><td class="nw">0.408, 0.398, 0.409</td></tr><tr><td class="tx">one layer only</td><td class="nw">0.356, 0.355, 0.353</td></tr></table>
 
-Every start with a part missing did worse than every start of the whole model, though for one layer only narrowly, 0.353 at best against 0.352 at worst. One start without the addition never got going at all, and ends near 2.66, which is worse than counting with no memory beyond one letter would do. For scale, the best counting model scores 0.340 on this text. Two of the three whole models beat it, and none of the others does.`)]},
+<h3>What does the table tell us?</h3>
+
+<strong>Every start with a part missing did worse than every start of the whole model.</strong> For “one layer only” the gap is narrow: its best is 0.353, and the whole model’s worst is 0.352.
+
+<h3>What happened in the 2.663 run?</h3>
+
+That start never got going. 2.663 is worse than what you’d get by counting with no memory beyond one letter.
+
+<h3>Is any of this better than plain counting?</h3>
+
+The best counting model scores 0.340 on this text. Two of the three whole models beat that. None of the other versions does.`)]},
 
 {g:1, q:"What happens to one letter, from start to finish?", body:[
-P(`Now the whole machine, and this time with nothing chosen by hand. The text so far is “the ca”, and the model is asked what comes next. It has a list of 32 numbers for each of the 27 letters (the space counts as one) and a list of 32 for each of 128 places. The last a looks up its two lists and adds them. From then on the one list goes up through two layers, and at the top one more table turns it into 27 scores, which softmax turns into chances.
+P(`<h3>What do we feed the model?</h3>
 
-Every square in the picture is one of the numbers that the trained model really computed. Blue is positive, orange is negative, and a stronger colour means a larger number. The other five letters go through the same steps at the same time. We follow the a, because the guess after it is the one we are after.`),
+The text so far is <code>the ca</code>, and we ask what comes next. This time nobody chose any numbers by hand. It is the trained model.
+
+<h3>How does a letter turn into numbers?</h3>
+
+The model has a list of 32 numbers for each of 27 letters (the space counts as one). It also has a list of 32 numbers for each of 128 places. The last <code>a</code> looks up its two lists and adds them.
+
+${list(`list of “a” + list of place 6`)}
+
+<h3>Where does that list go?</h3>
+
+It goes up through the two layers. Each attention step and each small network adds to it.
+
+<h3>How does the list become a guess?</h3>
+
+At the top, one more table turns the 32 numbers into 27 scores. Softmax turns the scores into chances.
+
+<h3>What about the other five letters?</h3>
+
+They go through the same steps at the same time. We follow the last <code>a</code>, because we want the guess that comes after it.
+
+In the film, every square is a number that the trained model really computed. Blue is positive, orange is negative, and a stronger colour means a bigger number.`),
 {film:filmWhole},
-P(`The draw is chapter 7’s. The chances are laid end to end from 0 to 1, a random number is picked, and whichever stretch it lands in gives the letter. Here it was 0.1225, so the model wrote r, although t was far more likely. Run it again with other random numbers and about 82 times in 100 you would get “cat”.
+P(`The model gave <code>t</code> a chance of 0.819 and <code>r</code> a chance of 0.176. Then it wrote <code>r</code>.
 
-The small networks look quiet here, with 2 and then 5 of their 64 middle numbers above zero. Across 5,888 letters of text the averages are 3.5 and 11.9. Quiet is not the same as idle. Switching off the trained model’s first small network takes its surprise on that text from 0.322 to 1.247, and switching off the second takes it to 1.655.
+<h3>Why did it write r when t was far more likely?</h3>
 
-Here is everything the model has learned, with nothing left out.
+Because it draws, as in chapter 7. The chances are laid end to end from 0 to 1. Then a random number is picked, and the stretch it lands in gives the letter. Here the number was 0.1225, which is in <code>r</code>’s stretch. With other random numbers, you would get <code>cat</code> about 82 times in 100.
+
+<h3>The small networks looked quiet. Do they matter?</h3>
+
+In the film, only 2 and then 5 of the 64 middle numbers were above zero. Across 5,888 letters of text, the averages are 3.5 and 11.9. But quiet doesn’t mean useless. We can switch one off in the trained model and measure the surprise on that text:
+
+${list(`both small networks on      0.322
+first one switched off      1.247
+second one switched off     1.655`)}
+
+<h3>How many numbers did the model learn?</h3>
+
+20,160. Here is every one of them.
 
 <table><tr><th>part</th><th>count</th><th>numbers</th></tr><tr><td class="tx">letter lists</td><td>27 × 32</td><td>864</td></tr><tr><td class="tx">place lists</td><td>128 × 32</td><td>4,096</td></tr><tr><td class="tx">query, key and value tables, 2 layers</td><td>2 × 3 × 32 × 32</td><td>6,144</td></tr><tr><td class="tx">small networks, up and down, 2 layers</td><td>2 × 2 × 64 × 32</td><td>8,192</td></tr><tr><td class="tx">last table, list to scores</td><td>27 × 32</td><td>864</td></tr><tr><td class="tx">together</td><td></td><td>20,160</td></tr></table>
 
-At four bytes for each float, as in chapter 1, that is 80,640 bytes. This arrangement is called a <em>transformer</em>, and large language models are built on it. They add things ours leaves out. Each layer has several attention <em>heads</em> side by side, each with its own queries, keys and values, so that a letter can ask several questions at once. Before each part, a <em>normalisation</em> step rescales the list so that its numbers stay at a steady size, which keeps training stable when there are many layers. They work on pieces of words in place of letters. And they are far larger: the smallest GPT-2 has 12 layers of 12 heads each, with 768 numbers per list.`)]},
+<h3>How much memory is that?</h3>
+
+A float takes four bytes, as in chapter 1. So 20,160 floats take 80,640 bytes.
+
+<h3>What is this whole design called?</h3>
+
+It’s called a <em>transformer</em>. Large language models are built on it.
+
+<h3>What do large models have that ours doesn’t?</h3>
+
+First, each layer has several attention <em>heads</em> side by side. Each head has its own queries, keys and values, so a letter can ask several questions at once.
+
+<h3>What else?</h3>
+
+A <em>normalisation</em> step before each part. It rescales the list so the numbers stay at a steady size. That keeps training stable when there are many layers.
+
+<h3>Anything more?</h3>
+
+Large models work on pieces of words, not single letters. And they are far bigger. The smallest GPT-2 has 12 layers of 12 heads each, with 768 numbers in a list.`)]},
 
 {g:1, q:"What does it look like as a program?", body:[
-P(`Shorter than you might expect. These are the two functions that make a layer, from the program that was used, and the loop that calls them. It needs more than the page’s small compiler offers, so it is shown here and not run.`),
-list(`<span class="lab">attention for one letter, over count letters</span>
-void attend(const float* query,
-            const float keys[][D],
-            const float values[][D], int count,
-            float* weight, const float* in,
-            float* middle) {
-  float score[WINDOW];
-  float scale = std::sqrt((float)D);
-  for (int s = 0; s &lt; count; s++) {
-    float sum = 0;
-    for (int i = 0; i &lt; D; i++)
-      sum += query[i] * keys[s][i];
-    score[s] = sum / scale;
-  }
-  softmax_real(score, weight, count);
-  for (int i = 0; i &lt; D; i++)
-    middle[i] = in[i];          <span class="lab">// keep the list</span>
-  for (int s = 0; s &lt; count; s++)
-    for (int i = 0; i &lt; D; i++) <span class="lab">// and add</span>
-      middle[i] += weight[s] * values[s][i];
-}
+P(`<h3>Is the program long?</h3>
 
-<span class="lab">the small network of layer l, on one letter</span>
+It’s shorter than you might expect. We’ll look at it in three pieces, taken from the program we really used. It needs more than this page’s small compiler offers, so you can read it here but not run it.
+
+<h3>What does attention do first, for one letter?</h3>
+
+It compares the letter’s query with the key of every letter so far. Each match gives a score, and softmax turns the scores into shares, called <code>weight</code> here.
+
+${list(`for (int s = 0; s &lt; count; s++) {
+  float sum = 0;
+  for (int i = 0; i &lt; D; i++)
+    sum += query[i] * keys[s][i];
+  score[s] = sum / scale;
+}
+softmax_real(score, weight, count);`)}
+
+<h3>What does it do with the shares?</h3>
+
+It starts from the letter’s own list, <code>in</code>, and adds each value in its share. So the old list is kept.
+
+${list(`for (int i = 0; i &lt; D; i++)
+  middle[i] = in[i];          <span class="lab">// keep the list</span>
+for (int s = 0; s &lt; count; s++)
+  for (int i = 0; i &lt; D; i++) <span class="lab">// and add</span>
+    middle[i] += weight[s] * values[s][i];`)}
+
+In the real code, both pieces sit in one function, <code>attend</code>. Here <code>D</code> is 32 and <code>scale</code> is the square root of <code>D</code>.
+
+<h3>What does the small network look like?</h3>
+
+It is up, bend, down, and then add. <code>H</code> is 64.
+
+${list(`<span class="lab">the small network of layer l, on one letter</span>
 void small_network(const Model&amp; m, int l,
                    const float* middle,
                    float* hidden, float* result) {
@@ -803,9 +1066,13 @@ void small_network(const Model&amp; m, int l,
   times(&amp;m.down[l][0][0], hidden, result, D, H);
   for (int i = 0; i &lt; D; i++)
     result[i] += middle[i];
-}
+}`)}
 
-<span class="lab">the two layers, over all n letters</span>
+<h3>How do the two layers use these?</h3>
+
+In each layer, every letter first makes its query, key and value. Then every letter runs <code>attend</code> and <code>small_network</code>.
+
+${list(`<span class="lab">the two layers, over all n letters</span>
 for (int l = 0; l &lt; LAYERS; l++) {
   for (int p = 0; p &lt; n; p++) {
     float* x = t.x[l][p];
@@ -821,44 +1088,169 @@ for (int l = 0; l &lt; LAYERS; l++) {
     small_network(m, l, t.middle[l][p],
                   t.hidden[l][p], t.x[l + 1][p]);
   }
-}`),
-P(`To write, the program starts with “the ”, runs the whole model, draws a letter from the chances at the last place, puts it on the end, and runs the whole model again, until it has 128 letters. This is what it wrote, recorded from a run compiled with a real compiler:`),
-list(`the box and then the goat ran home the big owl walked to the tree the girl gave the owl a bone the duck sat on the mat the rat r`),
-P(`The words are spelled correctly and the sentences have the right shape. Nothing in the program knows what a word or a sentence is. All of it is in the 20,160 numbers.`)]},
+}`)}
+
+<h3>How does the program write text?</h3>
+
+It starts with <code>the </code> and runs the whole model. It draws a letter from the chances at the last place and puts the letter on the end. Then it runs the whole model again, until it has 128 letters.
+
+<h3>What did it write?</h3>
+
+This was recorded from a run built with a real compiler:
+
+${list(`the box and then the goat ran home the big owl walked to the tree the girl gave the owl a bone the duck sat on the mat the rat r`)}
+
+The words are spelled correctly, and the sentences have the right shape.
+
+<h3>Does the program know what a word is?</h3>
+
+No. Nothing in the program knows what a word or a sentence is. <strong>All of that is in the 20,160 numbers.</strong>`)]},
 
 {g:2, q:"Is the learning, written by hand, right?", body:[
-P(`Learning is chapter 8 again, carried through every part. For each of the 20,160 numbers we need to know how the surprise would change if that number grew a little. The program works this out by walking the whole pass backwards: from the chances to the scores, down through each addition, network and attention, to the letter and place lists. All of that was written by hand, and a single wrong sign somewhere would not stop the program from running. It would only learn worse, and we might never notice.
+P(`<h3>What does learning have to work out?</h3>
 
-So we check it the way chapter 8 did, by trying. Take one number, raise it by 0.00001 and measure the surprise, lower it by the same amount and measure again, and see how much the surprise really changed. That takes two whole runs of the model for every number, hopelessly slow for learning and perfectly good for checking once. Over all 20,160 numbers, computed with the wider <code>double</code> so that such small changes are not lost in rounding, the largest difference between the two answers was 0.0000000012.`)]},
+It is chapter 8 again, carried through every part. Take any one of the 20,160 numbers. If that number grows a little, how does the surprise change?
+
+<h3>How does the program find that?</h3>
+
+It walks the whole run backwards: from the chances to the scores, down through each addition, small network and attention, to the letter lists and place lists.
+
+<h3>What can go wrong?</h3>
+
+All of that was written by hand. One wrong sign somewhere would not stop the program. The model would only learn worse, and we might never notice.
+
+<h3>So how do we check it?</h3>
+
+By trying it, as in chapter 8. Take one number and raise it by 0.00001, then measure the surprise. Lower it by the same amount and measure again. The difference shows how much the surprise really changes.
+
+<h3>Why don’t we learn this way all the time?</h3>
+
+Because it takes two whole runs of the model for every single number. That is hopelessly slow for learning, but fine for checking once.
+
+<h3>What did the check show?</h3>
+
+We checked all 20,160 numbers. We used <code>double</code>, which is wider than <code>float</code>, so that such small changes are not lost in rounding. <strong>The largest difference between the two answers was 0.0000000012.</strong>`)]},
 
 {g:2, q:"How well did it learn?", body:[
-P(`Training goes like this. The program takes four stretches of 128 letters from random spots in a training text of 40,000 letters. At every one of those 512 places the model guesses the next letter, and the walk backwards adds up one nudge for each of the 20,160 numbers. Then every number moves, by a step whose size is set from the recent history of its own nudges (the method is known as Adam). After 12,000 such rounds, the last quarter of them with smaller steps, it stops.
+P(`<h3>What does one round of training do?</h3>
 
-How many rounds, and how large a step, were chosen by trying a dozen settings on a second text. A third text, which no choice had touched, was scored once, at the end. The counting models and chapter 9’s window model were treated the same way.
+The training text has 40,000 letters. In each round, the program takes four stretches of 128 letters from random spots. That is 512 places, and at every place the model guesses the next letter.
+
+<h3>What happens with those guesses?</h3>
+
+The walk backwards adds up one nudge for each of the 20,160 numbers. Then every number moves a step.
+
+<h3>How big is the step?</h3>
+
+It depends on the recent nudges of that number. This method is known as Adam.
+
+<h3>When does training stop?</h3>
+
+After 12,000 rounds. The last quarter of them use smaller steps.
+
+<h3>How did we choose those settings?</h3>
+
+We tried a dozen settings for the number of rounds and the step size, and scored them on a second text.
+
+<h3>Then where does the final score come from?</h3>
+
+From a third text that no choice had touched. It was scored once, at the end. The counting models and chapter 9’s window model were treated the same way.
 
 <table><tr><th>model</th><th>surprise on new text</th></tr><tr><td class="tx">counting, one letter back</td><td>1.547</td></tr><tr><td class="tx">counting, two letters back</td><td>0.815</td></tr><tr><td class="tx">counting, up to 12 back, leaning on shorter rows</td><td>0.343</td></tr><tr><td class="tx">chapter 9’s window of 8 letters</td><td class="nw">0.347 (0.346 to 0.351)</td></tr><tr><td class="tx">attention, this chapter</td><td class="nw">0.325 (0.318 to 0.331)</td></tr></table>
 
-The figures in brackets are the lowest and highest of three starts from different random numbers. So the window model loses narrowly to good counting, and attention wins by a little. It is a small win, and it should not be made to sound larger. All the texts come from one small set of sentence patterns, and 29 in 100 of the test sentences also stand word for word in the training text, about as many as those patterns produce by chance. There is one test text of 6,015 letters. None of this says anything about real language.
+The numbers in brackets are the lowest and highest of three starts from different random numbers.
 
-One thing it did not learn is worth naming. The patterns include sentences such as “the cow looked at the cart and then the cow woke up”, where the animal comes back. A model that had learned to look back for it would be seldom surprised there. On the animal’s name this one scores 2.34, and picking one of ten animals at random would score 2.30. A machine of this shape can be set by hand to copy from earlier in the text, as the small one above does. Training on this text did not lead ours to do it for the animals.`)]},
+<h3>So who wins?</h3>
+
+The window model narrowly loses to good counting. Attention wins by a little. <strong>It is a small win, and we shouldn’t make it sound bigger.</strong>
+
+<h3>Why be so careful about it?</h3>
+
+All the texts come from one small set of sentence patterns. Also, 29 in 100 of the test sentences appear word for word in the training text. That is about as many as these patterns produce by chance.
+
+<h3>Is there anything else to keep in mind?</h3>
+
+There is only one test text, of 6,015 letters. And none of this says anything about real language.
+
+<h3>Is there something the model did not learn?</h3>
+
+Yes. Some sentences bring the same animal back:
+
+${list(`the cow looked at the cart and then
+the cow woke up`)}
+
+A model that had learned to look back for the animal would not be very surprised by the second <code>cow</code>.
+
+<h3>How did our model do there?</h3>
+
+On the animal’s name, it scores 2.34. Picking one of ten animals at random would score 2.30. So our model did no better than a random pick.
+
+<h3>But can’t this kind of machine copy from earlier text?</h3>
+
+It can, if the numbers are set by hand, like in the small machine above. Training on this text did not lead our model to do that for the animals.`)]},
 
 {g:3, q:"What does one new letter cost?", body:[
-P(`Writing runs the whole model for every letter, so it is worth counting what one run takes, in multiplications, since there are about as many additions and they go together.
+P(`<h3>Why count the cost?</h3>
 
-For each letter in the text, each layer makes a query, a key and a value, which is 3 × 32 × 32 multiplications, and runs the small network, which is 2 × 64 × 32. The two layers come to 14,336, and turning a list into 27 scores adds 864, so 15,200 for each letter’s place. Then there is the looking. In each layer, every pair of a letter and a letter it looks at costs 32 for the match and 32 for handing over the value, 64 in all. With 128 letters there are 8,256 such pairs in each layer.`),
-P(`The same program prints the totals. The last column counts only what concerns the newest letter.
+Because writing runs the whole model for every new letter. We’ll count multiplications. There are about as many additions, and the two go together.
 
-<table><tr><th>letters</th><th>multiplications</th><th>about the newest</th></tr><tr><td>1</td><td>15,328</td><td>15,328</td></tr><tr><td>8</td><td>126,208</td><td>16,224</td></tr><tr><td>32</td><td>553,984</td><td>19,296</td></tr><tr><td>128</td><td>3,002,368</td><td>31,584</td></tr></table>`),
-P(`Read the last line. At 128 letters, the program does 3,002,368 multiplications to get one new letter. Those that concern the newest letter itself, its own 15,200 and its looking back at 128 letters in two layers, come to 31,584. That is about one in 95.
+<h3>What does one letter cost in one layer?</h3>
 
-What is all the rest? Chapter 10 noticed that a letter never looks ahead, and that is worth holding on to while asking.`)]},
+It makes a query, a key and a value, and it runs the small network.
+
+${list(`query, key, value   3 × 32 × 32 = 3,072
+small network       2 × 64 × 32 = 4,096
+one layer                         7,168`)}
+
+<h3>And for the whole model?</h3>
+
+There are two layers. Then one more table turns a list into 27 scores.
+
+${list(`two layers          2 × 7,168 = 14,336
+27 scores             27 × 32 =    864
+each letter’s place             15,200`)}
+
+<h3>Is that everything?</h3>
+
+No, we still have to count the looking. Each time a letter looks at a letter, in one layer, we pay this:
+
+${list(`the match              32
+handing over the value 32
+one pair               64`)}
+
+<h3>How many pairs are there?</h3>
+
+With 128 letters, there are 8,256 pairs in each layer.
+
+<h3>How much is it all together?</h3>
+
+The writing program prints the totals. The last column counts only the work for the newest letter.
+
+<table><tr><th>letters</th><th>multiplications</th><th>about the newest</th></tr><tr><td>1</td><td>15,328</td><td>15,328</td></tr><tr><td>8</td><td>126,208</td><td>16,224</td></tr><tr><td>32</td><td>553,984</td><td>19,296</td></tr><tr><td>128</td><td>3,002,368</td><td>31,584</td></tr></table>
+
+<h3>What does the last row say?</h3>
+
+At 128 letters, the program does 3,002,368 multiplications to get one new letter.
+
+<h3>How much of that is about the newest letter?</h3>
+
+Only 31,584. That is the letter’s own 15,200, plus looking back at 128 letters in two layers.
+
+${list(`128 × 64 × 2       = 16,384
+16,384 + 15,200    = 31,584`)}
+
+<strong>That is about one multiplication in 95.</strong>
+
+<h3>Then what is all the rest?</h3>
+
+It is work for the older letters. In chapter 10 we saw that a letter never looks ahead. That leads to a question.`)]},
 ];
 
 const READING = [
-  ["https://poloclub.github.io/transformer-explainer/", "Transformer Explainer, Georgia Tech", "a real GPT-2 running in the page, where you can type a sentence and open each part. It has the heads and normalisation that ours lacks."],
-  ["https://transformer-circuits.pub/2021/framework/index.html", "Elhage and others, A Mathematical Framework for Transformer Circuits", "treats the model as parts reading from and adding to the residual stream, and shows what a second layer of attention makes possible."],
-  ["https://github.com/karpathy/ng-video-lecture/blob/master/gpt.py", "Andrej Karpathy, gpt.py", "a whole small transformer in one Python file, the code of his lecture “Let’s build GPT”."],
-  ["https://www.math.purdue.edu/~buzzard/notes/transformers/03_transformer_block.html", "Greg Buzzard’s notes, The transformer block", "one layer taken apart step by step, with what is added to what."]];
+  ["https://poloclub.github.io/transformer-explainer/", "Transformer Explainer, Georgia Tech", "a real GPT-2 runs inside the page. You can type a sentence and open each part. It has the heads and normalisation that our model doesn’t have."],
+  ["https://transformer-circuits.pub/2021/framework/index.html", "Elhage and others, A Mathematical Framework for Transformer Circuits", "describes each part as reading from and adding to the residual stream. It also shows what a second attention layer makes possible."],
+  ["https://github.com/karpathy/ng-video-lecture/blob/master/gpt.py", "Andrej Karpathy, gpt.py", "a whole small transformer in one Python file. It is the code from his lecture “Let’s build GPT”."],
+  ["https://www.math.purdue.edu/~buzzard/notes/transformers/03_transformer_block.html", "Greg Buzzard’s notes, The transformer block", "goes through one layer step by step and shows what gets added to what."]];
 /* ---------- the page ---------- */
 const $ = id => document.getElementById(id);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -896,7 +1288,7 @@ const secs = PARTS.map((part, i) => {
 });
 
 const more = document.createElement("section");
-more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>We have followed one letter through the whole machine and counted what it costs, and most of the count was not about that letter. Chapter 12 asks why work it all out again. <a href="../chapter-12/">Read chapter 12: Why work it all out again?</a></p></div>`;
+more.innerHTML = `<div class="prose"><h2>Worth reading next</h2><ul>${READING.map(([u,n,w]) => `<li><a href="${u}">${n}</a>: ${w}</li>`).join("")}</ul><p>We followed one letter through the whole model and counted the cost. Most of that work was not for the new letter. So why do we do it all again each time? That is the next chapter. <a href="../chapter-12/">Read chapter 12: Why work it all out again?</a></p></div>`;
 $("page").appendChild(more);
 
 // t counts beats of the film; stops translate beats into the picture's own time

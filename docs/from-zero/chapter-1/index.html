@@ -321,6 +321,9 @@ h1{font-size:2.2rem;font-weight:600;line-height:1.22;max-width:31rem;margin:.5re
 h2{font-size:1.6rem;font-weight:700;line-height:1.25;margin:4.8rem 0 1.1rem;text-wrap:balance}
 h2::before{content:"";display:block;width:3.2rem;border-top:3px solid var(--ink);border-radius:2px;margin-bottom:1rem}
 #p1 h2{margin-top:2rem}
+.prose h3{font:inherit;font-weight:700;margin:1.6em 0 .35em}
+pre.list{max-width:31rem;margin:.3rem auto 1.4rem;font:.82rem/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.1rem 0 .1rem 1rem}
+.prose pre.list{margin-left:0}
 p{max-width:31em;margin-bottom:1.05rem}
 strong{font-weight:400;border-bottom:2px solid var(--frac)}
 em{font-style:italic}
@@ -374,6 +377,7 @@ figcaption{font-style:italic;color:var(--faint);font-size:1rem;line-height:1.55;
   figure{margin-left:-8px;margin-right:-8px}
   .film{height:var(--hp)}
   figcaption{padding:0 10px}
+  pre.list{font-size:14px;padding-left:0}
   td,th{padding-right:.6rem}
 }
 </style>
@@ -734,7 +738,7 @@ const SPLIT = [3,2,1,1];                        // digits left of the point at t
    Each part of the page has one film: frame(F, t) draws the picture at time t, where the whole
    number part of t counts finished movements and caps[k] is said during movement k. */
 const GROUPS = ["The line","A switch","Bytes and hex","Moving the point","3.14 by hand","Byte order","Close"];
-const P = s => s.split("\n\n").map(x => `<p>${x.trim()}</p>`).join("");
+const P = s => s.split("\n\n").map(x => x.trim()).map(x => /^<(h3|pre)/.test(x) ? x : `<p>${x}</p>`).join("");
 const TABLE = `<table><tr><th>place</th><th>running total</th></tr><tr><td>1. (hidden)</td><td>1</td></tr>` +
   ONES.map((p,i) => `<tr><td>${p}</td><td>${exact(TOTALS[i+1],23)}</td></tr>`).join("") + `</table>`;
 
@@ -742,13 +746,33 @@ const S = [
 
 /* 1 */ {h:240, hp:220, g:0, n:1,
 q:"What is inside the machine after this line runs?",
-caps:["One line of C++.","The line runs. The machine now holds these four codes."],
-before:P(`Here is one line of C++. It asks for a number called <code>x</code> and puts 3.14 in it. The <code>f</code> at the end of <code>3.14f</code> says which kind of number: a <code>float</code>, the kind this chapter is about.
+caps:["One line of C++.","The line runs. Now the machine holds these four codes."],
+before:P(`<h3>What are we starting with?</h3>
 
-What the machine really holds after the line has run is shown as four short codes.`),
-after:P(`Those four codes, <code>C3 F5 48 40</code>, came out of a real run. Nothing about them looks like 3.14. By the end of this chapter you will read them by hand and say 3.14, and every step on the way exists because the step before left something unexplained.
+One line of C++:
 
-The first thing unexplained is the most basic: what can a machine hold at all?`),
+<pre class="list">float x = 3.14f;</pre>
+
+It asks for a number called <code>x</code> and puts 3.14 in it.
+
+<h3>What is the <code>f</code> in <code>3.14f</code> for?</h3>
+
+It says which kind of number we want. We want a <code>float</code>, and the <code>float</code> is what this whole chapter is about.
+
+<h3>What does the machine really hold after this line runs?</h3>
+
+It holds four short codes. The film shows them.`),
+after:P(`<h3>Where did those four codes come from?</h3>
+
+They came from a real run. The codes are <code>C3 F5 48 40</code>.
+
+<h3>Why don't they look like 3.14?</h3>
+
+That's what this chapter explains. By the end, you'll read these four codes by hand and get 3.14.
+
+<h3>So where do we start?</h3>
+
+We start with the most basic question: what can a machine hold at all?`),
 frame(F, t){
   const p = seg(t,0);
   F.text("code", W/2, mix(H*.5, H*.18, p), "float x = 3.14f;", Math.min(fs(46), W/10.5), INK);
@@ -763,25 +787,71 @@ frame(F, t){
 /* 2 */ {h:360, hp:380, g:1, n:3,
 q:"What can a wire hold without getting it wrong?",
 caps:["Each dot is a wire set to a level. No noise yet.","A little noise. Watch the ten-level wires.","More noise. More ten-level wires are misread.","Heavy noise. The two-level wires still read right."],
-before:P(`A circuit stores things as voltages, and no voltage stays exactly where you put it. Heat and neighbouring wires push it up and down a little. That push is called noise.
+before:P(`<h3>How does a circuit store something?</h3>
 
-Suppose we try to be generous and give each wire ten voltage levels, one for each decimal digit. Whoever reads the wire picks the nearest level. Compare that with a wire that has only two.`),
-after:P(`It is tempting to think that extra levels act as spares. They do the opposite: ten levels share the same range of voltage, so each sits close to its neighbours and a small push is enough to land on the wrong one. What matters is how large the noise is compared with the gap between levels.
+It stores it as a voltage on a wire.
 
-The same noise that ruins several of the ten-level wires changes nothing on the two-level wires. So the machine settles for the smallest useful choice that can be trusted: a wire is read as low or high, and we write that as 0 or 1. Call one such thing a switch.
+<h3>Does the voltage stay exactly where you put it?</h3>
 
-A switch is reliable, but it can only say two things. How do we say more?`),
+No. Heat and nearby wires push it up and down a little. This push is called <em>noise</em>.
+
+<h3>Could one wire hold a whole decimal digit?</h3>
+
+Let's try it. We give the wire ten voltage levels, one for each digit from 0 to 9.
+
+Whoever reads the wire picks the nearest level. The film compares this with a wire that has only two levels.`),
+after:P(`<h3>Don't the extra levels act as spares?</h3>
+
+No, they make things worse. All ten levels have to share the same range of voltage, so each level sits close to the next one. A small push is enough to make you read the wrong one.
+
+<h3>So what really matters?</h3>
+
+What matters is <strong>how big the noise is compared with the gap between two levels.</strong>
+
+The same noise that spoiled several ten-level wires changed nothing on the two-level wires.
+
+<h3>So what does the machine use?</h3>
+
+It uses the smallest choice that is still useful and can be trusted. A wire is read as low or high, and we write that as 0 or 1. We'll call one such wire a <em>switch</em>.
+
+<h3>But a switch can only say two things. How do we say more?</h3>
+
+We use more switches. Let's see how much that gives us.`),
 frame(F, t){ F.fig("noise", W/2, H/2, W-20, H-24, drawNoise, {amp:ampAt(t)}); }},
 
 /* 3 */ {h:380, hp:330, g:1, n:5, stops:[0,1,2,3,7,8], move:k => k === 3 ? 1200 : 800, pause:750,
 q:"One switch says two things. How much can many say?",
 caps:["One switch: 2 patterns, 0 or 1.","A second switch. The old patterns appear twice: with it off, and with it on.","A third switch: the list doubles again, to 8.","A fourth switch: 16 patterns.","Five, six, seven, eight switches: 256 patterns.","Keep doubling up to 32 switches: 4,294,967,296 patterns."],
-before:P(`With one switch there are two patterns, 0 and 1. Add a second switch and look at what happens to the list: both old patterns appear once with the new switch off, and once again with it on. That makes four.`),
-after:P(`Each new switch doubles the count, because every earlier pattern can now appear with the new switch off or on. Eight switches give 256 patterns, and 32 switches give 4,294,967,296.
+before:P(`<h3>How many patterns does one switch have?</h3>
 
-Suppose you wanted every one of 200 colours to have a pattern of its own. How many switches would that take? It is tempting to think that each switch adds two patterns, so that 100 would do it, but three switches gave eight patterns and not six. The count doubles. Seven doublings reach only 128, which leaves 72 colours without a pattern. The eighth reaches 256, so eight switches are enough, with 56 patterns left over.
+Two: 0 and 1.
 
-So with enough switches there are plenty of patterns. But what does any one of them mean?`),
+<h3>What happens if we add a second switch?</h3>
+
+Each old pattern now shows up twice: once with the new switch off, and once with it on.
+
+<pre class="list">new off:  00  01
+new on:   10  11</pre>
+
+So two switches give four patterns. The film keeps adding switches.`),
+after:P(`<h3>Why does the count double every time?</h3>
+
+Because every pattern we already had can now appear with the new switch off or on. So 8 switches give 256 patterns, and 32 switches give 4,294,967,296.
+
+<h3>Say we want a different pattern for each of 200 colours. How many switches do we need?</h3>
+
+We need 8 switches.
+
+<h3>Why not 100, at two patterns per switch?</h3>
+
+Because a switch doesn't add two patterns. It doubles the count. Three switches gave 8 patterns, not 6.
+
+<pre class="list">7 switches: 128  (72 colours left out)
+8 switches: 256  (56 patterns spare)</pre>
+
+<h3>So we have plenty of patterns. But what does one pattern mean?</h3>
+
+Let's take one pattern and look.`),
 frame(F, t){
   const k = Math.min(Math.floor(t + 1e-6), 7), p = t >= 7 ? 0 : ease(t - k), n = k + 1;
   const last = seg(t,7), c = Math.min((W-20)/9, 58, H/9);
@@ -801,15 +871,49 @@ frame(F, t){
 /* 4 */ {h:270, hp:260, g:1, n:2, pause:2000,
 q:"What does the pattern 01000001 mean?",
 caps:["Eight switches: 01000001.","Read as a number: add up the places that are on.","The very same switches, read as a character."],
-before:P(`Here are eight switches set to <code>01000001</code>. Something in the machine has to decide what that stands for.
+before:P(`<h3>Here are eight switches. What do they stand for?</h3>
 
-Nothing about the switches says how they are to be read. Numbers are not built into them, and neither are letters.`),
-after:P(`Read as a whole number, each switch is worth twice the one to its right, and the switches that are on are added up: 64 + 1 = 65. Read through the usual table of characters, 65 is the letter A. The switches did not change between the two readings: a pattern has no meaning of its own.
+<pre class="list">01000001</pre>
 
-A program can do both readings. The program below keeps these eight switches, written <code>0b01000001</code> (the <code>0b</code> says binary follows), and prints them three ways. <code>std::printf</code> writes a line of text, and the letter after each <code>%</code> says how to read the switches.`),
-ide:{slot:'<div class="ide-slot" data-program="patterns"></div>', then:`Run it, and one set of switches comes out as 65, as A, and as 41. The last is hex, a shorthand that the next part explains. If you like, change the last two switches to <code>10</code> and run it again.
+The switches don't say. Something in the machine has to decide how to read them.
 
-This matters for <code>x</code>. A <code>float</code> is a particular rule for reading 32 switches, and to read your four codes we need to know that rule. First, though, what are the codes?`},
+<h3>Aren't numbers or letters built into them?</h3>
+
+No. They're just eight switches, some off and some on. The film reads them in two ways.`),
+after:P(`<h3>How did we get the number 65?</h3>
+
+Each switch is worth twice the one to its right. We add up only the switches that are on:
+
+<pre class="list">64 + 1 = 65</pre>
+
+<h3>Then where did the letter A come from?</h3>
+
+There's a standard table of characters, and in that table number 65 is the letter A.
+
+<h3>Did the switches change between the two readings?</h3>
+
+No. Only the way we read them changed. <strong>A pattern has no meaning of its own.</strong>
+
+<h3>Can a program read them both ways?</h3>
+
+Yes. In C++ we can write these eight switches as <code>0b01000001</code>. The <code>0b</code> says that binary digits follow.
+
+<h3>How does the program print them?</h3>
+
+It uses <code>std::printf</code>, which writes a line of text. The letter after each <code>%</code> says how to read the switches.
+
+<pre class="list">%d    as a number
+%c    as a letter
+%02X  in hex</pre>
+
+Hex is a short way of writing switches, and we'll explain it next. Run the program below and look for three answers from the same eight switches.`),
+ide:{slot:'<div class="ide-slot" data-program="patterns"></div>', then:`You should see 65, A and 41. If you like, change the last two switches to <code>10</code> and run it again.
+
+<h3>Why does this matter for <code>x</code>?</h3>
+
+A <code>float</code> is one particular rule for reading 32 switches. So to read your four codes, we need to learn that rule.
+
+First, though, what are those codes?`},
 frame(F, t){
   const c = Math.min((W-24)/8.6, 70), p = seg(t,0), q = seg(t,1);
   [..."01000001"].forEach((d,i) => {
@@ -826,21 +930,74 @@ frame(F, t){
 
 /* 5 */ {h:330, hp:410, g:2, n:5, move:k => k === 3 ? 900 : 750, pause:900,
 q:"How can a person write 32 switches without slipping?",
-caps:["The 32 switches the machine set for x.","Split into bytes, and each byte into two groups of four.","The first group, 0100, becomes one symbol: 4.","The next, 0000, becomes 0.","The other six groups fold the same way.","Eight symbols for 32 switches: 40 48 F5 C3."],
-before:P(`These are the 32 switches the machine set for <code>x</code>. Why it chose these ones is the rest of the chapter. For now the trouble is simpler: try copying that row by hand. You lose your place almost at once.
+caps:["The 32 switches the machine set for x.","Cut into bytes, and each byte into two groups of four.","The first group, 0100, becomes one symbol: 4.","The next, 0000, becomes 0.","The other six groups work the same way.","Eight symbols for 32 switches: 40 48 F5 C3."],
+before:P(`<h3>Which switches did the machine set for <code>x</code>?</h3>
 
-Memory hands out switches in groups of eight, and one group is called a <em>byte</em>. So 32 switches are four bytes.
+These 32:
 
-Split each byte again into two groups of four and something useful happens.`),
-after:P(`Why eight? Nothing in physics asks for eight. In the 1950s &ldquo;byte&rdquo; meant whatever group of switches a machine used for one character, often six, and six switches give only 64 patterns, too few for capital and small letters, digits and punctuation together. IBM&rsquo;s System/360 (1964) fixed the byte at eight, and it was so widely used that the rest of the industry followed.
+<pre class="list">0100000001001000
+1111010111000011</pre>
 
-Writing one symbol for each group of four is called hexadecimal, or hex. The 32 digits become eight: <code>40 48 F5 C3</code>, two symbols per byte. Code often writes <code>0x4048F5C3</code>; the <code>0x</code> only announces that hex follows.
+Why it chose these ones is what the rest of the chapter explains.
 
-Each group of four needs exactly one symbol, or you could not tell where one group ends and the next begins. There are 16 patterns and only ten digits, so after 9 come the letters A to F, standing for 10 to 15. The group 1111 is 8 + 4 + 2 + 1 = 15, written F.
+<h3>What's wrong with writing them like this?</h3>
 
-Going back is just as direct, which is the point of choosing groups of four. <code>5A</code> is 5, which is 4 + 1, so <code>0101</code>; and A, which is ten, 8 + 2, so <code>1010</code>. Put together: <code>0101 1010</code>. No arithmetic on the whole number was needed, because each symbol only ever speaks for its own four switches. That would not be true of decimal: the same byte is 90, and neither the 9 nor the 0 tells you where a single switch stands.
+Try copying that row by hand. You lose your place almost at once.
 
-Nothing in the machine changed. Hex is our handwriting for the same switches. Compare these eight symbols with the four codes at the top of the page and you will notice something odd about their order. Keep it in mind; it is answered further down.`),
+<h3>Can we cut the row into pieces?</h3>
+
+Yes. Memory gives out switches in groups of eight. One group of eight is called a <em>byte</em>, so 32 switches are four bytes.
+
+<h3>Can we make it even shorter?</h3>
+
+We split each byte into two groups of four. The film shows what we can do with those groups.`),
+after:P(`<h3>What did we just do?</h3>
+
+We wrote one symbol for each group of four switches. This way of writing is called <em>hexadecimal</em>, or <em>hex</em>. The 32 digits became eight:
+
+<pre class="list">40 48 F5 C3</pre>
+
+That's two symbols for each byte. In code you'll often see <code>0x4048F5C3</code>, where the <code>0x</code> only says that hex follows.
+
+<h3>Why do some symbols look like letters?</h3>
+
+Four switches have 16 patterns, and we have only ten digits. So after 9 we use the letters A to F, which stand for 10 to 15.
+
+<pre class="list">1111 = 8 + 4 + 2 + 1 = 15 = F</pre>
+
+<h3>Why must each group get exactly one symbol?</h3>
+
+If a group could take one symbol or two, you couldn't tell where one group ends and the next begins.
+
+<h3>Can we go back from hex to switches?</h3>
+
+Yes, one symbol at a time. Take <code>5A</code>:
+
+<pre class="list">5      = 4 + 1  = 0101
+A = 10 = 8 + 2  = 1010
+5A              = 0101 1010</pre>
+
+<h3>Why not just use decimal?</h3>
+
+In hex, each symbol speaks only for its own four switches. So you never have to do sums on the whole number.
+
+In decimal the same byte is 90. Neither the 9 nor the 0 tells you where any single switch is.
+
+<h3>Did anything change inside the machine?</h3>
+
+No. <strong>Hex is just our handwriting for the same switches.</strong>
+
+<h3>Why is a byte eight switches, and not some other number?</h3>
+
+Nothing in physics asks for eight. In the 1950s, &ldquo;byte&rdquo; meant the group of switches a machine used for one character, and that was often six.
+
+Six switches give only 64 patterns. That's too few for capital letters, small letters, digits and punctuation together.
+
+IBM&rsquo;s System/360 (1964) fixed the byte at eight. That machine was so widely used that the rest of the industry followed.
+
+<h3>Are these the same codes we saw at the top of the page?</h3>
+
+Yes, but in a different order. Keep that in mind, because we answer it further down.`),
 frame(F, t){
   const g = seg(t,0), yc = H*(narrow() ? .33 : .28);
   // the first two groups fold one at a time, the other six together
@@ -870,14 +1027,36 @@ frame(F, t){
 /* 6 */ {h:300, hp:270, g:3, n:3, pause:1900,
 q:"Switches can count. How would they hold a part of one?",
 caps:["Places worth 4, 2 and 1.","Keep halving to the right of a point: a half, a quarter, an eighth.","Take the places that hold a 1.","Add them: 5.625."],
-before:P(`So far each switch is worth a whole number: 1, 2, 4, and so on, doubling to the left. Walk the other way, to the right, and each place is worth half the one before: 4, 2, 1.
+before:P(`<h3>What are the places worth so far?</h3>
 
-Nothing says the halving has to stop at 1. Put a point after the ones place and carry on.`),
-after:P(`The same rule holds on both sides of the point: each place is worth half of the one to its left. So the digits after the point are not a separate decimal number.
+1, 2, 4 and so on. Each place is worth double the one to its right.
 
-To the right of the point the places are worth a half, a quarter, an eighth. So <code>101.101</code> is 4 + 1 + 0.5 + 0.125 = 5.625. Switches can hold fractions with no new hardware at all, only a new agreement about what each place is worth.
+<h3>What if we go the other way, to the right?</h3>
 
-The point itself is not a switch, though. It is part of the agreement. So where should we agree to put it?`),
+Then each place is worth half of the one before: 4, 2, 1.
+
+<h3>Do we have to stop at 1?</h3>
+
+No. We put a point after the ones place and keep halving. The film shows it.`),
+after:P(`<h3>What are the places after the point worth?</h3>
+
+A half, a quarter and an eighth. Each place is still worth half of the one to its left.
+
+<h3>So what is <code>101.101</code>?</h3>
+
+We add the places that hold a 1:
+
+<pre class="list">4 + 1 + 0.5 + 0.125 = 5.625</pre>
+
+So the digits after the point aren't a separate number. They follow the same rule as the digits before it.
+
+<h3>Did we need new hardware for fractions?</h3>
+
+No. <strong>We only agreed on what each place is worth.</strong>
+
+<h3>Is the point a switch?</h3>
+
+No. The point is only part of that agreement. So where should we agree to put it?`),
 frame(F, t){
   const a = seg(t,0), b = seg(t,1), c = seg(t,2), w = Math.min((W-30)/6.8, 80, H/7);
   const names = ["4","2","1","1/2","1/4","1/8"], val = [4,2,1,.5,.25,.125];
@@ -896,11 +1075,29 @@ frame(F, t){
 
 /* 7 */ {h:360, hp:440, g:3, n:3, move:900, pause:2400,
 q:"If we fix the point in one place, what do we lose?",
-caps:["Point fixed in the middle: 16 places each side.","Move it right: huge numbers fit, but the smallest step grows.","Move it left: fine detail, but almost no room for size.","Back to the middle. No single place serves both."],
-before:P(`Take 32 switches. The simplest agreement is to nail the point down once, for every number. Watch two figures as the nail is moved: the largest number you can hold, and the smallest step above zero.`),
-after:P(`Move the point right and large numbers fit, but small ones vanish: there is nothing between 0 and the smallest step. Move it left and fine detail returns, but the ceiling falls. With the point in the middle, you cannot hold 100,000 and you cannot hold 0.000001.
+caps:["Point fixed in the middle: 16 places each side.","Move it right: huge numbers fit, but the smallest step gets bigger.","Move it left: fine detail, but almost no room for size.","Back to the middle. No single place serves both."],
+before:P(`<h3>What is the simplest rule for the point?</h3>
 
-A program that multiplies tiny numbers by large ones needs both. So the point should not be nailed down. Can each number say where its own point is?`),
+We have 32 switches. We could fix the point once, in the same place for every number.
+
+<h3>What do we lose if we do that?</h3>
+
+To find out, watch two things while the point moves: the largest number we can hold, and the smallest step above zero.`),
+after:P(`<h3>What happens if the point moves right?</h3>
+
+Large numbers fit, but small ones are lost. There is nothing between 0 and the smallest step.
+
+<h3>And if it moves left?</h3>
+
+We get the fine detail back, but the largest number gets smaller.
+
+<h3>Why not keep it in the middle?</h3>
+
+Then we can't hold 100,000, and we can't hold 0.000001 either.
+
+<h3>So what do we need?</h3>
+
+A program that multiplies tiny numbers by large ones needs both. So the point shouldn't be fixed. Can each number say where its own point is?`),
 frame(F, t){
   const stops = [16,28,4,16], k = Math.min(Math.floor(t), 2), p = Math.round(mix(stops[k], stops[k+1], ease(t-k))), yc = H*(narrow() ? .24 : .2), per = narrow() ? 8 : 16;
   for (let i=0;i<32;i++){ const at = grid32(i,yc); F.cell("b"+i, at.x, at.y, at.w, at.h, "1", i<p ? INK : SOFT, i<p ? [.89,.035,250,1] : PAPER, {bd: i<p ? INK : pale(INK), bw: i<p ? 2 : 1, weight: i<p ? 800 : 400}); }
@@ -916,12 +1113,33 @@ frame(F, t){
 /* 8 */ {h:260, hp:210, g:3, n:3, pause:1600,
 q:"Can each number carry its own point?",
 caps:["101.101, with the point where it was written.","The point moves one place left. Times 2.","One more place. Now one digit is in front.","The digits and the distance each get a name."],
-before:P(`You already know a way, from scientific notation. Nobody writes the distance to a star with all its zeros. They write one digit, a point, a few more digits, and a power of ten that says how far the point was moved.
+before:P(`<h3>Have we seen numbers carry their own point before?</h3>
 
-Do the same in binary. Slide the point until exactly one digit is in front of it, and count the places it travelled.`),
-after:P(`<code>101.101</code> is now <code>1.01101</code> &times; 2<sup>2</sup>. Nothing was lost: each place the point moves left halves the digits' value, and the power of two puts it back. Check it: <code>1.01101</code> is 1.40625, and 1.40625 &times; 4 = 5.625.
+Yes, in scientific notation. Nobody writes the distance to a star with all its zeros. For example:
 
-Two things now need remembering. The digits, <code>1.01101</code>, are called the <span class="f">significand</span>. How far the point slid, here 2, is called the <span class="e">exponent</span>. A large or a tiny number is the same kind of thing with a different exponent.`),
+<pre class="list">41,000,000 = 4.1 × 10^7</pre>
+
+The 7 says how far the point was moved.
+
+<h3>Can we do the same in binary?</h3>
+
+Yes. We slide the point until exactly one digit is in front of it, and we count how many places it moved.`),
+after:P(`<h3>What did <code>101.101</code> turn into?</h3>
+
+It turned into <code>1.01101</code> &times; 2<sup>2</sup>.
+
+<h3>Did we lose anything by sliding the point?</h3>
+
+No. Each step to the left halves the value of the digits, and the power of two puts it back:
+
+<pre class="list">1.01101  = 1.40625
+1.40625 × 4 = 5.625</pre>
+
+<h3>So what do we have to remember now?</h3>
+
+Two things. The digits, <code>1.01101</code>, are called the <span class="f">significand</span>. The distance the point moved, here 2, is called the <span class="e">exponent</span>.
+
+A very large number and a very small one are written the same way. Only the exponent is different.`),
 frame(F, t){
   const slid = seg(t,0) + seg(t,1), named = seg(t,2), w = Math.min((W-20)/9.4, 72, H/7), x0 = W/2 - w*4.1;
   const ptAt = 3 - slid, y = H*.34;
@@ -940,13 +1158,45 @@ frame(F, t){
 
 /* 9 */ {h:390, hp:320, g:3, n:5, move:800, pause:900,
 q:"After sliding, what digit stands in front of the point?",
-caps:["Four numbers. The first has already slid.","10.1: the point slides left one place.","0.101: this time it slides right, so the exponent is below zero.","0.00101: right three places.","Zeros left in front carry no value. They fall away.","The first digit of every one: 1."],
-before:P(`Try numbers of different sizes. Under <code>1.01101</code> are three more: <code>10.1</code>, <code>0.101</code> and <code>0.00101</code>. For the small ones the point has to slide the other way, to the right, and the exponent counts below zero.`),
-after:P(`<code>10.1</code> becomes <code>1.01</code> &times; 2<sup>1</sup>. <code>0.101</code> becomes <code>1.01</code> &times; 2<sup>&minus;1</sup>. <code>0.00101</code> becomes <code>1.01</code> &times; 2<sup>&minus;3</sup>. In every row the digit in front of the point is 1.
+caps:["Four numbers. The first has already slid.","10.1: the point slides left one place.","0.101: this time it slides right, so the exponent is below zero.","0.00101: right three places.","Zeros in front are worth nothing, so we drop them.","The first digit of every one: 1."],
+before:P(`<h3>Does this work for other sizes of number?</h3>
 
-It has to be. We slide until the first digit that is not 0 stands there, and in binary a digit that is not 0 can only be 1. Zero is the one exception, since it has no 1 anywhere, and it is given a pattern of its own.
+Let's try three more:
 
-Take one the picture has not shown, <code>1100.1</code>. The point ends up in <code>1.1001</code>. It is easy to say the exponent is 4, because there were four digits in front, but one of them stays in front; the point passed three. So <code>1.1001</code> &times; 2<sup>3</sup>. And the sign of the exponent need not be memorised: <code>1.1001</code> is smaller than the number we began with, so what brings it back must make it larger. For <code>0.011</code> the sliding made the number larger, <code>1.1</code>, so what brings it back must make it smaller, 2<sup>&minus;2</sup>.`),
+<pre class="list">10.1
+0.101
+0.00101</pre>
+
+<h3>What about the small ones?</h3>
+
+For them the point has to slide the other way, to the right. Then the exponent counts below zero. The film shows all four numbers, so look at the digit in front of each point.`),
+after:P(`<h3>What did the three numbers turn into?</h3>
+
+<pre class="list">10.1    = 1.01 × 2^1
+0.101   = 1.01 × 2^-1
+0.00101 = 1.01 × 2^-3</pre>
+
+In every row, the digit in front of the point is 1.
+
+<h3>Is it always 1?</h3>
+
+Yes. We slide until the first digit that isn't 0 is in front. In binary, a digit that isn't 0 can only be 1.
+
+<h3>What about zero?</h3>
+
+Zero is an exception, because it has no 1 anywhere. It gets a special pattern of its own. A float also treats a few extremely tiny numbers, close to zero, in a special way. We won’t need those here.
+
+<h3>What is the exponent for <code>1100.1</code>?</h3>
+
+The point ends up here: <code>1.1001</code>. It passed three places, not four, because one digit stays in front.
+
+<pre class="list">1100.1 = 1.1001 × 2^3</pre>
+
+<h3>How do we know the sign of the exponent?</h3>
+
+Look at what the slide did. <code>1.1001</code> is smaller than <code>1100.1</code>, so the power of two has to make it bigger again. That means plus 3.
+
+For <code>0.011</code>, sliding gave <code>1.1</code>, which is bigger. So the power of two has to make it smaller again: 2<sup>&minus;2</sup>.`),
 frame(F, t){
   const b = seg(t,3), c = seg(t,4), w = Math.min((W-12)/11.6, 56, H/9);
   const lead = W/2 - w*2.55, ex = [2,1,-1,-3];
@@ -967,17 +1217,42 @@ frame(F, t){
 
 /* 10 */ {h:350, hp:400, g:3, n:5, move:k => [700,800,900,700,800][k], pause:k => [500,800,500,800][k],
 q:"Why spend a switch on a digit that is never anything else?",
-caps:["1.01101 × 2², above the 23 places a float keeps for it.","The digit in front is 1, as it is in every number.","So it is not stored. Set it aside.","The five digits after the point move down together.","Zeros fill the rest. 23 bits are stored.","Whoever reads them writes 1. back in front. 24 digits known."],
-before:P(`A switch earns its place by telling two cases apart, and the digit in front of the point has only one case. So what should the machine do with it?
+caps:["1.01101 × 2², above the 23 places a float keeps for it.","The digit in front is 1, as it is in every number.","So we don't store it. We set it aside.","The five digits after the point move down together.","Zeros fill the rest. 23 bits are stored.","The reader writes 1. back in front. Now we know 24 digits."],
+before:P(`<h3>If the front digit is always 1, do we need a switch for it?</h3>
 
-Below the number are the places a <code>float</code> sets aside for the digits of the significand. There are 23 of them.`),
-after:P(`The 1 is not stored. Only the digits after the point go in, followed by zeros to fill the 23 places. These are the <span class="f">fraction bits</span>. (A <em>bit</em> is one binary digit, the contents of one switch.)
+A switch is useful only when it can tell two cases apart. This digit has only one case. So what should the machine do with it?
 
-This is what "the fraction bits encode the significand" means. The significand is <code>1.01101</code>. The fraction bits are <code>01101000000000000000000</code>. Whoever decodes them writes "1." in front and has the significand again: <strong>23 bits stored, 24 digits known.</strong>
+<h3>Where do the digits go?</h3>
 
-Imagine a careful engineer who does not trust this and keeps the 1 in the first of the 23 places, to be safe. Read that switch for 5.625: it is 1. For 3.14: 1. For 0.15625, which is the <code>0.00101</code> from above: 1. It will be 1 in every number they ever store, so reading it can never tell them anything, and it has used up a place that could have held one more digit. Their safe format is less precise and no safer.
+Under the number in the film are the places a <code>float</code> keeps for them. There are 23 places.`),
+after:P(`<h3>So what gets stored?</h3>
 
-But now doubt the other side. If the 1 is stored nowhere, how can we be sure it was not a 0? Because of how we got here: we slid the point until the first digit that is not 0 stood in front of it. If a 0 stood there, we would not have stopped.`),
+Only the digits after the point, followed by zeros to fill the 23 places. The front 1 is not stored.
+
+<h3>What are these stored digits called?</h3>
+
+They're called the <span class="f">fraction bits</span>. A <em>bit</em> is one binary digit, which is what one switch holds.
+
+<pre class="list">significand:   1.01101
+fraction bits: 01101000000000000000000</pre>
+
+<h3>How does a reader get the significand back?</h3>
+
+The reader writes &ldquo;1.&rdquo; in front of the fraction bits. So we store 23 bits, but we know 24 digits. <strong>23 bits stored, 24 digits known.</strong>
+
+<h3>Wouldn't it be safer to store the 1 anyway?</h3>
+
+Say a careful engineer keeps it in the first of the 23 places. What does that switch hold?
+
+<pre class="list">5.625    switch is 1
+3.14     switch is 1
+0.15625  switch is 1</pre>
+
+It's 1 for every number, so reading it tells you nothing. It also uses a place that could hold one more digit. So the &ldquo;safe&rdquo; format is less precise and no safer.
+
+<h3>How can we be sure the missing digit wasn't a 0?</h3>
+
+Because we slid the point until the first digit that isn't 0 was in front. If a 0 had been there, we would have kept sliding.`),
 frame(F, t){
   const hi = seg(t,0), lift = seg(t,1), fill = seg(t,3), back = seg(t,4);
   const w = Math.min((W-20)/9.7, 48), yc = H*(narrow() ? .6 : .57), x0 = W/2 - w*3.4, y = H*.25;
@@ -1010,11 +1285,36 @@ frame(F, t){
 
 /* 11 */ {h:300, hp:360, g:3, n:5, stops:[0,1,2,3,4,24], move:k => k < 4 ? 700 : 2000, pause:600,
 q:"So what are the digits of 3.14?",
-caps:["3 is 11 in binary. Now for the .14.","Double it. The digit that lands in front is the next binary digit.","Drop that digit and double what is left.","And again.","And again.","Digit after digit, with no end. There never will be one."],
-before:P(`To fill those places for <code>x</code> we need 3.14 in binary. The 3 is easy: 2 + 1, so <code>11</code>. For the .14, use the fact that doubling a binary number moves every digit one place left. So double .14 and see what comes out in front of the point: that is the next digit. Drop it, and double what is left.`),
-after:P(`The digits never end. 3.14 begins <code>11.00100011110101110000101...</code> and keeps going, the way one third keeps going in decimal. Only the start of it can be kept.
+caps:["3 is 11 in binary. Now for the .14.","Double it. The digit that lands in front is the next binary digit.","Drop that digit and double what is left.","And again.","And again.","Digit after digit. It never ends."],
+before:P(`<h3>Which part is easy?</h3>
 
-That it never ends is no accident, and we will see why once the number is stored.`),
+The 3 is easy. It is 2 + 1, so it's <code>11</code> in binary.
+
+<h3>And the .14?</h3>
+
+We use one fact: doubling a binary number moves every digit one place to the left.
+
+<h3>How does that help?</h3>
+
+We double .14 and look at what comes out in front of the point. That is the next binary digit.
+
+<pre class="list">0.14 × 2 = 0.28   digit 0
+0.28 × 2 = 0.56   digit 0
+0.56 × 2 = 1.12   digit 1
+0.12 × 2 = 0.24   digit 0</pre>
+
+When a 1 comes out in front, we take it off and double what is left. The film keeps going.`),
+after:P(`<h3>When do the digits stop?</h3>
+
+They never do. 3.14 begins like this and keeps going:
+
+<pre class="list">11.00100011110101110000101...</pre>
+
+It's like one third in decimal, 0.333..., which also never ends. So we can keep only the start of it.
+
+<h3>Why does it never end?</h3>
+
+There's a clear reason. We'll see it after we've stored the number.`),
 frame(F, t){
   const k = Math.min(24, Math.floor(t + 1e-6)), u = k < 24 ? t-k : 0, quick = t > 4 && t < 24;
   const cur = D14[Math.min(k, 23)], dec = v => (v/100).toFixed(2);
@@ -1040,12 +1340,43 @@ frame(F, t){
 /* 12 */ {h:350, hp:400, g:3, n:5, move:750, pause:950,
 q:"How does an endless number fit in 23 places?",
 caps:["3.14 in binary, still going.","Slide the point one place left. Times 2.","Cut after 23 digits behind the point.","More than half was cut off, so the last digit rounds up.","The leading 1 is not stored.","The 23 digits drop into the 23 places."],
-before:P(`Now do to 3.14 exactly what you did to the small numbers. In binary it begins <code>11.001000111101...</code> and never ends, so something has to give. First slide the point one place left, until a single 1 stands in front of it. That gives <code>1.1001000111101...</code> &times; 2<sup>1</sup>, so the exponent is 1.`),
-after:P(`A <code>float</code> has room for 23 digits after the point, so the number is cut after the 23rd. Cutting alone would leave it low. What was cut off begins <code>100...</code>, which is more than half of what the last kept place is worth, so the kept part is rounded up, just as 2.718 becomes 2.72 when you keep two places. The last three kept digits were <code>010</code>; rounded up they are <code>011</code>.
+before:P(`<h3>Where do we begin?</h3>
 
-Then the leading 1 is left out, as before, and the 23 digits after the point go into the 23 places: <code class="f">10010001111010111000011</code>. Known: 24 digits. Stored: 23.
+We do what we did with the small numbers. First we slide the point left until a single 1 is in front.
 
-Look at the end of that row. Its last 16 digits, <code>1111 0101 1100 0011</code>, are <code>F5 C3</code>. Half of your four bytes is already explained.`),
+<pre class="list">11.001000111101...
+= 1.1001000111101... × 2^1</pre>
+
+The point moved one place, so the exponent is 1. The digits still never end, so something has to be cut. The film shows what.`),
+after:P(`<h3>Where do we cut?</h3>
+
+A <code>float</code> has room for 23 digits after the point, so we cut after the 23rd.
+
+<h3>Why did the last digit change?</h3>
+
+Just cutting would leave the number too low. The part we cut off begins with <code>100...</code>, which is more than half of what the last kept place is worth.
+
+So we round up, the same way 2.718 becomes 2.72 when you keep two places.
+
+<pre class="list">last three kept:  010
+after rounding:   011</pre>
+
+<h3>What goes into the 23 places?</h3>
+
+We leave out the front 1, as before. These are the 23 digits after the point:
+
+<pre class="list"><span class="f">10010001111010111000011</span></pre>
+
+We know 24 digits and we store 23.
+
+<h3>Does this match the four codes?</h3>
+
+Partly, yes. Look at the last 16 digits:
+
+<pre class="list">1111 0101 1100 0011
+F    5    C    3</pre>
+
+That's <code>F5 C3</code>. Half of your four bytes is already explained.`),
 frame(F, t){
   const a = seg(t,0), cut = seg(t,1), round = seg(t,2), c = seg(t,3), d = seg(t,4);
   const s = stripPos(H*(narrow() ? .24 : .23)), yc = H*(narrow() ? .57 : .66);
@@ -1072,16 +1403,50 @@ frame(F, t){
 /* 13 */ {h:330, hp:400, g:4, n:4, pause:1100,
 q:"Where do the slide and the minus sign go?",
 caps:["The fraction is in. Nine places are still empty.","The slide was 1. Add 127 to get 128.","128 goes into eight switches: 10000000.","3.14 is positive, so the sign is 0.","All 32 filled. In hex: 40 48 F5 C3."],
-before:P(`A <code>float</code> has 32 switches and the fraction uses 23. One of the remaining nine records the sign: 0 for positive, 1 for negative. The other eight hold the exponent.
+before:P(`<h3>How many switches are left?</h3>
 
-Eight switches count from 0 to 255, but the point slides both ways, so the exponent can be negative. The agreement is to store the slide plus 127.`),
-after:P(`For 3.14 the slide is 1, so the field holds 1 + 127 = 128, which is <code class="e">10000000</code>. It is positive, so the sign is <code class="s">0</code>.
+A <code>float</code> has 32 switches and the fraction uses 23. That leaves nine.
 
-All 32 switches are now accounted for, and you chose none of them by looking them up: <span class="s">0</span> | <span class="e">10000000</span> | <span class="f">10010001111010111000011</span>. Group them in fours and they are <code>40 48 F5 C3</code>, the very row you folded into hex earlier.
+<h3>What are the nine for?</h3>
 
-Why add 127, and not simply keep one of the eight switches for a minus sign? That would work for storing. The standard's choice has a further benefit: among positive floats, a larger pattern of switches is always a larger number, so two of them can be compared as plain whole numbers.
+One holds the sign: 0 for positive, 1 for negative. The other eight hold the exponent.
 
-To see the field at work, take another one, <code class="e">01111110</code>, which is 126. The number is not around 126; the field is a slide with 127 added, so the slide is &minus;1. The significand always lies from 1 up to just under 2, and half of that lies from 1/2 up to just under 1. So one glance at the exponent tells you roughly how large a float is, before you read a single fraction digit. The 0.00101 from earlier, with its slide of &minus;3, would store 124.`),
+<h3>But the exponent can be negative. How do eight switches hold that?</h3>
+
+Eight switches count from 0 to 255, with no minus numbers. So the rule is to store the slide plus 127.`),
+after:P(`<h3>What goes in the exponent switches for 3.14?</h3>
+
+The slide is 1, so we store 1 + 127 = 128. In binary that's <code class="e">10000000</code>.
+
+<h3>And the sign switch?</h3>
+
+3.14 is positive, so the sign is <code class="s">0</code>.
+
+<h3>So are all 32 switches filled?</h3>
+
+Yes, and we didn't look up any of them.
+
+<pre class="list"><span class="s">0</span> <span class="e">10000000</span> <span class="f">10010001111010111000011</span></pre>
+
+In groups of four they give <code>40 48 F5 C3</code>. That's the same row we wrote in hex earlier.
+
+<h3>Why add 127? Why not use one of the eight switches as a minus sign?</h3>
+
+A minus sign would work for storing. But the standard's choice has one more benefit.
+
+Among positive floats, a bigger pattern of switches is always a bigger number. So two of them can be compared as plain whole numbers.
+
+<h3>What if the exponent switches hold <code class="e">01111110</code>?</h3>
+
+That is 126. It doesn't mean the number is near 126. It means the slide is 126 &minus; 127 = &minus;1.
+
+<h3>What does that tell us about the number?</h3>
+
+The significand is always from 1 up to just under 2. Half of that is from 1/2 up to just under 1.
+
+So one look at the exponent tells you roughly how big a float is, before you read any fraction digit.
+
+The 0.00101 from earlier has a slide of &minus;3, so it would store 124.`),
 frame(F, t){
   const a = seg(t,0), b = clamp(t-1), c = clamp(t-2), h = seg(t,3), yc = H*(narrow() ? .6 : .62), top = H*.13;
   for (let i=9;i<32;i++){ const at = grid32(i,yc); F.sw("b"+i, at.x, at.y, at.w, at.h, BIT[i], FRACC, {z:2}); }
@@ -1108,12 +1473,34 @@ frame(F, t){
 /* 14 */ {h:390, hp:500, g:4, n:4, stops:[0,1,2,3,ONES.length], move:k => k < 3 ? 700 : 2600, pause:900, end:2800,
 q:"Now read them back. What number do these switches hold?",
 caps:["Start the total at 1, the hidden 1.","Place 1 holds a 1. Add 1/2.","Place 4 holds a 1. Add 1/16.","Place 8 holds a 1. Add 1/256.","The other nine, in turn. The total is the significand, exactly."],
-before:P(`Forget that you know the answer and decode. The sign bit is 0, so the number is positive. The exponent field reads 128, and 128 &minus; 127 = 1, so the point slid one place.
+before:P(`<h3>Can we do it without cheating?</h3>
 
-For the significand, write the hidden <code class="hid">1.</code> in front of the fraction. Start a running total at 1. Then, for each place in the fraction that holds a 1, add what that place is worth: a half for the first, a quarter for the second, halving each time.`),
-after:P(`Here is the whole running total.`) + TABLE + P(`Twelve of the 23 places hold a 1. With the hidden 1 they give the significand exactly: <code>1.57000005245208740234375</code>.
+Yes. Let's pretend we don't know the answer.
 
-One thing remains: the exponent said the point had slid one place.`),
+<h3>What does the sign switch say?</h3>
+
+It is 0, so the number is positive.
+
+<h3>What does the exponent say?</h3>
+
+It reads 128, and 128 &minus; 127 = 1. So the point moved one place.
+
+<h3>Where do we start the significand?</h3>
+
+We put the hidden <code class="hid">1.</code> back in front of the fraction. So a running total starts at 1.
+
+<h3>What do we add to it?</h3>
+
+For each fraction place that holds a 1, we add what that place is worth. The first place is a half, the second a quarter, and so on.`),
+after:P(`Here is the whole running total.`) + TABLE + P(`<h3>What did we end up with?</h3>
+
+12 of the 23 places hold a 1. Together with the hidden 1, they give the significand exactly:
+
+<pre class="list">1.57000005245208740234375</pre>
+
+<h3>What is left to do?</h3>
+
+The exponent said the point moved one place. We haven't used that yet.`),
 frame(F, t){
   const n = ONES.length, k = Math.min(n, Math.floor(t + 1e-6)), p = k < n ? ease(t-k) : 0, yc = H*(narrow() ? .31 : .24);
   for (let i=0;i<32;i++){
@@ -1136,12 +1523,37 @@ frame(F, t){
 /* 15 */ {h:330, hp:320, g:4, n:3, pause:1800,
 q:"Double it for the slide. Is it 3.14?",
 caps:["The significand.","Double it, because the point slid one place.","On the number line, next to the real 3.14.","The floats on each side are farther away."],
-before:P(`The exponent is 1, so the point goes back one place to the right, which doubles the value. The obvious hope is that the doubled total is 3.14 and the work is done.`),
-after:P(`<code>1.57000005245208740234375</code> &times; 2 = <code>3.1400001049041748046875</code>. Not 3.14.
+before:P(`<h3>How do we use the exponent?</h3>
 
-It is natural to suspect the adding up, as if decoding by hand had let a small error creep in. It did not. A half, a quarter and the rest add without any loss, and every digit of that total is right. The difference was there before you started, in the stored switches, where an endless row of digits had to be cut to 23.
+The exponent is 1, so the point goes back one place to the right. That doubles the value.
 
-No float is exactly 3.14. The one just below is 3.139999866485595703125, the one just above is 3.14000034332275390625, and yours is the closest to 3.14 of all of them. When the machine "stores 3.14", this neighbour is what it stores.`),
+<h3>So do we get 3.14 now?</h3>
+
+That's what we hope. The film checks it.`),
+after:P(`<h3>What did we get?</h3>
+
+<pre class="list">1.57000005245208740234375 × 2
+= 3.1400001049041748046875</pre>
+
+That is not exactly 3.14.
+
+<h3>Did we make a mistake while adding?</h3>
+
+No. A half, a quarter and the rest add up with no loss at all. Every digit of that total is right.
+
+<h3>Then where did the difference come from?</h3>
+
+It was already in the stored switches. The digits never end, and we had to cut them at 23.
+
+<h3>Is there a float that is exactly 3.14?</h3>
+
+No. These are the floats around it:
+
+<pre class="list">below  3.139999866485595703125
+yours  3.1400001049041748046875
+above  3.14000034332275390625</pre>
+
+Yours is the closest of all to 3.14. So when the machine &ldquo;stores 3.14&rdquo;, this is the number it really stores.`),
 frame(F, t){
   const a = seg(t,0), b = seg(t,1), c = seg(t,2);
   F.text("total", W/2, H*.12, a < .5 ? exact(TOTALS.at(-1),23) : floatExact(BITS32), Math.min(fs(36), (W-20)/15.5), INK);
@@ -1157,15 +1569,50 @@ frame(F, t){
 /* 16 */ {h:350, hp:490, g:4, n:3, pause:2200,
 q:"Is that only bad luck with 3.14?",
 caps:["One tenth in binary: 1100 returns for ever.","So it is cut, and rounded.","With double, 0.1 + 0.2 does not equal 0.3.","With float, on the same machine, it does."],
-before:P(`Try the plainest fraction in decimal, one tenth. Doubling it the same way gives <code>0.000110011001100...</code>, with <code>1100</code> returning for ever, just as one third returns for ever in decimal. So 0.1 is cut and rounded too, and so is 0.2.
+before:P(`<h3>How can we find out?</h3>
 
-C++ has a second, longer kind of number, <code>double</code>, with 64 switches. It has the same three parts with more room.`),
-after:P(`Which fractions stop, and which go on for ever? In decimal 1/3 never stops, because places are tenths, hundredths and so on, and no number of tens divides evenly by 3. In binary the places are halves, quarters, eighths: only 2s. So a fraction stops only when its bottom number is made of 2s alone. 5.625 is 45/8, and 8 = 2 &times; 2 &times; 2, so it stopped. 3.14 is 157/50, and 50 = 2 &times; 5 &times; 5. Those 5s can never be made from 2s, so 3.14 cannot stop, in 23 places or in a million.
+Let's try a very simple decimal fraction: one tenth.
 
-Comparing two numbers with <code>==</code> asks whether they are the very same value, so it shows exactly where the rounding ended up. You might expect that rounding errors always show. As <code>double</code>, 0.1 + 0.2 prints <code>0.30000000000000004</code> and <code>0.1 + 0.2 == 0.3</code> is false. But rounded numbers can also round to the same place: as <code>float</code>, <code>0.1f + 0.2f == 0.3f</code> is true on the same machine, because there the rounding happens to land on the same float. Neither is a fault. Both follow from keeping a fixed number of digits.
+<h3>What is 0.1 in binary?</h3>
 
-Both of these findings can be checked on the machine. The program below first prints <code>x</code> with 22 digits after the point, which is what <code>%.22f</code> asks for, and then asks whether 0.1 + 0.2 equals 0.3.`),
-ide:{slot:'<div class="ide-slot" data-program="stored"></div>', then:`The first line is the number you built by hand, digit for digit. The second is the rounding of 0.1 and 0.2 showing through.`},
+We double it the same way as before:
+
+<pre class="list">0.000110011001100...</pre>
+
+The group <code>1100</code> comes back for ever, the way one third repeats in decimal. So 0.1 has to be cut and rounded too, and so does 0.2.
+
+<h3>Would more switches help?</h3>
+
+C++ has a longer kind of number called <code>double</code>, with 64 switches. It has the same three parts, with more room. The film tries 0.1 + 0.2 with both kinds.`),
+after:P(`<h3>Why didn't 0.1 + 0.2 equal 0.3 with <code>double</code>?</h3>
+
+In C++, <code>==</code> asks whether two values are exactly the same. So it shows where the rounding ended up.
+
+As <code>double</code>, 0.1 + 0.2 prints <code>0.30000000000000004</code>, and <code>0.1 + 0.2 == 0.3</code> is false.
+
+<h3>Then why was it true with <code>float</code>?</h3>
+
+Rounded numbers can also round to the same place. With <code>float</code>, on the same machine, the rounding happens to land on the same float. So <code>0.1f + 0.2f == 0.3f</code> is true.
+
+Neither result is a fault. Both come from keeping a fixed number of digits.
+
+<h3>Which fractions stop, and which go on for ever?</h3>
+
+Think about decimal first. 1/3 never stops, because places are tenths, hundredths and so on, and no power of ten (10, 100, 1000) can be divided evenly by 3.
+
+<h3>And in binary?</h3>
+
+The places are halves, quarters, eighths, so only 2s. <strong>Write the fraction in its simplest form. It stops only when its bottom number is made of 2s alone.</strong>
+
+<pre class="list">5.625 = 45/8    8 = 2×2×2    stops
+3.14  = 157/50  50 = 2×5×5   never stops</pre>
+
+2s can never make those 5s. So 3.14 can't stop, in 23 places or in a million.
+
+<h3>Can we check this on a real machine?</h3>
+
+Yes, with the program below. First it prints <code>x</code> with 22 digits after the point, which is what <code>%.22f</code> asks for. Then it checks whether 0.1 + 0.2 equals 0.3.`),
+ide:{slot:'<div class="ide-slot" data-program="stored"></div>', then:`The first line is the number you built by hand, digit for digit. The second line shows the rounding of 0.1 and 0.2.`},
 frame(F, t){
   const a = seg(t,0), b = seg(t,1), c = seg(t,2);
   const digits = binDigits(1,10,32).map(x => x.d).join("");
@@ -1194,19 +1641,63 @@ frame(F, t){
 /* 16b */ {h:300, hp:320, g:4, n:4, move:k => [900,1800,1800,800][k], pause:900, end:2800,
 q:"Are floats the same distance apart everywhere?",
 caps:["Four patterns, from 2 fraction switches.","With slide 0 they land between 1 and 2.","Slide 1: the same four, stretched to twice the width.","Slide 2: a copy of those, stretched to twice as wide again.","The same four patterns. Gaps of 0.25, 0.5 and 1."],
-before:P(`Rounding 3.14 cost us something, and you have seen how much: the neighbours of your number, <code>3.139999866485595703125</code> and <code>3.14000034332275390625</code>, each lie about 0.00000024 away from it. Is that the distance between floats everywhere?
+before:P(`<h3>How far is 3.14 from its neighbours?</h3>
 
-Thirty-two switches make too many numbers to draw, so shrink the format until all of it fits in one picture. This is a small float made up for this picture, not a real format: it keeps only 2 fraction switches, and only the slides 0, 1 and 2. The hidden 1 is still there, so the significand is <code>1.00</code>, <code>1.01</code>, <code>1.10</code> or <code>1.11</code>, and there are just twelve numbers in all.`),
-after:P(`With slide 0 they are 1, 1.25, 1.5, 1.75; with slide 1 they are 2, 2.5, 3, 3.5; with slide 2 they are 4, 5, 6, 7. The same four patterns are used in every stretch from one power of two to the next, so when the stretch is twice as long the numbers stand twice as far apart.
+The floats just below and above yours are each about 0.00000024 away from it. Is that the gap between floats everywhere?
 
-A 32-switch float does the same with 23 fraction switches, so every stretch holds 8,388,608 numbers instead of four. Your 3.14 lies in the stretch from 2 to 4, 0.57 of the way along, which is where the significand 1.57 came from. Just above 1 the gap is about 0.00000012; just above 2 it is 0.00000024, the distance you found; just above 1024 it is about 0.00012. The next float up is always the next pattern of switches: <code>40 48 F5 C3</code>, then <code>40 48 F5 C4</code>.
+<h3>How can we see all the floats at once?</h3>
 
-Follow the widening far enough and the gap passes 1. Above 16,777,216 floats are 2 apart, so in C++ <code>16777216.0f + 1.0f</code> gives 16777216 again. The 1 was not lost by a fault. There is no float there to hold the answer.
+32 switches make too many numbers to draw. So we make a tiny float just for this picture. It is not a real format.
 
-The program below does exactly that addition and prints the number before and after. In it <code>std::printf</code> writes a line of text, and <code>%.1f</code> asks for one digit after the point.`),
-ide:{slot:'<div class="ide-slot" data-program="gaps"></div>', then:`Press Run and the two lines come out identical. If you like, change <code>16777216.0f</code> to <code>8388608.0f</code>, where floats are still 1 apart, and run it again: the second line moves on by one.
+<h3>What is in the tiny float?</h3>
 
-You can now turn four bytes into a number, and you know how finely such numbers are spaced. But the four codes at the top of the page were in a different order. Why?`},
+It has only 2 fraction switches, and the slide can only be 0, 1 or 2. The hidden 1 is still there.
+
+<pre class="list">significand: 1.00  1.01  1.10  1.11</pre>
+
+Four significands and three slides give just twelve numbers.`),
+after:P(`<h3>Where did the twelve numbers land?</h3>
+
+<pre class="list">slide 0:  1    1.25  1.5  1.75
+slide 1:  2    2.5   3    3.5
+slide 2:  4    5     6    7</pre>
+
+<h3>Why do the gaps grow?</h3>
+
+Each stretch, from one power of two to the next, gets the same four patterns. So when a stretch is twice as long, the numbers in it are twice as far apart.
+
+<h3>Is a real float like this?</h3>
+
+Yes. It has 23 fraction switches, so every stretch holds 8,388,608 numbers instead of four.
+
+<h3>Where is your 3.14?</h3>
+
+It is in the stretch from 2 to 4, 0.57 of the way along. That is where the significand 1.57 came from.
+
+<h3>How big are the real gaps?</h3>
+
+<pre class="list">just above 1     about 0.00000012
+just above 2     about 0.00000024
+just above 1024  about 0.00012</pre>
+
+<h3>What is the next float up from yours?</h3>
+
+It is the next pattern of switches. After <code>40 48 F5 C3</code> comes <code>40 48 F5 C4</code>.
+
+<h3>What if the gap gets bigger than 1?</h3>
+
+Above 16,777,216, floats are 2 apart. So in C++, <code>16777216.0f + 1.0f</code> gives 16777216 again.
+
+<h3>Did the machine lose the 1 by mistake?</h3>
+
+No. There is just no float at 16,777,217 to hold the answer.
+
+The program below does this addition and prints the number before and after. Here <code>%.1f</code> asks <code>std::printf</code> for one digit after the point.`),
+ide:{slot:'<div class="ide-slot" data-program="gaps"></div>', then:`Press Run, and the two lines come out the same. If you like, change <code>16777216.0f</code> to <code>8388608.0f</code> and run it again. Floats are still 1 apart there, so the second line goes up by one.
+
+<h3>Is anything still unexplained?</h3>
+
+Yes. You can now turn four bytes into a number, and you know how far apart floats are. But the four codes at the top of the page were in a different order. Why?`},
 frame(F, t){
   F.fig("stretch", W/2, H/2, W-8, H-16, drawStretch, {land:seg(t,0), one:clamp(t-1), two:clamp(t-2), gaps:seg(t,3)});
 }},
@@ -1214,16 +1705,56 @@ frame(F, t){
 /* 17 */ {h:390, hp:390, g:5, n:4, move:1300, pause:1100,
 q:"Which of the four bytes goes into memory first?",
 caps:["The four bytes as we write them, and four numbered places.","C3, the byte written last, goes to place 0.","Then F5 to place 1.","Then 48 to place 2.","40 goes to place 3. No switch inside any byte has moved."],
-before:P(`Memory is a long row of places, each holding one byte. Each place has a number, so that it can be found again. An <em>address</em> is that: the number of a byte's place in memory.
+before:P(`<h3>Where do the four bytes go in memory?</h3>
 
-We write the number as <code>40 48 F5 C3</code>, biggest part first, as we do in decimal. But it has to be laid into four places, and there is nothing natural about which end goes into the lowest one.`),
-after:P(`Almost every laptop, phone and server today puts the least significant byte, the one written last, at the lowest address: <code>C3 F5 48 40</code>. This is called <em>little-endian</em>. The other order, used by network protocols, is <em>big-endian</em>.
+Memory is a long row of places, and each place holds one byte.
 
-It looks backwards until you add two numbers on paper: you start with the smallest digit and carry to the left, and early small machines that worked through a number a piece at a time wanted the smallest piece first for the same reason. The Datapoint 2200 terminal (1970) did this, Intel&rsquo;s 8008 was designed for it and kept the order, and later Intel chips kept it so that old programs would still run. A modern processor fetches all four bytes at once, so neither order is faster in any way worth caring about, and most ARM machines, phones and recent Macs among them, use the same order. The names come from <em>Gulliver&rsquo;s Travels</em>, where two nations fight over which end of an egg to break; Danny Cohen borrowed them in 1980 for this argument.
+<h3>How do we find a byte again?</h3>
 
-Watch what moved: whole bytes. The switches inside each byte never traded places. 40 is <code>01000000</code> before and after.
+Each place has a number. That number is called the byte's <em>address</em>.
 
-Try 1.5, which is written <code>3F C0 00 00</code>. Stored in little-endian order, from the lowest address, it is <code>00 00 C0 3F</code>. What it is not is <code>00 00 0C F3</code>: that would mean turning each byte around on the inside, and in the picture no switch ever left its byte.`),
+<h3>So which end of our number goes first?</h3>
+
+We write the number as <code>40 48 F5 C3</code>, biggest part first, as we do in decimal. But nothing forces either end into the lowest place. The film shows what your machine most likely does.`),
+after:P(`<h3>Which byte went to the lowest address?</h3>
+
+The one we wrote last. In memory the bytes are <code>C3 F5 48 40</code>.
+
+<h3>What is this order called?</h3>
+
+It's called <em>little-endian</em>. The smallest part comes first, and almost every laptop, phone and server today works this way.
+
+The other order, biggest part first, is called <em>big-endian</em>. Network protocols use it.
+
+<h3>Isn't little-endian backwards?</h3>
+
+It looks that way. But think about adding two numbers on paper: you start at the smallest digit and carry to the left.
+
+Some early small machines worked through a number one piece at a time. So they wanted the smallest piece first, for the same reason.
+
+<h3>Which machines started it?</h3>
+
+The Datapoint 2200 terminal (1970) did it. Intel&rsquo;s 8008 was designed for that terminal and kept the order. Later Intel chips kept it too, so that old programs would still run.
+
+<h3>Is one order faster today?</h3>
+
+Not in any way worth caring about, because a modern processor fetches all four bytes at once. Most ARM machines, phones and recent Macs among them, also use little-endian.
+
+<h3>Where do the odd names come from?</h3>
+
+From <em>Gulliver&rsquo;s Travels</em>, where two nations fight over which end of an egg to break. Danny Cohen borrowed the names in 1980 for this argument.
+
+<h3>Did the switches inside a byte move too?</h3>
+
+No. <strong>Only whole bytes moved.</strong> 40 is <code>01000000</code> before and after.
+
+<h3>How would 1.5 look in memory?</h3>
+
+1.5 is written <code>3F C0 00 00</code>. In little-endian order, from the lowest address, it is:
+
+<pre class="list">00 00 C0 3F</pre>
+
+It is not <code>00 00 0C F3</code>. That would mean turning each byte around on the inside.`),
 frame(F, t){
   const bw = Math.min((W-22)/4 - 4, 150), X = i => W/2 + (i-1.5)*(bw+5), top = H*.18, bottom = H*.7, lane = (top + bottom)/2;
   F.text("asw", W/2, top - slabGeo(0,0,bw).height/2 - 16, "as we write it", fs(19), SOFT, {font:"head"});
@@ -1243,10 +1774,47 @@ frame(F, t){
 
 /* 18 */ {h:370, hp:460, g:6, n:4, move:k => [800,2600,1100,800][k], pause:800,
 q:"Can you now read what the program prints?",
-caps:["What the program printed: four bytes.","They are in address order, place 0 first.","Put them back in reading order, one byte at a time.","Split them into sign, exponent and fraction.","And that is 3.14."],
-before:P(`That settles the order, so every step is now in hand and the chapter can be run backwards on real output. The program below makes <code>x</code>, copies its four bytes out in address order and prints each in hex. <code>memcpy</code> does the copying and <code>&amp;x</code> says where to copy from; both belong to chapter 2, and here they are only a way to look at the four bytes.`),
-ide:{slot:'<div class="ide-slot" data-program="bytes"></div>', before:true, then:`The loop starts at place 0 and works upwards, and <code>%02X</code> prints each byte as two hex digits. So it prints <code>C3 F5 48 40</code>: memory order, which on a little-endian machine puts the last-written byte first. To read the number you first undo that and write <code>40 48 F5 C3</code>. The bytes move as whole units, as they did going into memory.`},
-after:P(`Now write each hex digit as its four switches and cut the row after the first and after the ninth. The sign is 0, so the number is positive. The exponent field is 128, and 128 &minus; 127 = 1. The fraction, with its hidden 1 put back, is 1.57000005245208740234375. Double it: 3.1400001049041748046875, the float closest to 3.14. That is what was inside the machine.`),
+caps:["What the program printed: four bytes.","They are in address order, place 0 first.","Put them back in the order we write them, byte by byte.","Split them into sign, exponent and fraction.","And that is 3.14."],
+before:P(`<h3>Do we have everything we need?</h3>
+
+Yes. We have every step, so we can go through the chapter backwards, starting from real output.
+
+<h3>What does the program do?</h3>
+
+It makes <code>x</code>, copies its four bytes out in address order, and prints each one in hex.
+
+<h3>How does it copy the bytes?</h3>
+
+With <code>memcpy</code>:
+
+<pre class="list">std::memcpy(byte, &amp;x, 4);</pre>
+
+This copies 4 bytes into <code>byte</code>, and <code>&amp;x</code> says where to copy from. Chapter 2 explains both; here we only use them to look.
+
+Run the program below and compare its output with the codes at the top of the page.`),
+ide:{slot:'<div class="ide-slot" data-program="bytes"></div>', before:true, then:`The loop starts at place 0 and goes up, and <code>%02X</code> prints each byte as two hex digits. So you see <code>C3 F5 48 40</code>.
+
+<h3>How do we read the number from that?</h3>
+
+That is memory order, with the last-written byte first. So we first turn the bytes around:
+
+<pre class="list">40 48 F5 C3</pre>
+
+Again, the bytes move as whole units. The film does the rest.`},
+after:P(`<h3>What are the steps after turning the bytes around?</h3>
+
+We write each hex digit as four switches. Then we cut the row after the first switch and after the ninth.
+
+<h3>What do the three pieces say?</h3>
+
+<pre class="list">sign      0     positive
+exponent  128   128 - 127 = 1
+fraction  significand
+          1.57000005245208740234375</pre>
+
+<h3>And the last step?</h3>
+
+Double the significand, because the exponent is 1. We get 3.1400001049041748046875, the float closest to 3.14. That is what was inside the machine.`),
 frame(F, t){
   const a = seg(t,0), b = clamp(t-1), c = seg(t,2), d = seg(t,3);
   const bw = Math.min((W-22)/4 - 4, 130), X = i => W/2 + (i-1.5)*(bw+5), yc = H*(narrow() ? .345 : .3), low = H*.8;
@@ -1265,12 +1833,50 @@ frame(F, t){
 /* 19 */ {h:390, hp:470, g:6, n:5, move:k => [2400,1100,900,900,800][k], pause:650, end:2400,
 q:"Can you read four bytes you have never seen?",
 caps:["Four bytes as stored, lowest address first.","Turn them round: the last byte is written first.","Unfold them into switches and split 1, 8, 23.","Put back the 1 that is never stored.","129 − 127 = 2: slide the point two places back.","The first switch is 1, so it is negative: −5.625."],
-before:P(`That number you knew in advance. Here are four bytes as a little-endian machine stores them, for a number this chapter has not shown, lowest address first: <code>00 00 B4 C0</code>. They are a <code>float</code>. Which one? If you want to work it out before reading on, everything you need is above.`),
-after:P(`Written our way round, last byte first, they are <code>C0 B4 00 00</code>. As switches that is <span class="s">1</span> | <span class="e">10000001</span> | <span class="f">01101000000000000000000</span>. The first switch is 1, so the number is negative. The exponent field is 129, and 129 &minus; 127 = 2, so the point slid two places.
+before:P(`<h3>Which bytes will we try?</h3>
 
-Put back the 1 that is never stored: <code>1.01101</code>. Slide the point two places back: <code>101.101</code>. That is a number you have already read, when places first went to the right of a point: 4 + 1 + 0.5 + 0.125 = 5.625. So the four bytes are &minus;5.625.
+Let's do one together. Here are four bytes as a little-endian machine stores them, lowest address first:
 
-One last thought, for where this series is heading: a model's weights and its cache are billions of numbers like this one, so choosing 16 or 8 switches in place of 32 decides how much memory must move. Real 8-switch floats exist and are used in inference, and they face exactly the trade you saw on the short number line: fewer fraction switches, wider gaps.`),
+<pre class="list">00 00 B4 C0</pre>
+
+They are a <code>float</code>. Which number is it? You have everything you need, and the film works it out.`),
+after:P(`<h3>What do we do first?</h3>
+
+We turn the bytes around, so the last byte comes first:
+
+<pre class="list">C0 B4 00 00</pre>
+
+<h3>What are they as switches?</h3>
+
+<pre class="list"><span class="s">1</span> <span class="e">10000001</span> <span class="f">01101000000000000000000</span></pre>
+
+<h3>What does the first switch say?</h3>
+
+It is 1, so the number is negative.
+
+<h3>How far did the point move?</h3>
+
+The exponent switches hold 129, and 129 &minus; 127 = 2. So the point moved two places.
+
+<h3>What is the significand?</h3>
+
+We put back the 1 that is never stored: <code>1.01101</code>.
+
+<h3>So what is the number?</h3>
+
+We move the point back two places and get <code>101.101</code>. We read this one earlier:
+
+<pre class="list">4 + 1 + 0.5 + 0.125 = 5.625</pre>
+
+So the four bytes are &minus;5.625.
+
+<h3>Why will this matter later in the series?</h3>
+
+A model's weights and its cache are billions of numbers like this one. So using 16 or 8 switches instead of 32 decides how much memory has to move.
+
+<h3>Are there really 8-switch floats?</h3>
+
+Yes, and they are used in inference. They make the same trade you saw on the short number line: fewer fraction switches, wider gaps.`),
 frame(F, t){
   const b = clamp(t), c = seg(t,1), one = seg(t,2), slide = seg(t,3), sign = seg(t,4);
   const bw = Math.min((W-22)/4 - 4, 130), X = i => W/2 + (i-1.5)*(bw+5), yc = H*(narrow() ? .345 : .25);
