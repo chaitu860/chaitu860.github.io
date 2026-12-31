@@ -69,8 +69,6 @@ nav:
   - Home: index.md
   - From zero:
       - from-zero/index.md
-  - Experiments:
-      - "Does reusing the KV cache make the answers worse?": experiments/cache-hit-answers.md
   - LMCache:
       - lmcache/index.md
       - "Part 1: Foundations":
